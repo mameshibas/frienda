@@ -1,5 +1,5 @@
 /* XT3 five-turn heuristic; no external dependencies. */
-const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,unknown,showReserve,stats={}){
+const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,unknown,showReserve,stats={},interest={}){
   // All multipliers are heuristic comparison weights, not cabinet damage values.
   const groups=['M','T','Z','D'], allGroups=[...groups,'N'], arrivals=[{turn:3,w:.25},{turn:4,w:.40},{turn:5,w:.35}];
   const boosts={M:1.35,T:1.25,D:1.55,Z:1.80,N:1};
@@ -46,7 +46,7 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     return boosts[g];
   };
   const boostDelta=new Map(pool.map(p=>[p,q.get(p)*(boostRatio(p)/boosts[p[3]]-1)]));
-  const weights=enemies.map(e=>owned.includes(e[0])?.85:1.25),sum=weights.reduce((a,b)=>a+b,0)||1;
+  const weights=enemies.map(e=>Number.isFinite(interest[e[0]])&&interest[e[0]]>0?interest[e[0]]:owned.includes(e[0])?.85:1.25),sum=weights.reduce((a,b)=>a+b,0)||1;
   for(let i=0;i<weights.length;i++)weights[i]=weights[i]/sum*(targetId==='all'||!enemies.some(e=>e[0]===targetId)?1:.35)+(enemies[i][0]===targetId?.65:0);
   const lateValues=new Map(pool.map(p=>[p,enemies.map(e=>q.get(p)*matchup(p[2],e))]));
   const hits=new Map(pool.map(p=>[p,enemies.map(e=>Number(e[2].includes(p[2]))+Number((e[3]||e[2]).includes(p[2])))]));
