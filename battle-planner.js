@@ -1,5 +1,5 @@
 /* XT3 five-turn heuristic; no external dependencies. */
-const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,unknown,showReserve,stats={},interest={}){
+const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,unknown,showReserve,stats={},interest={},includeTreasure=false){
   // All multipliers are heuristic comparison weights, not cabinet damage values.
   const groups=['M','T','Z','D'], allGroups=[...groups,'N'], arrivals=[{turn:3,w:.25},{turn:4,w:.40},{turn:5,w:.35}];
   const boosts={M:1.35,T:1.25,D:1.55,Z:1.80,N:1};
@@ -50,6 +50,10 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   for(let i=0;i<weights.length;i++)weights[i]=weights[i]/sum*(targetId==='all'||!enemies.some(e=>e[0]===targetId)?1:.35)+(enemies[i][0]===targetId?.65:0);
   const lateValues=new Map(pool.map(p=>[p,enemies.map(e=>q.get(p)*matchup(p[2],e))]));
   const hits=new Map(pool.map(p=>[p,enemies.map(e=>Number(e[2].includes(p[2]))+Number((e[3]||e[2]).includes(p[2])))]));
+  // Equal-weight reference opponents, not area-specific encounter odds.
+  const treasureRows=includeTreasure?treasureGuide.rows:[];
+  const treasureHits=new Map(pool.map(p=>[p,treasureRows.map(t=>treasureGuide.raw(p[2],t[2]))]));
+  const earlyScale=new Map(pool.map(p=>[p,treasureRows.length?.4+.6*treasureHits.get(p).reduce((s,v)=>s+treasureGuide.factor(v),0)/treasureRows.length:1]));
   const templates=new Map(),memo=new Map();
   function getTemplates(gs){
     const key=gs.join('');if(templates.has(key))return templates.get(key);
@@ -89,7 +93,7 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   function evaluate(t,detail=false){
     if(!t.length)return {value:0,turns:[],target:null};
     const team=canonical(t),key=team.map(p=>p[0]).join('|');if(!detail&&memo.has(key))return {value:memo.get(key)};
-    const n=team.length,base=team.map(p=>q.get(p)),bonus=team.map(p=>boostDelta.get(p));while(base.length<3){base.push(0);bonus.push(0);}
+    const n=team.length,base=team.map(p=>q.get(p)*earlyScale.get(p)),bonus=team.map(p=>boostDelta.get(p)*earlyScale.get(p));while(base.length<3){base.push(0);bonus.push(0);}
     const targetPowers=enemies.map((e,i)=>[...team.map(p=>lateValues.get(p)[i]),0,0].slice(0,3));
     const targetBonus=enemies.map(e=>[...team.map(p=>boostDelta.get(p)*matchup(p[2],e)),0,0].slice(0,3));
     const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -116,7 +120,18 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     // Early opponents are unknown; an additional usable attacker and move-type diversity reduce risk before ST appears.
     const earlyTeam=team.filter(p=>p[3]!=='Z');
     const flexibility=.40*earlyTeam.length+.45*new Set(earlyTeam.map(p=>p[2])).size;
-    const raw=total[opening]+coverage+flexibility;
+    // Reward complementary early attackers, without counting a conserved Z as available.
+    let treasureCoverage=0;
+    if(treasureRows.length){
+      const early=treasureGuide.usable(team);
+      for(let i=0;i<treasureRows.length;i++){
+        let hits=0,best=0;
+        for(const p of early){const v=treasureHits.get(p)[i];if(v>1)hits++;best=Math.max(best,v);}
+        treasureCoverage+=(hits>0?1.25:0)+(hits>1?.35:0)-(best<1?.65:0);
+      }
+      treasureCoverage/=treasureRows.length;
+    }
+    const raw=total[opening]+coverage+flexibility+treasureCoverage;
     // The proxy is uncertain and Z consumes one of the three starting slots until the target appears.
     // Prefer a sustained team when the margin is small; a matching Z burst needs a smaller margin.
     const z=team.find(p=>p[3]==='Z'),focusIndex=enemies.length===1?0:enemies.findIndex(e=>e[0]===targetId);
