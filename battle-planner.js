@@ -1,0 +1,133 @@
+/* XT3 five-turn heuristic; no external dependencies. */
+const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,unknown,showReserve){
+  // All multipliers are heuristic comparison weights, not cabinet damage values.
+  const groups=['M','T','Z','D'], allGroups=[...groups,'N'], arrivals=[{turn:3,w:.25},{turn:4,w:.40},{turn:5,w:.35}];
+  const boosts={M:1.30,T:1.20,D:1.40,Z:1.85,N:1};
+  const types={
+    'ノーマル':[['かくとう'],[],['ゴースト']],
+    'どく':[['じめん','エスパー'],['かくとう','どく','むし','くさ','フェアリー'],[]],
+    'ドラゴン':[['こおり','ドラゴン','フェアリー'],['ほのお','みず','くさ','でんき'],[]],
+    'こおり':[['ほのお','かくとう','いわ','はがね'],['こおり'],[]],
+    'エスパー':[['むし','ゴースト','あく'],['かくとう','エスパー'],[]],
+    'ゴースト':[['ゴースト','あく'],['どく','むし'],['ノーマル','かくとう']],
+    'くさ':[['ほのお','こおり','どく','ひこう','むし'],['みず','でんき','くさ','じめん'],[]],
+    'ほのお':[['みず','じめん','いわ'],['ほのお','くさ','こおり','むし','はがね','フェアリー'],[]],
+    'かくとう':[['ひこう','エスパー','フェアリー'],['むし','いわ','あく'],[]],
+    'みず':[['でんき','くさ'],['ほのお','みず','こおり','はがね'],[]],
+    'じめん':[['みず','くさ','こおり'],['どく','いわ'],['でんき']],
+    'でんき':[['じめん'],['でんき','ひこう','はがね'],[]]
+  };
+  const phases={et:[['どく','ドラゴン']],sn:[['ノーマル']],cw:[['エスパー','こおり']],cb:[['エスパー','ゴースト']],sc:[['くさ'],['くさ','ドラゴン']],bl:[['ほのお','かくとう']],sw:[['みず','じめん']],re:[['ほのお','ドラゴン'],['ほのお']],ze:[['でんき','ドラゴン'],['でんき']],me:[['エスパー']]};
+  function matchup(move,e){
+    const ph=phases[e[0]];
+    if(!ph)return e[2].includes(move)?1.6:1;
+    const raw=ts=>ts.reduce((m,t)=>{const [w,r,z]=types[t];return m*(z.includes(move)?0:w.includes(move)?2:r.includes(move)?.5:1)},1);
+    const factor=x=>x===0?0:x===.25?.45:x===.5?.7:x===2?1.6:x===4?2.2:1;
+    return ph.reduce((s,t)=>s+factor(raw(t)),0)/ph.length;
+  }
+  const pool=picks.filter(p=>avail(p)>0||unknown&&avail(p)===0);
+  const q=new Map(pool.map(p=>[p,(p[4]||(p[0].startsWith('3-3-0')?300:260))/300*({1:1,2:.96,0:.87}[avail(p)]??.87)]));
+  const weights=enemies.map(e=>owned.includes(e[0])?.85:1.25),sum=weights.reduce((a,b)=>a+b,0)||1;
+  for(let i=0;i<weights.length;i++)weights[i]=weights[i]/sum*(targetId==='all'||!enemies.some(e=>e[0]===targetId)?1:.35)+(enemies[i][0]===targetId?.65:0);
+  const lateValues=new Map(pool.map(p=>[p,enemies.map(e=>q.get(p)*matchup(p[2],e))]));
+  const hits=new Map(pool.map(p=>[p,enemies.map(e=>Number(e[2].includes(p[2]))+Number((e[3]||e[2]).includes(p[2])))]));
+  const templates=new Map(),memo=new Map();
+  function getTemplates(gs){
+    const key=gs.join('');if(templates.has(key))return templates.get(key);
+    const n=gs.length,zi=gs.indexOf('Z'),result=[];
+    for(const arrival of arrivals){
+      const a=arrival.turn-1,buckets=new Map();
+      function visit(seq){
+        const t=seq.length;
+        if(t===5){
+          const first=Array(n).fill(-1),early=[0,0,0],late=[0,0,0],modes=[],fatigues=[];
+          for(let i=0;i<5;i++){
+            const j=seq[i],g=gs[j],fresh=first[j]===-1;
+            if(fresh)first[j]=i;
+            const boosted=g==='M'||g==='T'||g==='D'&&i-first[j]<3||g==='Z'&&fresh;
+            const tired=i>0&&seq[i-1]===j;
+            const coef=(boosted?boosts[g]:1)*(tired?.65:1);
+            (i<a?early:late)[j]+=coef*(i<a?1:1.45);
+            modes.push(boosted?g:'N');fatigues.push(tired);
+          }
+          const prefix=seq.slice(0,a).join(''),opening=seq[0]*3+seq[1];
+          if(!buckets.has(prefix))buckets.set(prefix,{opening,plans:[]});
+          buckets.get(prefix).plans.push({seq,early,late,modes,fatigues});
+          return;
+        }
+        for(let j=0;j<n;j++){
+          if(n>1&&j===zi&&t<a)continue;
+          if(t&&j===seq[t-1]&&n>1&&!(n===2&&zi>=0&&t<a))continue;
+          visit([...seq,j]);
+        }
+      }
+      visit([]);result.push({turn:arrival.turn,w:arrival.w,buckets:[...buckets.values()]});
+    }
+    templates.set(key,result);return result;
+  }
+  const canonical=t=>t.slice().sort((p,r)=>allGroups.indexOf(p[3])-allGroups.indexOf(r[3]));
+  function evaluate(t,detail=false){
+    if(!t.length)return {value:0,turns:[],target:null};
+    const team=canonical(t),key=team.map(p=>p[0]).join('|');if(!detail&&memo.has(key))return {value:memo.get(key)};
+    const n=team.length,base=team.map(p=>q.get(p));while(base.length<3)base.push(0);
+    const targetPowers=enemies.map((e,i)=>[...team.map(p=>lateValues.get(p)[i]),0,0].slice(0,3));
+    const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    const total=Array(9).fill(0),example=Array(9).fill(null);
+    for(const scenario of getTemplates(team.map(p=>p[3]))){
+      const best=Array(9).fill(-Infinity);
+      for(const bucket of scenario.buckets){
+        const early=bucket.plans.map(p=>dot(p.early,base));
+        let val=0;
+        for(let e=0;e<enemies.length;e++){
+          let v=-Infinity;
+          for(let j=0;j<bucket.plans.length;j++){const x=early[j]+dot(bucket.plans[j].late,targetPowers[e]);if(x>v)v=x;}
+          val+=weights[e]*v;
+        }
+        if(val>best[bucket.opening]){best[bucket.opening]=val;if(detail&&scenario.turn===4)example[bucket.opening]=bucket;}
+      }
+      for(let i=0;i<9;i++)total[i]+=scenario.w*best[i];
+    }
+    let opening=0;for(let i=1;i<9;i++)if(total[i]>total[opening])opening=i;
+    let coverage=0;
+    for(let i=0;i<enemies.length;i++){let c=0,b=0;for(const p of team){const v=hits.get(p)[i];if(v)c++;if(v===2)b++;}
+      coverage+=weights[i]*((c>0?.8:0)+(c>=2?.55:0)+(b>0?.3:0)+(b>=2?.25:0));
+    }
+    const value=total[opening]+coverage+.06*new Set(team.map(p=>p[2])).size;
+    memo.set(key,value);
+    if(!detail)return {value};
+    let target=enemies.findIndex(e=>e[0]===targetId);if(target<0)target=weights.indexOf(Math.max(...weights));
+    const bucket=example[opening];let plan=null,high=-Infinity;
+    if(bucket)for(const p of bucket.plans){const v=dot(p.early,base)+dot(p.late,targetPowers[target]);if(v>high){high=v;plan=p;}}
+    return {value,target:enemies[target]||null,turns:plan?plan.seq.map((j,i)=>({turn:i+1,pick:team[j],mode:plan.modes[i],tired:plan.fatigues[i]})):[]};
+  }
+  // Within one gimmick and move type, only the highest proxy strength can win a starting slot.
+  const frontier=new Map();
+  for(const p of pool.filter(p=>groups.includes(p[3]))){
+    const k=p[3]+'|'+p[2];if(!frontier.has(k)||q.get(p)>q.get(frontier.get(k)))frontier.set(k,p);
+  }
+  const eligible=[...frontier.values()],slots=Math.min(3,new Set(eligible.map(p=>p[3])).size);
+  let primary=[],high=-Infinity;
+  function visit(start,t){
+    if(t.length===slots){const v=evaluate(t).value;if(v>high){high=v;primary=t.slice();}return;}
+    for(let i=start;i<eligible.length;i++)if(!t.some(p=>p[3]===eligible[i][3]))visit(i+1,[...t,eligible[i]]);
+  }
+  if(slots)visit(0,[]);
+  const plan=evaluate(primary,true);
+  const first=p=>{const i=plan.turns.findIndex(t=>t.pick===p);return i<0?99:i;};
+  primary.sort((p,r)=>first(p)-first(r)||q.get(r)-q.get(p));
+  function bestSwap(p){
+    if(!primary.length)return {value:evaluate([p]).value,out:null};
+    const same=primary.find(x=>x[3]===p[3]);
+    if(same)return {value:evaluate(primary.map(x=>x===same?p:x)).value,out:same};
+    if(primary.length<3)return {value:evaluate([...primary,p]).value,out:null};
+    let best={value:-Infinity,out:null};
+    for(const out of primary){const v=evaluate(primary.map(x=>x===out?p:x)).value;if(v>best.value)best={value:v,out};}
+    return best;
+  }
+  const swapScores=new Map(pool.map(p=>[p,bestSwap(p)]));
+  const remaining=pool.filter(p=>groups.includes(p[3])&&!primary.some(x=>x[3]===p[3]));
+  remaining.sort((p,r)=>swapScores.get(r).value-swapScores.get(p).value);
+  const reserve=remaining[0],chosen=reserve?[...primary,reserve]:primary.slice();
+  const groupResults=allGroups.map(g=>({g,p:pool.filter(p=>p[3]===g).sort((p,r)=>Number(chosen.includes(r))-Number(chosen.includes(p))||swapScores.get(r).value-swapScores.get(p).value).slice(0,g==='N'?(showReserve?2:1):(showReserve?3:2))}));
+  return {primary,chosen,groupResults,turns:plan.turns,target:plan.target,swapOut:reserve?swapScores.get(reserve).out:null,value:plan.value};
+};
