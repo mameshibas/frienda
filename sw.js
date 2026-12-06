@@ -1,5 +1,5 @@
-const CACHE = 'frienda-guide-v6-real-move-power';
-const FILES = ['./', './index.html', './pick-images.js?v=1', './pick-stats.js?v=1', './battle-planner.js?v=2', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'frienda-guide-v7-area-priorities';
+const FILES = ['./', './index.html', './pick-images.js?v=1', './pick-stats.js?v=1', './area-guide.js?v=1', './battle-planner.js?v=3', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
 });
