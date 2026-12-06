@@ -1,5 +1,5 @@
 /* XT3 five-turn heuristic; no external dependencies. */
-const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,unknown,showReserve){
+const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,unknown,showReserve,stats={}){
   // All multipliers are heuristic comparison weights, not cabinet damage values.
   const groups=['M','T','Z','D'], allGroups=[...groups,'N'], arrivals=[{turn:3,w:.25},{turn:4,w:.40},{turn:5,w:.35}];
   const boosts={M:1.35,T:1.25,D:1.55,Z:1.80,N:1};
@@ -26,7 +26,26 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     return ph.reduce((s,t)=>s+factor(raw(t)),0)/ph.length;
   }
   const pool=picks.filter(p=>avail(p)>0||unknown&&avail(p)===0);
-  const q=new Map(pool.map(p=>[p,(p[4]||(p[0].startsWith('3-3-0')?300:260))/300*({1:1,2:.96,0:.87}[avail(p)]??.87)]));
+  // Energy is a fallback, not the primary measure when move stats are available.
+  const strength=p=>{
+    const s=stats[p[0]],energy=(p[4]||(p[0].startsWith('3-3-0')?300:260))/300;
+    if(!s||!(s.attack>0&&s.power>0&&s.accuracy>0))return energy;
+    const power=s.power*(p[0]==='3-2-005'?2:1); // Double Iron Bash has two hits.
+    const attack=Math.pow(s.attack*power*s.accuracy/100/15000,.75);
+    const bulk=Math.sqrt(s.hp*(s.def+s.spdef)/2/(190*115));
+    return (.85*attack+.15*(p[4]?energy:attack))*(.92+.08*Math.min(1.6,Math.max(.5,bulk)));
+  };
+  const q=new Map(pool.map(p=>[p,strength(p)*({1:1,2:.96,0:.87}[avail(p)]??.87)]));
+  const boostRatio=p=>{
+    const s=stats[p[0]],g=p[3];
+    if(p[0]==='3-2-005')return 1.15; // conservative estimate for a single boosted attack replacing the two-hit normal move
+    if(s?.boostPower>0&&s.boostAccuracy>0&&s.power>0&&s.accuracy>0){
+      const ratio=Math.pow(s.boostPower*s.boostAccuracy/(s.power*s.accuracy),.75);
+      return Math.max(1,ratio)*(g==='M'?boosts.M:1);
+    }
+    return boosts[g];
+  };
+  const boostDelta=new Map(pool.map(p=>[p,q.get(p)*(boostRatio(p)/boosts[p[3]]-1)]));
   const weights=enemies.map(e=>owned.includes(e[0])?.85:1.25),sum=weights.reduce((a,b)=>a+b,0)||1;
   for(let i=0;i<weights.length;i++)weights[i]=weights[i]/sum*(targetId==='all'||!enemies.some(e=>e[0]===targetId)?1:.35)+(enemies[i][0]===targetId?.65:0);
   const lateValues=new Map(pool.map(p=>[p,enemies.map(e=>q.get(p)*matchup(p[2],e))]));
@@ -40,7 +59,7 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
       function visit(seq){
         const t=seq.length;
         if(t===5){
-          const first=Array(n).fill(-1),early=[0,0,0],late=[0,0,0],modes=[],fatigues=[];
+          const first=Array(n).fill(-1),early=[0,0,0],late=[0,0,0],earlyBoost=[0,0,0],lateBoost=[0,0,0],modes=[],fatigues=[];
           for(let i=0;i<5;i++){
             const j=seq[i],g=gs[j],fresh=first[j]===-1;
             if(fresh)first[j]=i;
@@ -48,11 +67,12 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
             const tired=i>0&&seq[i-1]===j;
             const coef=(boosted?boosts[g]:1)*(tired?.65:1);
             (i<a?early:late)[j]+=coef*(i<a?1:1.45);
+            if(boosted)(i<a?earlyBoost:lateBoost)[j]+=coef*(i<a?1:1.45);
             modes.push(boosted?g:'N');fatigues.push(tired);
           }
           const prefix=seq.slice(0,a).join(''),opening=seq[0]*3+seq[1];
           if(!buckets.has(prefix))buckets.set(prefix,{opening,plans:[]});
-          buckets.get(prefix).plans.push({seq,early,late,modes,fatigues});
+          buckets.get(prefix).plans.push({seq,early,late,earlyBoost,lateBoost,modes,fatigues});
           return;
         }
         for(let j=0;j<n;j++){
@@ -65,22 +85,23 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     }
     templates.set(key,result);return result;
   }
-  const canonical=t=>t.slice().sort((p,r)=>allGroups.indexOf(p[3])-allGroups.indexOf(r[3]));
+  const canonical=t=>t.slice().sort((p,r)=>allGroups.indexOf(p[3])-allGroups.indexOf(r[3])||p[0].localeCompare(r[0]));
   function evaluate(t,detail=false){
     if(!t.length)return {value:0,turns:[],target:null};
     const team=canonical(t),key=team.map(p=>p[0]).join('|');if(!detail&&memo.has(key))return {value:memo.get(key)};
-    const n=team.length,base=team.map(p=>q.get(p));while(base.length<3)base.push(0);
+    const n=team.length,base=team.map(p=>q.get(p)),bonus=team.map(p=>boostDelta.get(p));while(base.length<3){base.push(0);bonus.push(0);}
     const targetPowers=enemies.map((e,i)=>[...team.map(p=>lateValues.get(p)[i]),0,0].slice(0,3));
+    const targetBonus=enemies.map(e=>[...team.map(p=>boostDelta.get(p)*matchup(p[2],e)),0,0].slice(0,3));
     const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
     const total=Array(9).fill(0),example=Array(9).fill(null);
     for(const scenario of getTemplates(team.map(p=>p[3]))){
       const best=Array(9).fill(-Infinity);
       for(const bucket of scenario.buckets){
-        const early=bucket.plans.map(p=>dot(p.early,base));
+        const early=bucket.plans.map(p=>dot(p.early,base)+dot(p.earlyBoost,bonus));
         let val=0;
         for(let e=0;e<enemies.length;e++){
           let v=-Infinity;
-          for(let j=0;j<bucket.plans.length;j++){const x=early[j]+dot(bucket.plans[j].late,targetPowers[e]);if(x>v)v=x;}
+          for(let j=0;j<bucket.plans.length;j++){const x=early[j]+dot(bucket.plans[j].late,targetPowers[e])+dot(bucket.plans[j].lateBoost,targetBonus[e]);if(x>v)v=x;}
           val+=weights[e]*v;
         }
         if(val>best[bucket.opening]){best[bucket.opening]=val;if(detail&&scenario.turn===4)example[bucket.opening]=bucket;}
@@ -105,19 +126,25 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     if(!detail)return {value};
     let target=enemies.findIndex(e=>e[0]===targetId);if(target<0)target=weights.indexOf(Math.max(...weights));
     const bucket=example[opening];let plan=null,high=-Infinity;
-    if(bucket)for(const p of bucket.plans){const v=dot(p.early,base)+dot(p.late,targetPowers[target]);if(v>high){high=v;plan=p;}}
+    if(bucket)for(const p of bucket.plans){const v=dot(p.early,base)+dot(p.earlyBoost,bonus)+dot(p.late,targetPowers[target])+dot(p.lateBoost,targetBonus[target]);if(v>high){high=v;plan=p;}}
     return {value,target:enemies[target]||null,turns:plan?plan.seq.map((j,i)=>({turn:i+1,pick:team[j],mode:plan.modes[i],tired:plan.fatigues[i]})):[]};
   }
-  // Within one gimmick and move type, only the highest proxy strength can win a starting slot.
+  // One special gimmick each; ordinary moves do not consume a gimmick slot.
+  // For specials, prune only candidates dominated in both ordinary and boosted strength.
   const frontier=new Map();
-  for(const p of pool.filter(p=>groups.includes(p[3]))){
-    const k=p[3]+'|'+p[2];if(!frontier.has(k)||q.get(p)>q.get(frontier.get(k)))frontier.set(k,p);
+  for(const p of pool){
+    const k=p[3]+'|'+p[2];if(!frontier.has(k))frontier.set(k,[]);frontier.get(k).push(p);
   }
-  const eligible=[...frontier.values()],slots=Math.min(3,new Set(eligible.map(p=>p[3])).size);
+  const eligible=[...frontier.values()].flatMap(ps=>{
+    if(ps[0][3]==='N')return ps.sort((p,r)=>q.get(r)-q.get(p)).slice(0,3);
+    const bestNormal=p=>q.get(p),bestBoost=p=>q.get(p)*boostRatio(p);
+    return ps.filter((p,i)=>!ps.some((r,j)=>r!==p&&bestNormal(r)>=bestNormal(p)&&bestBoost(r)>=bestBoost(p)&&(bestNormal(r)>bestNormal(p)||bestBoost(r)>bestBoost(p)||j<i)));
+  });
+  const slots=Math.min(3,eligible.filter(p=>p[3]==='N').length+new Set(eligible.filter(p=>p[3]!=='N').map(p=>p[3])).size);
   let primary=[],high=-Infinity;
   function visit(start,t){
     if(t.length===slots){const v=evaluate(t).value;if(v>high){high=v;primary=t.slice();}return;}
-    for(let i=start;i<eligible.length;i++)if(!t.some(p=>p[3]===eligible[i][3]))visit(i+1,[...t,eligible[i]]);
+    for(let i=start;i<eligible.length;i++)if(eligible[i][3]==='N'||!t.some(p=>p[3]===eligible[i][3]))visit(i+1,[...t,eligible[i]]);
   }
   if(slots)visit(0,[]);
   const plan=evaluate(primary,true);
@@ -125,7 +152,8 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   primary.sort((p,r)=>first(p)-first(r)||q.get(r)-q.get(p));
   function bestSwap(p){
     if(!primary.length)return {value:evaluate([p]).value,out:null};
-    const same=primary.find(x=>x[3]===p[3]);
+    if(primary.includes(p))return {value:plan.value,out:null};
+    const same=p[3]==='N'?null:primary.find(x=>x[3]===p[3]);
     if(same)return {value:evaluate(primary.map(x=>x===same?p:x)).value,out:same};
     if(primary.length<3)return {value:evaluate([...primary,p]).value,out:null};
     let best={value:-Infinity,out:null};
@@ -133,9 +161,9 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     return best;
   }
   const swapScores=new Map(pool.map(p=>[p,bestSwap(p)]));
-  const remaining=pool.filter(p=>groups.includes(p[3])&&!primary.some(x=>x[3]===p[3]));
+  const remaining=pool.filter(p=>!primary.includes(p)&&(p[3]==='N'||!primary.some(x=>x[3]===p[3])));
   remaining.sort((p,r)=>swapScores.get(r).value-swapScores.get(p).value);
   const reserve=remaining[0],chosen=reserve?[...primary,reserve]:primary.slice();
-  const groupResults=allGroups.map(g=>({g,p:pool.filter(p=>p[3]===g).sort((p,r)=>Number(chosen.includes(r))-Number(chosen.includes(p))||swapScores.get(r).value-swapScores.get(p).value).slice(0,g==='N'?(showReserve?2:1):(showReserve?3:2))}));
+  const groupResults=allGroups.map(g=>({g,p:pool.filter(p=>p[3]===g).sort((p,r)=>Number(chosen.includes(r))-Number(chosen.includes(p))||swapScores.get(r).value-swapScores.get(p).value).slice(0,chosen.filter(p=>p[3]===g).length+(showReserve?2:1))}));
   return {primary,chosen,groupResults,turns:plan.turns,target:plan.target,swapOut:reserve?swapScores.get(reserve).out:null,value:plan.value};
 };
