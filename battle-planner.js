@@ -95,7 +95,12 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     // Early opponents are unknown; an additional usable attacker and move-type diversity reduce risk before ST appears.
     const earlyTeam=team.filter(p=>p[3]!=='Z');
     const flexibility=.40*earlyTeam.length+.45*new Set(earlyTeam.map(p=>p[2])).size;
-    const value=total[opening]+coverage+flexibility;
+    const raw=total[opening]+coverage+flexibility;
+    // The proxy is uncertain and Z consumes one of the three starting slots until the target appears.
+    // Prefer a sustained team when the margin is small; a matching Z burst needs a smaller margin.
+    const z=team.find(p=>p[3]==='Z'),focusIndex=enemies.length===1?0:enemies.findIndex(e=>e[0]===targetId);
+    const risk=z&&team.length===3?(focusIndex>=0&&hits.get(z)[focusIndex]===2?.97:.93):1;
+    const value=raw*risk;
     memo.set(key,value);
     if(!detail)return {value};
     let target=enemies.findIndex(e=>e[0]===targetId);if(target<0)target=weights.indexOf(Math.max(...weights));
