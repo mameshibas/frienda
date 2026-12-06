@@ -115,7 +115,7 @@ function renderTreasure(){
  const show=state.includeTreasure&&primary.length>0;$('treasureDetails').hidden=!show;if(!show){html('treasureMatrix','');return;}
  const rows=treasureGuide.coverage(primary),early=treasureGuide.usable(primary),n=rows.filter(r=>r.weak.length).length;
  $('treasureSummary').textContent='★4序盤対策：弱点 '+n+' / '+rows.length+'種';
- html('treasureMatrix','<table><thead><tr><th>★4（全弾内17種）</th>'+early.map(p=>'<th>'+esc(p[1])+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.name)+'</td>'+early.map(p=>{const v=treasureGuide.raw(p[2],r.types);return '<td class="'+(v>1?'stronghit':v<1?'dash':'')+'">'+(v===4?'◎◎':v===2?'◎':v===1?'○':v===0?'無効':'△')+'</td>';}).join('')+'</tr>').join('')+'</tbody></table><div class="area-report-note">全エリア共通の参考対策。温存するZは除く。</div>');
+ html('treasureMatrix','<table><thead><tr><th>★4（XT3・17種）</th>'+early.map(p=>'<th>'+esc(p[1])+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.name)+'</td>'+early.map(p=>{const v=treasureGuide.raw(p[2],r.types);return '<td class="'+(v>1?'stronghit':v<1?'dash':'')+'">'+(v===4?'◎◎':v===2?'◎':v===1?'○':v===0?'無効':'△')+'</td>';}).join('')+'</tr>').join('')+'</tbody></table><div class="area-report-note">全エリア共通の参考対策。温存するZは除く。</div>');
 }
 function stName(id){return E.find(e=>e[0]===id)?.[1]||id;}
 function stPref(id){return areaGuide.preference(id,state.stPrefs,state.owned);}
