@@ -2,7 +2,7 @@
 const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,unknown,showReserve){
   // All multipliers are heuristic comparison weights, not cabinet damage values.
   const groups=['M','T','Z','D'], allGroups=[...groups,'N'], arrivals=[{turn:3,w:.25},{turn:4,w:.40},{turn:5,w:.35}];
-  const boosts={M:1.30,T:1.20,D:1.40,Z:1.85,N:1};
+  const boosts={M:1.35,T:1.25,D:1.55,Z:1.80,N:1};
   const types={
     'ノーマル':[['かくとう'],[],['ゴースト']],
     'どく':[['じめん','エスパー'],['かくとう','どく','むし','くさ','フェアリー'],[]],
@@ -92,7 +92,10 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     for(let i=0;i<enemies.length;i++){let c=0,b=0;for(const p of team){const v=hits.get(p)[i];if(v)c++;if(v===2)b++;}
       coverage+=weights[i]*((c>0?.8:0)+(c>=2?.55:0)+(b>0?.3:0)+(b>=2?.25:0));
     }
-    const value=total[opening]+coverage+.06*new Set(team.map(p=>p[2])).size;
+    // Early opponents are unknown; an additional usable attacker and move-type diversity reduce risk before ST appears.
+    const earlyTeam=team.filter(p=>p[3]!=='Z');
+    const flexibility=.40*earlyTeam.length+.45*new Set(earlyTeam.map(p=>p[2])).size;
+    const value=total[opening]+coverage+flexibility;
     memo.set(key,value);
     if(!detail)return {value};
     let target=enemies.findIndex(e=>e[0]===targetId);if(target<0)target=weights.indexOf(Math.max(...weights));
