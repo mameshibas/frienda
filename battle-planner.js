@@ -112,29 +112,7 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     templates.set(key,result);return result;
   }
   const canonical=t=>t.slice().sort((p,r)=>allGroups.indexOf(p[3])-allGroups.indexOf(r[3])||p[0].localeCompare(r[0]));
-  function evaluate(t,detail=false){
-    if(!t.length)return {value:0,turns:[],target:null};
-    const team=canonical(t),key=team.map(p=>p[0]).join('|');if(!detail&&memo.has(key))return {value:memo.get(key)};
-    const n=team.length,base=team.map(p=>q.get(p)*earlyScale.get(p)),bonus=team.map(p=>boostDelta.get(p)*earlyScale.get(p));while(base.length<3){base.push(0);bonus.push(0);}
-    const targetPowers=enemies.map((e,i)=>[...team.map(p=>lateValues.get(p)[i]),0,0].slice(0,3));
-    const targetBonus=enemies.map(e=>[...team.map(p=>boostDelta.get(p)*matchup(p[2],e)),0,0].slice(0,3));
-    const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-    const best3=Array(9).fill(-Infinity),best4=Array(27).fill(-Infinity),best5=Array(27).fill(-Infinity),example=Array(27).fill(null);
-    for(const scenario of getTemplates(team.map(p=>p[3]))){
-      const best=scenario.turn===3?best3:scenario.turn===4?best4:best5;
-      for(const bucket of scenario.buckets){
-        const early=bucket.plans.map(p=>dot(p.early,base)+dot(p.earlyBoost,bonus));
-        let val=0;
-        for(let e=0;e<enemies.length;e++){
-          let v=-Infinity;
-          for(let j=0;j<bucket.plans.length;j++){const x=early[j]+dot(bucket.plans[j].late,targetPowers[e])+dot(bucket.plans[j].lateBoost,targetBonus[e]);if(x>v)v=x;}
-          val+=weights[e]*v;
-        }
-        const key=scenario.turn===3?bucket.opening:bucket.third;
-        if(val>best[key]){best[key]=val;if(detail&&scenario.turn===4)example[key]=bucket;}
-      }
-    }
-    const opening=friendaChooseOpening(best3,best4,best5,arrivals);
+  function teamExtras(team){
     let coverage=0;
     for(let i=0;i<enemies.length;i++){let c=0,b=0;for(const p of team){const v=hits.get(p)[i];if(v)c++;if(v===2)b++;}
       coverage+=weights[i]*((c>0?.8:0)+(c>=2?.55:0)+(b>0?.3:0)+(b>=2?.25:0));
@@ -153,12 +131,64 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
       }
       treasureCoverage/=treasureRows.length;
     }
-    const raw=opening.value+coverage+flexibility+treasureCoverage;
     // The proxy is uncertain and Z consumes one of the three starting slots until the target appears.
     // Prefer a sustained team when the margin is small; a matching Z burst needs a smaller margin.
     const z=team.find(p=>p[3]==='Z'),focusIndex=enemies.length===1?0:enemies.findIndex(e=>e[0]===targetId);
     const risk=z&&team.length===3?(focusIndex>=0&&hits.get(z)[focusIndex]===2?.97:.93):1;
-    const value=raw*risk;
+    return {bonus:coverage+flexibility+treasureCoverage,risk};
+  }
+  // Optimistic bound: every gimmick could stay boosted, ignore fatigue across
+  // the early/ST boundary, and allow each scenario to know the future.
+  // For each adjacent pair, even with consecutive attacks, its score cannot
+  // exceed best + max(secondBest, best*0.65). Hence this never drops a team
+  // which can beat the incumbent under the existing model.
+  const upperPower=new Map(pool.map(p=>[p,q.get(p)*Math.max(1,boostRatio(p))]));
+  const upperEarly=new Map(pool.map(p=>[p,upperPower.get(p)*earlyScale.get(p)]));
+  const upperLate=new Map(pool.map(p=>[p,enemies.map(e=>upperPower.get(p)*matchup(p[2],e))]));
+  const lateBonus=new Map(pool.map(p=>[p,enemies.map(e=>boostDelta.get(p)*matchup(p[2],e))]));
+  function segmentBound(values,n){
+    let a=0,b=0;
+    for(const v of values){if(v>a){b=a;a=v;}else if(v>b)b=v;}
+    return Math.ceil(n/2)*a+Math.floor(n/2)*Math.max(b,.65*a);
+  }
+  function upperBound(team,cut=-Infinity){
+    const early=(team.length>1?team.filter(p=>p[3]!=='Z'):team).map(p=>upperEarly.get(p));
+    const eb=arrivals.reduce((v,a)=>v+a.w*segmentBound(early,a.turn-1),0);
+    let late=0;
+    for(let i=0;i<enemies.length;i++){
+      const vals=team.map(p=>upperLate.get(p)[i]);
+      late+=weights[i]*arrivals.reduce((v,a)=>v+a.w*segmentBound(vals,6-a.turn),0)*1.45;
+    }
+    // Bonus caps (coverage 1.9, flexibility 2.55, treasure 1.6).
+    if(eb+late+6.05<cut-1e-9)return -Infinity;
+    const x=teamExtras(team);
+    return (eb+late+x.bonus)*x.risk;
+  }
+  function evaluate(t,detail=false){
+    if(!t.length)return {value:0,turns:[],target:null};
+    const team=canonical(t),key=team.map(p=>p[0]).join('|');if(!detail&&memo.has(key))return {value:memo.get(key)};
+    const n=team.length,base=team.map(p=>q.get(p)*earlyScale.get(p)),bonus=team.map(p=>boostDelta.get(p)*earlyScale.get(p));while(base.length<3){base.push(0);bonus.push(0);}
+    const targetPowers=enemies.map((e,i)=>[...team.map(p=>lateValues.get(p)[i]),0,0].slice(0,3));
+    const targetBonus=enemies.map((e,i)=>[...team.map(p=>lateBonus.get(p)[i]),0,0].slice(0,3));
+    const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    const best3=Array(9).fill(-Infinity),best4=Array(27).fill(-Infinity),best5=Array(27).fill(-Infinity),example=Array(27).fill(null);
+    for(const scenario of getTemplates(team.map(p=>p[3]))){
+      const best=scenario.turn===3?best3:scenario.turn===4?best4:best5;
+      for(const bucket of scenario.buckets){
+        const early=bucket.plans.map(p=>dot(p.early,base)+dot(p.earlyBoost,bonus));
+        let val=0;
+        for(let e=0;e<enemies.length;e++){
+          let v=-Infinity;
+          for(let j=0;j<bucket.plans.length;j++){const x=early[j]+dot(bucket.plans[j].late,targetPowers[e])+dot(bucket.plans[j].lateBoost,targetBonus[e]);if(x>v)v=x;}
+          val+=weights[e]*v;
+        }
+        const key=scenario.turn===3?bucket.opening:bucket.third;
+        if(val>best[key]){best[key]=val;if(detail&&scenario.turn===4)example[key]=bucket;}
+      }
+    }
+    const opening=friendaChooseOpening(best3,best4,best5,arrivals);
+    const extra=teamExtras(team);
+    const value=(opening.value+extra.bonus)*extra.risk;
     memo.set(key,value);
     if(!detail)return {value};
     let target=enemies.findIndex(e=>e[0]===targetId);if(target<0)target=weights.indexOf(Math.max(...weights));
@@ -189,10 +219,14 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   const slots=Math.min(3,eligible.filter(p=>p[3]==='N').length+new Set(eligible.filter(p=>p[3]!=='N').map(p=>p[3])).size);
   let primary=[],high=-Infinity;
   function visit(candidates,start,t,handle){
-    if(t.length===slots){handle(t,evaluate(t).value);return;}
+    if(t.length===slots){handle(t);return;}
     for(let i=start;i<candidates.length;i++)if(candidates[i][3]==='N'||!t.some(p=>p[3]===candidates[i][3]))visit(candidates,i+1,[...t,candidates[i]],handle);
   }
-  if(slots)visit(eligible,0,[],(t,v)=>{if(v>high){high=v;primary=t.slice();}});
+  if(slots)visit(eligible,0,[],t=>{
+    if(upperBound(t,high)<high-1e-9)return;
+    const v=evaluate(t).value;
+    if(v>high){high=v;primary=t.slice();}
+  });
   const baseline=primary.slice(),baselineValue=high;
   const focusIndex=enemies.findIndex(e=>e[0]===targetId);
   const coverageSafe=t=>enemies.every((e,i)=>{
@@ -212,9 +246,13 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     const expanded=[...new Set([...eligible,...extra])];
     let bestCount=growingCount(primary);
     // Search once. The maximum count wins only inside the stated strength/coverage guardrails.
-    visit(expanded,0,[],(t,v)=>{
+    visit(expanded,0,[],t=>{
       const count=growingCount(t);
-      if(v<baselineValue*(1-budget)||!coverageSafe(t))return;
+      if(count<bestCount||!coverageSafe(t))return;
+      const threshold=count===bestCount?Math.max(high,baselineValue*(1-budget)):baselineValue*(1-budget);
+      if(upperBound(t,threshold)<threshold-1e-9)return;
+      const v=evaluate(t).value;
+      if(v<baselineValue*(1-budget))return;
       if(count>bestCount||count===bestCount&&v>high){bestCount=count;high=v;primary=t.slice();}
     });
   }
@@ -228,7 +266,7 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     if(same)return {value:evaluate(primary.map(x=>x===same?p:x)).value,out:same};
     if(primary.length<3)return {value:evaluate([...primary,p]).value,out:null};
     let best={value:-Infinity,out:null};
-    for(const out of primary){const v=evaluate(primary.map(x=>x===out?p:x)).value;if(v>best.value)best={value:v,out};}
+    for(const out of primary){const team=primary.map(x=>x===out?p:x);if(upperBound(team,best.value)<best.value-1e-9)continue;const v=evaluate(team).value;if(v>best.value)best={value:v,out};}
     return best;
   }
   const swapScores=new Map(pool.map(p=>[p,bestSwap(p)]));
