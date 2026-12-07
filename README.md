@@ -157,3 +157,10 @@
 ## Ver.20 ハカドッグの性能データ
 - 3-1-018：ポケエネ252（公式表面 https://pokemonfrienda.com/new/img/xt1/3-1-018_kira_thumb.webp ）、HP144・攻撃116・防御115・特攻60・特防111・すばやさ3（https://pokearcade.jp/エクストレジャー1弾/ ）。公式裏面の直接照合は未完了。
 - ゴーストダイブ（物理、威力90、命中100）、テラバースト（物理、威力120、命中100）は https://frienda-kouryaku.com/pokemon_data/xt2-hisuianzoroark-tera/ の参考値を採用。筐体の公式ダメージ式・実測倍率ではない。従来の比較モデルへ登録し、ポケエネのみのフォールバックを解消。保存領域・持参枚数の変更なし。
+
+
+## Ver.21 編成候補の不足データ調査
+- 全130候補を番号で照合。従来の110件に20件の基礎ステータス（HP、該当する攻撃/特攻、防御、特防）を追加。18件は通常技の参考威力・命中率も追加し、グソクムシャ(3-1-016)・ピクシー(3-1-017)の2件は技数値未確認のためnullのまま。既存評価のポケエネフォールバックを維持し、画面にnullは表示しない。
+- 参照： https://pokearcade.jp/フレンダピック全弾データベース/ 、 https://pokearcade.jp/エクストレジャー1弾/ 、 https://pokearcade.jp/ベストタッグ5弾/ 、 https://pokeca-pocket.dbfw-days.com/kessen-tag-ranking/ （2-5-F01）、 https://note.com/666k20/n/n8be7e2420334 （ドサイドンのあなをほる；威力80・命中100はSV参照）、 https://gimeria.blog.fc2.com/blog-entry-2155.html （トゲキッスのゴッドバード物理）。公式サイトのピック一覧 https://pokemonfrienda.com/new/xt1.html 、 https://pokemonfrienda.com/new/xt3.html と公式XT3パンフレット https://pokemonfrienda.com/assets/pdf/PMFR_BOOK_XT3.pdf を確認。ただし公式裏面画像の数値を全件直接検証したわけではない。
+- XT3のポケエネ未登録14件を補完（ https://frenda-ranking.vercel.app/ranking/xt3/ 、 https://pokeca-pocket.dbfw-days.com/pokefrie-kaitori-ex3/ ）。ヨノワールをテラスタルへ修正（公式パンフレットでも確認）、ウネルミナモ(1-5-005)をテラスタルへ修正（全弾DB・無印5弾参照）。ソルガレオ・ルナアーラのZわざ参考値200/100を追加（ https://pokeca-pocket.dbfw-days.com/pokefrie-kaitori-ex1/ ）。
+- 既存110件の全項目の再照合、筐体独自のダメージ式・技威力・ギミック補正の実測は未完了。データ保存キー・所持・持参設定・UI構成変更なし。
