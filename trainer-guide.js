@@ -39,6 +39,7 @@ async function put(id,url,blob){
  const next={id,url:validUrl(url),blob:blob||null};if(!next.url&&!next.blob){await remove(id);return;}
  await write(s=>s.put(next));credentials.set(id,next);
 }
+async function clearAll(){await write(s=>s.clear());credentials.clear();}
 async function remove(id){if(!validId(id))throw Error('トレーナー番号が不正です。');await write(s=>s.delete(id));credentials.delete(id);}
 async function readPhoto(file){
  if(!file||file.size>MAX_IMAGE||!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type))throw Error('12MB以下のJPEG・PNG・WebP画像を選択してください。HEICは対応端末のみ利用できます。');
@@ -60,5 +61,5 @@ async function readPhoto(file){
   return {blob,url,detected:!!raw};
  }finally{URL.revokeObjectURL(obj);img.removeAttribute('src');}
 }
-return {validId,validUrl,newId,normalize,current,training,supportEnabled,setSupport,effectiveSupports,load,get,isReady,put,remove,readPhoto,MAX};
+return {validId,validUrl,newId,normalize,current,training,supportEnabled,setSupport,effectiveSupports,load,get,isReady,put,remove,clearAll,readPhoto,MAX};
 })();
