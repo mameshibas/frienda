@@ -223,7 +223,7 @@ function fillSupportEditor(r=null){
 }
 function selectSupportMaster(id){
  const m=supportGuide.byId(id);
- if(m){$('supportName').value=m.name;$('supportMove').value=m.move;$('supportType').value=m.type;$('supportSource').value=m.source;$('supportStart').value=m.starts;$('supportExpiry').value=m.expires;$('supportExpiryMode').value=supportGuide.expiryMode(m);$('supportEnergy').value=m.energy??'';}
+ if(m){const old=supportById(supportEditing),same=old&&old.name===m.name&&!old.masterId;$('supportName').value=m.name;$('supportMove').value=m.move||(same?old.move:'');$('supportType').value=m.type||(same?old.type:'');$('supportSource').value=m.source;$('supportStart').value=m.starts||(same?old.starts:'');$('supportExpiry').value=m.expires;$('supportExpiryMode').value=supportGuide.expiryMode(m);$('supportEnergy').value=(same?old.energy:null)??m.energy??'';}
  syncSupportMasterFields(m);
 }
 function openCatalogTicket(id){
