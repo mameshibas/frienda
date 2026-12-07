@@ -1,5 +1,5 @@
-const CACHE = 'frienda-guide-v9-collection-images';
-const FILES = ['./', './index.html', './pick-images.js?v=2', './pick-stats.js?v=2', './area-guide.js?v=1', './treasure-guide.js?v=1', './battle-planner.js?v=4', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'frienda-guide-v10-tag-training';
+const FILES = ['./', './index.html', './pick-images.js?v=2', './pick-stats.js?v=3', './xt-training.js?v=1', './area-guide.js?v=1', './treasure-guide.js?v=1', './battle-planner.js?v=5', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
 });
