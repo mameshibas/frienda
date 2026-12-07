@@ -1,11 +1,11 @@
 /* XT3 area reports checked 2026-12-07.
  * Source (updated 2026-12-01): https://aceblog.nnicgo.com/extr-eria3/
  * Rankings are preference points, never encounter probabilities.
- * Beach/black Calyrex appears in the Pokemon list but not the area list.
+ * Beach/black Calyrex excluded due to conflicting reports.
  */
 const areaGuide=(()=>{
   const main={et:'いせき',sc:'ジャングル',bl:'サバンナ',me:'けいこく'};
-  const uncertain=(area,id)=>area==='ビーチ'&&id==='cb';
+  const uncertain=()=>false;
   const options=[
     ['auto','自動（所持状況）'],
     ['high','最優先'],['want','欲しい'],['welcome','重複歓迎'],['neutral','どちらでも'],['avoid','回避']
