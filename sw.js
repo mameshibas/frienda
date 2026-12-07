@@ -1,4 +1,4 @@
-const CACHE = 'frienda-guide-v18-compact-ui';
+const CACHE = 'frienda-guide-v19-main-star';
 const FILES = ['./', './index.html', './pick-images.js?v=3', './pick-stats.js?v=3', './xt-training.js?v=1', './area-guide.js?v=2', './treasure-guide.js?v=1', './battle-planner.js?v=6', './support-guide.js?v=4', './vendor/jsQR.js?v=1', './trainer-guide.js?v=1', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache =>
