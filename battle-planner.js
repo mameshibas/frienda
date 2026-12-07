@@ -1,5 +1,5 @@
 /* XT3 five-turn heuristic; no external dependencies. */
-const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,unknown,showReserve,stats={},interest={},includeTreasure=false,trainedXT={}){
+const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,unknown,showReserve,stats={},interest={},includeTreasure=false,trainedXT={},trainingOptions={}){
   // All multipliers are heuristic comparison weights, not cabinet damage values.
   const groups=['M','T','Z','D','B'], allGroups=[...groups,'N'], arrivals=[{turn:3,w:.25},{turn:4,w:.40},{turn:5,w:.35}];
   const boosts={M:1.35,T:1.25,D:1.55,Z:1.80,B:1.60,N:1};
@@ -26,6 +26,11 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     return ph.reduce((s,t)=>s+factor(raw(t)),0)/ph.length;
   }
   const pool=picks.filter(p=>avail(p)>0||unknown&&avail(p)===0);
+  const mode=['balance','training'].includes(trainingOptions.mode)?trainingOptions.mode:'power';
+  const priority=mode!=='power',completed=trainingOptions.completed??trainedXT;
+  const growing=p=>avail(p)===1&&xtTraining.isEligible(p[0])&&completed[p[0]]!==true;
+  const growingCount=team=>team.filter(growing).length;
+  const budget=mode==='training'?.15:mode==='balance'?.08:0;
   // Energy is a fallback, not the primary measure when move stats are available.
   const strength=p=>{
     const trained=xtTraining.isEligible(p[0])&&trainedXT[p[0]]===true;
@@ -143,7 +148,16 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     if(!detail)return {value};
     let target=enemies.findIndex(e=>e[0]===targetId);if(target<0)target=weights.indexOf(Math.max(...weights));
     const bucket=example[opening];let plan=null,high=-Infinity;
-    if(bucket)for(const p of bucket.plans){const v=dot(p.early,base)+dot(p.earlyBoost,bonus)+dot(p.late,targetPowers[target])+dot(p.lateBoost,targetBonus[target]);if(v>high){high=v;plan=p;}}
+    const planValue=p=>dot(p.early,base)+dot(p.earlyBoost,bonus)+dot(p.late,targetPowers[target])+dot(p.lateBoost,targetBonus[target]);
+    if(bucket&&target>=0){
+      for(const p of bucket.plans){const v=planValue(p);if(v>high){high=v;plan=p;}}
+      // Favor actually attacking with different training picks when the example is close in strength.
+      if(priority&&plan){
+        const used=p=>new Set(p.seq.filter(j=>growing(team[j]))).size;
+        let count=used(plan),bestValue=high;
+        for(const p of bucket.plans){const v=planValue(p),n=used(p);if(v>=high*(1-budget/2)&&(n>count||n===count&&v>bestValue)){count=n;bestValue=v;plan=p;}}
+      }
+    }
     return {value,target:enemies[target]||null,turns:plan?plan.seq.map((j,i)=>({turn:i+1,pick:team[j],mode:plan.modes[i],tired:plan.fatigues[i]})):[]};
   }
   // One special gimmick each; ordinary moves do not consume a gimmick slot.
@@ -159,11 +173,36 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   });
   const slots=Math.min(3,eligible.filter(p=>p[3]==='N').length+new Set(eligible.filter(p=>p[3]!=='N').map(p=>p[3])).size);
   let primary=[],high=-Infinity;
-  function visit(start,t){
-    if(t.length===slots){const v=evaluate(t).value;if(v>high){high=v;primary=t.slice();}return;}
-    for(let i=start;i<eligible.length;i++)if(eligible[i][3]==='N'||!t.some(p=>p[3]===eligible[i][3]))visit(i+1,[...t,eligible[i]]);
+  function visit(candidates,start,t,handle){
+    if(t.length===slots){handle(t,evaluate(t).value);return;}
+    for(let i=start;i<candidates.length;i++)if(candidates[i][3]==='N'||!t.some(p=>p[3]===candidates[i][3]))visit(candidates,i+1,[...t,candidates[i]],handle);
   }
-  if(slots)visit(0,[]);
+  if(slots)visit(eligible,0,[],(t,v)=>{if(v>high){high=v;primary=t.slice();}});
+  const baseline=primary.slice(),baselineValue=high;
+  const focusIndex=enemies.findIndex(e=>e[0]===targetId);
+  const coverageSafe=t=>enemies.every((e,i)=>{
+    const before=baseline.map(p=>hits.get(p)[i]),after=t.map(p=>hits.get(p)[i]);
+    return (!before.some(v=>v>0)||after.some(v=>v>0))&&(i!==focusIndex||!before.includes(2)||after.includes(2));
+  });
+  if(priority&&slots&&pool.some(growing)){
+    // A training candidate may be weaker than a non-training pick of the same type and gimmick.
+    // Retain a separate small frontier so it is not pruned before team selection.
+    const extra=[...frontier.values()].flatMap(ps=>{
+      const us=ps.filter(growing).sort((p,r)=>q.get(r)-q.get(p));
+      if(!us.length)return [];
+      if(us[0][3]==='N')return us.slice(0,3);
+      const boosted=us.reduce((best,p)=>q.get(p)*boostRatio(p)>q.get(best)*boostRatio(best)?p:best,us[0]);
+      return [...new Set([us[0],boosted])];
+    });
+    const expanded=[...new Set([...eligible,...extra])];
+    let bestCount=growingCount(primary);
+    // Search once. The maximum count wins only inside the stated strength/coverage guardrails.
+    visit(expanded,0,[],(t,v)=>{
+      const count=growingCount(t);
+      if(v<baselineValue*(1-budget)||!coverageSafe(t))return;
+      if(count>bestCount||count===bestCount&&v>high){bestCount=count;high=v;primary=t.slice();}
+    });
+  }
   const plan=evaluate(primary,true);
   const first=p=>{const i=plan.turns.findIndex(t=>t.pick===p);return i<0?99:i;};
   primary.sort((p,r)=>first(p)-first(r)||q.get(r)-q.get(p));
@@ -182,5 +221,5 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   remaining.sort((p,r)=>swapScores.get(r).value-swapScores.get(p).value);
   const reserve=remaining[0],chosen=reserve?[...primary,reserve]:primary.slice();
   const groupResults=allGroups.map(g=>({g,p:pool.filter(p=>p[3]===g).sort((p,r)=>Number(chosen.includes(r))-Number(chosen.includes(p))||swapScores.get(r).value-swapScores.get(p).value).slice(0,chosen.filter(p=>p[3]===g).length+(showReserve?2:1))}));
-  return {primary,chosen,groupResults,turns:plan.turns,target:plan.target,swapOut:reserve?swapScores.get(reserve).out:null,value:plan.value};
+  return {primary,chosen,groupResults,turns:plan.turns,target:plan.target,swapOut:reserve?swapScores.get(reserve).out:null,value:plan.value,training:{mode,budget,baselineValue,ratio:baselineValue>0?plan.value/baselineValue:1,eligible:pool.filter(growing).length,selected:growingCount(primary),used:new Set(plan.turns.filter(t=>growing(t.pick)).map(t=>t.pick[0])).size}};
 };
