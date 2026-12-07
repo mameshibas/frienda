@@ -19,6 +19,7 @@
 .xt-label{display:inline-block;font-size:11px;font-weight:650;color:#087e64;margin:2px 0}
 </style><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="icon" type="image/png" href="./icon-192.png"></head><body>
 <main class="wrap">
+<section class="panel" id="appUpdatePanel" style="margin-top:8px"><div class="bar"><span><b>Ver.17</b> <small id="appUpdateStatus" role="status" aria-live="polite">更新確認の準備中</small></span><button type="button" class="smallbutton" id="appUpdateCheck">更新確認</button></div><div id="appUpdateNotice" hidden><p style="margin:8px 0">新しいバージョンを利用できます。保存済みの所持ピック・育成・設定・画像は維持されます。</p><button type="button" class="smallbutton" id="appUpdateApply">最新版に更新する</button> <button type="button" class="smallbutton" id="appUpdateLater">あとで</button></div></section>
 <div id="view-guide" role="tabpanel" aria-labelledby="tab-guide">
 <section class="panel trainer-quick" id="trainerQuick"><label class="sr-only" for="trainerSelect">使用トレーナー</label><select id="trainerSelect" aria-label="使用トレーナー"></select><button type="button" id="trainerOpen" class="smallbutton" disabled>サークル</button><button type="button" id="trainerPhoto" class="smallbutton" disabled>裏面画像</button><button type="button" id="trainerManage" class="smallbutton">管理</button></section>
 <section class="panel"><div class="bar"><h2>おすすめエリア</h2><button type="button" id="editPriorities" class="smallbutton">ST優先度を設定</button></div><div class="area-mode-row"><label for="areaMode">選び方</label><select id="areaMode" aria-label="エリアの選び方"></select></div><div class="area-mode-row" id="areaTargetRow" hidden><label for="areaTarget">狙うST</label><select id="areaTarget" aria-label="特定ST狙いの対象"></select></div><div id="areas" class="areas area-ranks"></div><div id="areaContext" class="area-context"></div><div class="area-report-note">出現報告ベース・未報告＝出ない保証なし</div><div class="label">狙うST</div><div class="targets" id="targets"></div><div id="weak" class="weak"></div><div class="scope-row"><label for="scope">編成対象</label><select class="scope-select" id="scope"><option value="legacy">従来の候補設定</option><option value="carry">持参ピックのみ</option><option value="owned">所持ピックのみ</option></select></div><div class="controls treasure-toggle"><label><input type="checkbox" id="includeTreasure">★4トレジャーも考慮</label><label><input type="checkbox" id="useTraining">XT育成効果を反映</label></div><div class="scope-row"><label for="trainingMode">編成方針</label><select class="scope-select" id="trainingMode"><option value="power">戦力優先</option><option value="balance">バランス（育成も重視）</option><option value="training">XT育成優先</option></select></div><div class="controls" id="unknownRow"><label><input type="checkbox" id="unknown">所持未確認も含める</label></div></section>
@@ -417,7 +418,76 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderSupp
 window.addEventListener('focus',renderSupport);
 pickImages.init({get picks(){const map=new Map(P.map(p=>[p[0],p]));for(const r of state.collection)if(!map.has(r.id))map.set(r.id,[r.id,r.name]);for(const r of state.supports)map.set(r.id,[r.id,r.name]);return [...map.values()];},getState:()=>({...state,trainers:trainerGuide.normalize(state.trainers,state.supports)}),refresh:render,restore:backup=>{if(trainerBusy||backup?.format!=='frienda-backup-v1'||!backup.state||typeof backup.state!=='object')return false;const b=backup.state,next=fresh();if(Object.hasOwn(A,b.area))next.area=b.area;if(b.focus==='all'||A[next.area].includes(b.focus))next.focus=b.focus;for(const k of ['unknown','normal','reserve','includeTreasure'])if(typeof b[k]==='boolean')next[k]=b[k];if(typeof b.includeTreasure!=='boolean')next.includeTreasure=state.includeTreasure;next.useTraining=typeof b.useTraining==='boolean'?b.useTraining:state.useTraining;next.trainingMode=validTrainingMode(b.trainingMode??state.trainingMode);next.trainedXT=xtTraining.normalize(b.trainedXT??state.trainedXT);next.useSupport=typeof b.useSupport==='boolean'?b.useSupport:state.useSupport;try{next.supports=supportGuide.normalize(b.supports??state.supports,state.supports);}catch(e){return false;}try{next.trainers=trainerGuide.normalize(b.trainers??state.trainers,next.supports);next.trainerActive=next.trainers.some(t=>t.id===(b.trainerActive??state.trainerActive))?(b.trainerActive??state.trainerActive):'';}catch(e){return false;}if(Array.isArray(b.owned))next.owned=[...new Set(b.owned.filter(k=>E.some(e=>e[0]===k)))];if(b.avail&&typeof b.avail==='object')for(const p of P)if([-1,0,1,2].includes(b.avail[p[0]]))next.avail[p[0]]=b.avail[p[0]];try{next.collection=Array.isArray(b.collection)?normalizeCollection(b.collection):state.collection;next.scope=validScope(b.scope??state.scope);next.stPrefs=areaGuide.normalizePrefs(b.stPrefs??state.stPrefs,E.map(e=>e[0]));next.areaMode=areaGuide.mode(b.areaMode??state.areaMode);next.areaTarget=E.some(e=>e[0]===(b.areaTarget??state.areaTarget))?(b.areaTarget??state.areaTarget):'re';}catch(e){return false;}state=next;clearTrainerEditor();$('trainerEditor').open=false;fillSupportEditor();$('supportEditor').open=false;syncMissingAvailability();save();return true;}});
 </script><script>
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-}
+(() => {
+  const status = document.getElementById('appUpdateStatus');
+  const checkButton = document.getElementById('appUpdateCheck');
+  const notice = document.getElementById('appUpdateNotice');
+  const applyButton = document.getElementById('appUpdateApply');
+  let reg, checking = false, applying = false, changed = false, lastCheck = 0, timeout;
+  if (!('serviceWorker' in navigator) || !window.isSecureContext) {
+    status.textContent = '自動更新非対応'; checkButton.disabled = true; return;
+  }
+  const show = () => {
+    notice.hidden = false;
+    status.textContent = '更新あり';
+    applyButton.disabled = false;
+  };
+  const watch = worker => {
+    if (!worker) return;
+    const stateChanged = () => {
+      if (worker.state === 'installed' && navigator.serviceWorker.controller) show();
+      if (worker.state === 'redundant' && !reg.waiting && !applying) status.textContent = '更新の取得に失敗';
+    };
+    worker.addEventListener('statechange', stateChanged);
+    stateChanged();
+  };
+  const check = async (manual = false) => {
+    if (!reg || checking || applying || (!manual && Date.now() - lastCheck < 60000)) return;
+    if (reg.waiting || changed) { show(); return; }
+    checking = true; lastCheck = Date.now(); checkButton.disabled = true;
+    status.textContent = '更新確認中…';
+    try {
+      await reg.update();
+      if (reg.waiting || changed) show();
+      else if (reg.installing) { watch(reg.installing); status.textContent = '更新取得中…'; }
+      else status.textContent = '最新版を使用中';
+    } catch (_) { status.textContent = '更新確認できません（通信を確認）'; }
+    finally { checking = false; checkButton.disabled = false; }
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    changed = true;
+    if (applying) { clearTimeout(timeout); location.reload(); }
+    else show();
+  });
+  applyButton.addEventListener('click', () => {
+    if (applying || (!changed && !reg?.waiting)) return;
+    if (typeof trainerBusy !== 'undefined' && trainerBusy) {
+      status.textContent = '保存処理の完了後に更新してください'; return;
+    }
+    if (!confirm('画面を再読み込みします。編集中の未保存内容があれば、先に保存してください。更新しますか？')) return;
+    applying = true; applyButton.disabled = true; status.textContent = '更新中…';
+    if (changed) { location.reload(); return; }
+    reg.waiting.postMessage({type:'SKIP_WAITING'});
+    timeout = setTimeout(() => {
+      applying = false; applyButton.disabled = false; status.textContent = '更新が完了しませんでした。再試行してください';
+    }, 20000);
+  });
+  document.getElementById('appUpdateLater').addEventListener('click', () => { notice.hidden = true; });
+  checkButton.addEventListener('click', () => check(true));
+  const init = async () => {
+    checkButton.disabled = true;
+    try {
+      reg = await navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'});
+      reg.addEventListener('updatefound', () => watch(reg.installing));
+      watch(reg.installing);
+      if (reg.waiting) show();
+      check(true);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+      window.addEventListener('focus', () => check());
+      window.addEventListener('online', () => check(true));
+    } catch (_) { status.textContent = '更新機能の初期化に失敗'; }
+    finally { checkButton.disabled = false; }
+  };
+  if (document.readyState === 'complete') init(); else window.addEventListener('load', init, {once:true});
+})();
 </script></body></html>
