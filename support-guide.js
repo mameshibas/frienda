@@ -9,6 +9,7 @@ const supportGuide=(()=>{
  const sources=['デジタル','紙','その他'];
  // Public metadata only. Confirmed from official ticket artwork, PDFs or publisher announcements on 2026-12-07.
  // Unknown moves/expiration remain blank. Acquisition windows are NOT ticket expiration.
+ // Caravan ticket artwork: https://pokemonfrienda.com/event/e261030/img/img_e261030-4_sp.webp (six moves, expiration 2027-06-30).
  const catalog=[
 ["xt3-flygon","フライゴン","あなをほる","じめん","デジタル","XT3公式パンフレット（2ページ目）","https://pokemonfrienda.com/assets/pdf/PMFR_BOOK_XT3.pdf","2026-11-26","2027-04-21","pdf","",""],
 ["xt2-emboar","エンブオー","インファイト","かくとう","デジタル","XT2公式パンフレット（2ページ目）","https://pokemonfrienda.com/assets/pdf/PMFR_BOOK_XT2.pdf","2026-09-17","2027-02-03","pdf","",""],
@@ -22,12 +23,12 @@ const supportGuide=(()=>{
 ["xt2-corocoro-hoopa","フーパ（ときはなたれしフーパ）","いじげんラッシュ","あく","紙","月刊コロコロコミック2026年11月号","https://corocoro-news.jp/news/402797/","","2027-02-03","book","2026-10-15",""],
 ["xt2-ichiban-regigigas","レジギガス","アームハンマー","かくとう","紙","コロコロイチバン！2026年12・2027年1月号","https://corocoro-news.jp/news/402958/","","2027-02-03","book","2026-10-21",""],
 ["xt2-fan100-tapukoko","カプ・コケコ","","","紙","ポケモンファン第100号","https://www.shogakukan.co.jp/magazines/1386011126","","","book","2026-09-29",""],
-["xt3-caravan-keldeo","ケルディオ","","","紙","ボドゲくらぶキャラバン 無料体験（中学生以下・ランダム）","https://pokemonfrienda.com/event/e261030/","","","caravan","2026-11-21","2026-12-27"],
-["xt3-caravan-espeon","エーフィ","","","紙","ボドゲくらぶキャラバン 無料体験（中学生以下・ランダム）","https://pokemonfrienda.com/event/e261030/","","","caravan","2026-11-21","2026-12-27"],
-["xt3-caravan-hawlucha","ルチャブル","","","紙","ボドゲくらぶキャラバン 無料体験（中学生以下・ランダム）","https://pokemonfrienda.com/event/e261030/","","","caravan","2026-11-21","2026-12-27"],
-["xt3-caravan-scizor","ハッサム","","","紙","ボドゲくらぶキャラバン 無料体験（中学生以下・ランダム）","https://pokemonfrienda.com/event/e261030/","","","caravan","2026-11-21","2026-12-27"],
-["xt3-caravan-mawile","クチート","","","紙","ボドゲくらぶキャラバン 無料体験（中学生以下・ランダム）","https://pokemonfrienda.com/event/e261030/","","","caravan","2026-11-21","2026-12-27"],
-["xt3-caravan-snorlax","カビゴン","","","紙","ボドゲくらぶキャラバン 無料体験（中学生以下・ランダム）","https://pokemonfrienda.com/event/e261030/","","","caravan","2026-11-21","2026-12-27"],
+["xt3-caravan-keldeo","ケルディオ","しんぴのつるぎ","かくとう","紙","ボドゲくらぶキャラバン 無料体験（中学生以下・ランダム）","https://pokemonfrienda.com/event/e261030/","","2027-06-30","caravan","2026-11-21","2026-12-27"],
+["xt3-caravan-espeon","エーフィ","サイコキネシス","エスパー","紙","ボドゲくらぶキャラバン 無料体験（中学生以下・ランダム）","https://pokemonfrienda.com/event/e261030/","","2027-06-30","caravan","2026-11-21","2026-12-27"],
+["xt3-caravan-hawlucha","ルチャブル","ブレイブバード","ひこう","紙","ボドゲくらぶキャラバン 無料体験（中学生以下・ランダム）","https://pokemonfrienda.com/event/e261030/","","2027-06-30","caravan","2026-11-21","2026-12-27"],
+["xt3-caravan-scizor","ハッサム","シザークロス","むし","紙","ボドゲくらぶキャラバン 無料体験（中学生以下・ランダム）","https://pokemonfrienda.com/event/e261030/","","2027-06-30","caravan","2026-11-21","2026-12-27"],
+["xt3-caravan-mawile","クチート","じゃれつく","フェアリー","紙","ボドゲくらぶキャラバン 無料体験（中学生以下・ランダム）","https://pokemonfrienda.com/event/e261030/","","2027-06-30","caravan","2026-11-21","2026-12-27"],
+["xt3-caravan-snorlax","カビゴン","ギガインパクト","ノーマル","紙","ボドゲくらぶキャラバン 無料体験（中学生以下・ランダム）","https://pokemonfrienda.com/event/e261030/","","2027-06-30","caravan","2026-11-21","2026-12-27"],
 ["xt1-absol","アブソル","じごくづき","あく","デジタル","XT1公式パンフレット（6ページ目）","https://pokemonfrienda.com/assets/pdf/PMFR_BOOK_XT1.pdf","2026-07-09","2026-11-25","pdf","",""],
 ["xt1-circle-krookodile","ワルビアル","あなをほる","じめん","デジタル","XT1フレンダサークル特典","https://pokemonfrienda.com/new/xt1.html","","2026-11-25","past","",""],
 ["bt5-circle-ninetales","アローラキュウコン","ふぶき","こおり","デジタル","BT5フレンダサークル特典","https://pokemonfrienda.com/new/bt5.html","","2026-09-16","past","",""]
