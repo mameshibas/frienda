@@ -10,17 +10,17 @@ const supportGuide=(()=>{
  // Public metadata only. Confirmed from official ticket artwork, PDFs or publisher announcements on 2026-12-07.
  // Unknown moves/expiration remain blank. Acquisition windows are NOT ticket expiration.
  // Caravan ticket artwork: https://pokemonfrienda.com/event/e261030/img/img_e261030-4_sp.webp (six moves, expiration 2027-06-30).
- // Permanent Circle tickets and reference energy values: user report and https://kotokura.net/pokemonfriend_supportticket/ (2025-11-06; not official stats).
+ // Four ticket faces checked from supplied screenshots on 2026-12-07. Only non-identifying printed metadata is retained; no QR/image data.
  const catalog=[
-["circle-lucario","ルカリオ","","","デジタル","フレンダサークル（期限なし）","https://circle.pokemonfrienda.com/usage/","","","circle","","",152,"unlimited"],
-["circle-pikachu","ピカチュウ","","","デジタル","フレンダサークル（期限なし）","https://circle.pokemonfrienda.com/usage/","","","circle","","",148,"unlimited"],
+["circle-lucario","ルカリオ","きあいだま","かくとう","デジタル","フレンダーズミッション","https://circle.pokemonfrienda.com/usage/","","","mission","","",152,"unlimited","verified"],
+["circle-pikachu","ピカチュウ","10まんボルト","でんき","デジタル","フレンダーズミッション","https://circle.pokemonfrienda.com/usage/","","","mission","","",148,"unlimited","verified"],
 ["xt3-flygon","フライゴン","あなをほる","じめん","デジタル","XT3公式パンフレット（2ページ目）","https://pokemonfrienda.com/assets/pdf/PMFR_BOOK_XT3.pdf","2026-11-26","2027-04-21","pdf","",""],
 ["xt2-emboar","エンブオー","インファイト","かくとう","デジタル","XT2公式パンフレット（2ページ目）","https://pokemonfrienda.com/assets/pdf/PMFR_BOOK_XT2.pdf","2026-09-17","2027-02-03","pdf","",""],
-["xt3-circle-houndstone","ハカドッグ","ゴーストダイブ","ゴースト","デジタル","XT3フレンダサークル特典","https://pokemonfrienda.com/new/xt3.html","","2027-04-21","circle","2026-11-26",""],
+["xt3-circle-houndstone","ハカドッグ","ゴーストダイブ","ゴースト","デジタル","フレンダサークルXT3弾特典","https://pokemonfrienda.com/new/xt3.html","","2027-04-21","circle","2026-11-26","",276,"date","verified"],
 ["xt3-win-sirfetchd","ネギガナイト","スターアサルト","かくとう","デジタル","XT3あたりキャンペーン（対象店舗）","https://pokemonfrienda.com/event/e261127/","","2027-04-21","stock","2026-12-03",""],
 ["xt3-camp-chiyu","イーユイ","かえんほうしゃ","ほのお","紙","フレンダキャンプ（中学生以下・在庫限り）","https://pokemonfrienda.com/event/e261120/","","2027-04-21","stock","2026-12-05",""],
 ["xt3-holiday-charizard","リザードン","かえんほうしゃ","ほのお","デジタル","ポケモンセンター ホリデーくじ","https://pokemonfrienda.com/event/e2611pc/","","2027-04-21","stock","2026-12-05","2027-01-31"],
-["xt2-circle-cyclizar","モトトカゲ","ドラゴンダイブ","ドラゴン","デジタル","XT2フレンダサークル特典","https://pokemonfrienda.com/new/xt2.html","","2027-02-03","past","",""],
+["xt2-circle-cyclizar","モトトカゲ","ドラゴンダイブ","ドラゴン","デジタル","フレンダサークルXT2弾特典","https://pokemonfrienda.com/new/xt2.html","","2027-02-03","past","","",268,"date","verified"],
 ["xt2-win-regice","レジアイス","れいとうビーム","こおり","デジタル","XT2あたりキャンペーン","https://pokemonfrienda.com/event/e2609181/","","2027-02-03","past","",""],
 ["xt2-darkrai-slitherwing","チヲハウハネ","であいがしら","むし","紙","メガダークライ大会 抽選参加記念","https://pokemonfrienda.com/event/e261009/","","2027-02-03","past","",""],
 ["xt2-corocoro-hoopa","フーパ（ときはなたれしフーパ）","いじげんラッシュ","あく","紙","月刊コロコロコミック2026年11月号","https://corocoro-news.jp/news/402797/","","2027-02-03","book","2026-10-15",""],
@@ -35,7 +35,7 @@ const supportGuide=(()=>{
 ["xt1-absol","アブソル","じごくづき","あく","デジタル","XT1公式パンフレット（6ページ目）","https://pokemonfrienda.com/assets/pdf/PMFR_BOOK_XT1.pdf","2026-07-09","2026-11-25","pdf","",""],
 ["xt1-circle-krookodile","ワルビアル","あなをほる","じめん","デジタル","XT1フレンダサークル特典","https://pokemonfrienda.com/new/xt1.html","","2026-11-25","past","",""],
 ["bt5-circle-ninetales","アローラキュウコン","ふぶき","こおり","デジタル","BT5フレンダサークル特典","https://pokemonfrienda.com/new/bt5.html","","2026-09-16","past","",""]
- ].map(([id,name,move,type,source,method,url,starts,expires,kind,getFrom,getUntil,energy,expiryMode])=>({id,name,move,type,source,method,url,starts,expires,kind,getFrom,getUntil,energy:energy??null,energySource:energy?'reference':'',energyUrl:energy?'https://kotokura.net/pokemonfriend_supportticket/':'',expiryMode:expiryMode||(expires?'date':'unknown')}));
+ ].map(([id,name,move,type,source,method,url,starts,expires,kind,getFrom,getUntil,energy,expiryMode,energySource])=>({id,name,move,type,source,method,url,starts,expires,kind,getFrom,getUntil,energy:energy??null,energySource:energySource||(energy?'reference':''),expiryMode:expiryMode||(expires?'date':'unknown')}));
  const byId=id=>catalog.find(r=>r.id===id)||null;
  function validDate(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return '';const d=new Date(v+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v?v:'';}
  function today(now=new Date()){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).map(p=>[p.type,p.value]));return parts.year+'-'+parts.month+'-'+parts.day;}
@@ -58,6 +58,7 @@ const supportGuide=(()=>{
   if(validity(m,day)==='expired')return {key:'past',label:'期限切れ'};
   if(m.kind==='pdf')return {key:'pdf',label:'公式PDFから入手'};
   if(m.kind==='circle')return {key:'conditional',label:'サークル特典（取得状況要確認）'};
+  if(m.kind==='mission')return {key:'conditional',label:'フレンダーズミッション（取得状況要確認）'};
   if(m.kind==='stock')return {key:'conditional',label:'配布告知あり・在庫要確認'};
   if(m.kind==='book')return {key:'conditional',label:'雑誌付録・在庫要確認'};
   if(m.kind==='caravan')return {key:'conditional',label:'開催日限定・在庫要確認'};
@@ -74,8 +75,11 @@ const supportGuide=(()=>{
    const old=previous.find(x=>x.id===r.id),master=byId(r.masterId??old?.masterId);
    const rawExpires=master?.expires||validDate(r.expires??old?.expires),starts=master?.starts||validDate(r.starts??old?.starts);
    const mode=master?.expiryMode==='unlimited'?'unlimited':master?.expires?'date':(r.expiryMode??old?.expiryMode)==='unlimited'?'unlimited':rawExpires?'date':'unknown';
-   const rawEnergy=validEnergy(r.energy??old?.energy),energy=rawEnergy??master?.energy??null;
-   const energySource=energy===null?'':rawEnergy===null||energy===master?.energy&&(r.energySource??old?.energySource)!=='user'?'reference':'user';
+   const rawEnergy=validEnergy(r.energy??old?.energy),inputSource=r.energySource??old?.energySource;
+   // Refresh master-derived values (including older reference values), but preserve explicit user edits.
+   const userOverride=rawEnergy!==null&&(inputSource==='user'||(!inputSource&&rawEnergy!==master?.energy));
+   const energy=userOverride?rawEnergy:master?.energy??rawEnergy;
+   const energySource=energy===null?'':userOverride?'user':energy===master?.energy?master.energySource||'reference':inputSource==='verified'?'verified':inputSource==='reference'?'reference':'user';
    return {id:r.id,masterId:master?.id||'',name:master?.name||r.name.trim(),move:master?.move||(typeof r.move==='string'?r.move.trim().slice(0,80):''),type:master?.type||(types.includes(r.type)?r.type:''),source:master?.source||(sources.includes(r.source)?r.source:'デジタル'),starts,expires:mode==='date'?rawExpires:'',expiryMode:mode,energy,energySource,enabled:r.enabled!==false};
   });
  }
