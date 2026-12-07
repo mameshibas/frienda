@@ -10,7 +10,10 @@ const supportGuide=(()=>{
  // Public metadata only. Confirmed from official ticket artwork, PDFs or publisher announcements on 2026-12-07.
  // Unknown moves/expiration remain blank. Acquisition windows are NOT ticket expiration.
  // Caravan ticket artwork: https://pokemonfrienda.com/event/e261030/img/img_e261030-4_sp.webp (six moves, expiration 2027-06-30).
+ // Permanent Circle tickets and reference energy values: user report and https://kotokura.net/pokemonfriend_supportticket/ (2025-11-06; not official stats).
  const catalog=[
+["circle-lucario","ルカリオ","","","デジタル","フレンダサークル（期限なし）","https://circle.pokemonfrienda.com/usage/","","","circle","","",152,"unlimited"],
+["circle-pikachu","ピカチュウ","","","デジタル","フレンダサークル（期限なし）","https://circle.pokemonfrienda.com/usage/","","","circle","","",148,"unlimited"],
 ["xt3-flygon","フライゴン","あなをほる","じめん","デジタル","XT3公式パンフレット（2ページ目）","https://pokemonfrienda.com/assets/pdf/PMFR_BOOK_XT3.pdf","2026-11-26","2027-04-21","pdf","",""],
 ["xt2-emboar","エンブオー","インファイト","かくとう","デジタル","XT2公式パンフレット（2ページ目）","https://pokemonfrienda.com/assets/pdf/PMFR_BOOK_XT2.pdf","2026-09-17","2027-02-03","pdf","",""],
 ["xt3-circle-houndstone","ハカドッグ","ゴーストダイブ","ゴースト","デジタル","XT3フレンダサークル特典","https://pokemonfrienda.com/new/xt3.html","","2027-04-21","circle","2026-11-26",""],
@@ -32,17 +35,23 @@ const supportGuide=(()=>{
 ["xt1-absol","アブソル","じごくづき","あく","デジタル","XT1公式パンフレット（6ページ目）","https://pokemonfrienda.com/assets/pdf/PMFR_BOOK_XT1.pdf","2026-07-09","2026-11-25","pdf","",""],
 ["xt1-circle-krookodile","ワルビアル","あなをほる","じめん","デジタル","XT1フレンダサークル特典","https://pokemonfrienda.com/new/xt1.html","","2026-11-25","past","",""],
 ["bt5-circle-ninetales","アローラキュウコン","ふぶき","こおり","デジタル","BT5フレンダサークル特典","https://pokemonfrienda.com/new/bt5.html","","2026-09-16","past","",""]
- ].map(([id,name,move,type,source,method,url,starts,expires,kind,getFrom,getUntil])=>({id,name,move,type,source,method,url,starts,expires,kind,getFrom,getUntil}));
+ ].map(([id,name,move,type,source,method,url,starts,expires,kind,getFrom,getUntil,energy,expiryMode])=>({id,name,move,type,source,method,url,starts,expires,kind,getFrom,getUntil,energy:energy??null,energySource:energy?'reference':'',energyUrl:energy?'https://kotokura.net/pokemonfriend_supportticket/':'',expiryMode:expiryMode||(expires?'date':'unknown')}));
  const byId=id=>catalog.find(r=>r.id===id)||null;
  function validDate(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return '';const d=new Date(v+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v?v:'';}
  function today(now=new Date()){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).map(p=>[p.type,p.value]));return parts.year+'-'+parts.month+'-'+parts.day;}
+ function validEnergy(v){return typeof v==='number'&&Number.isInteger(v)&&v>=1&&v<=9999?v:null;}
+ function expiryMode(r){const master=byId(r.masterId);if(master?.expiryMode==='unlimited'||master?.expires)return master.expiryMode;if(r.expiryMode==='unlimited')return 'unlimited';return validDate(r.expires)?'date':'unknown';}
+ function energyValue(r){return validEnergy(r.energy)??validEnergy(byId(r.masterId)?.energy);}
+ // A bounded strength proxy, not a damage formula. Missing energy is neutral (1).
+ function energyFactor(r){const e=energyValue(r);return e===null?1:Math.max(.7,Math.min(1.3,1+.6*(e/200-1)));}
  function validity(r,day=today()){
   const master=byId(r.masterId),expires=master?.expires||validDate(r.expires),starts=master?.starts||validDate(r.starts);
-  if(expires&&day>expires)return 'expired';
+  const mode=expiryMode(r);
+  if(mode==='date'&&expires&&day>expires)return 'expired';
   if(starts&&day<starts)return 'future';
-  return expires?'valid':'unknown';
+  return mode==='unlimited'?'unlimited':mode==='date'&&expires?'valid':'unknown';
  }
- const validityLabel={valid:'期限内',expired:'期限切れ',future:'使用開始前',unknown:'期限要確認'};
+ const validityLabel={valid:'期限内',unlimited:'期限なし',expired:'期限切れ',future:'使用開始前',unknown:'期限要確認'};
  function acquisition(m,day=today()){
   if(m.getFrom&&day<m.getFrom)return {key:'future',label:'配布開始前'};
   if(m.getUntil&&day>m.getUntil)return {key:'past',label:'配布期間終了'};
@@ -54,7 +63,7 @@ const supportGuide=(()=>{
   if(m.kind==='caravan')return {key:'conditional',label:'開催日限定・在庫要確認'};
   return {key:'past',label:'過去配布・新規入手未確認'};
  }
- function fromMaster(id){const m=byId(id);if(!m)throw Error('マスターが見つかりません。');return {id:'S-cat-'+m.id,masterId:m.id,name:m.name,move:m.move,type:m.type,source:m.source,starts:m.starts,expires:m.expires,enabled:true};}
+ function fromMaster(id){const m=byId(id);if(!m)throw Error('マスターが見つかりません。');return {id:'S-cat-'+m.id,masterId:m.id,name:m.name,move:m.move,type:m.type,source:m.source,starts:m.starts,expires:m.expires,expiryMode:m.expiryMode,energy:m.energy,energySource:m.energySource,enabled:true};}
 
  function normalize(rows,previous=[]){
   if(!Array.isArray(rows)||rows.length>200)throw Error('サポチケの登録形式・件数が不正です。');
@@ -63,8 +72,11 @@ const supportGuide=(()=>{
    if(!r||!validId(r.id)||ids.has(r.id)||typeof r.name!=='string'||!r.name.trim()||r.name.length>80)throw Error('サポチケの登録内容が不正です。');
    ids.add(r.id);
    const old=previous.find(x=>x.id===r.id),master=byId(r.masterId??old?.masterId);
-   const expires=master?.expires||validDate(r.expires??old?.expires),starts=master?.starts||validDate(r.starts??old?.starts);
-   return {id:r.id,masterId:master?.id||'',name:master?.name||r.name.trim(),move:master?.move||(typeof r.move==='string'?r.move.trim().slice(0,80):''),type:master?.type||(types.includes(r.type)?r.type:''),source:master?.source||(sources.includes(r.source)?r.source:'デジタル'),starts,expires,enabled:r.enabled!==false};
+   const rawExpires=master?.expires||validDate(r.expires??old?.expires),starts=master?.starts||validDate(r.starts??old?.starts);
+   const mode=master?.expiryMode==='unlimited'?'unlimited':master?.expires?'date':(r.expiryMode??old?.expiryMode)==='unlimited'?'unlimited':rawExpires?'date':'unknown';
+   const rawEnergy=validEnergy(r.energy??old?.energy),energy=rawEnergy??master?.energy??null;
+   const energySource=energy===null?'':rawEnergy===null||energy===master?.energy&&(r.energySource??old?.energySource)!=='user'?'reference':'user';
+   return {id:r.id,masterId:master?.id||'',name:master?.name||r.name.trim(),move:master?.move||(typeof r.move==='string'?r.move.trim().slice(0,80):''),type:master?.type||(types.includes(r.type)?r.type:''),source:master?.source||(sources.includes(r.source)?r.source:'デジタル'),starts,expires:mode==='date'?rawExpires:'',expiryMode:mode,energy,energySource,enabled:r.enabled!==false};
   });
  }
  function stWeak(move,e){return (Number(e[2].includes(move))+Number((e[3]||e[2]).includes(move)))/2;}
@@ -87,9 +99,9 @@ const supportGuide=(()=>{
     early+=(v===4?1.25:1)*(1+(covered===0?.65:covered===1?.25:0))/treasureGuide.rows.length;
     earlyNames.push(t[1]);
    }
-   const score=includeTreasure?st*.7+early*.3:st;
-   return {ticket:r,score,stNames,gaps,earlyNames};
+   const coverage=includeTreasure?st*.7+early*.3:st, factor=energyFactor(r),score=coverage*factor;
+   return {ticket:r,score,coverage,energy:energyValue(r),energyFactor:factor,stNames,gaps,earlyNames};
   }).sort((a,b)=>b.score-a.score||a.ticket.name.localeCompare(b.ticket.name,'ja')||a.ticket.id.localeCompare(b.ticket.id));
  }
- return {types,presets:[...new Set([...catalog.map(x=>x.name),...presets])],sources,normalize,validId,rank,catalog,byId,fromMaster,validDate,today,validity,validityLabel,acquisition};
+ return {types,presets:[...new Set([...catalog.map(x=>x.name),...presets])],sources,normalize,validId,rank,catalog,byId,fromMaster,validDate,today,validity,validityLabel,acquisition,validEnergy,expiryMode,energyValue,energyFactor};
 })();
