@@ -1,8 +1,8 @@
 /* XT3 five-turn heuristic; no external dependencies. */
-const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,unknown,showReserve,stats={},interest={},includeTreasure=false){
+const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,unknown,showReserve,stats={},interest={},includeTreasure=false,trainedXT={}){
   // All multipliers are heuristic comparison weights, not cabinet damage values.
-  const groups=['M','T','Z','D'], allGroups=[...groups,'N'], arrivals=[{turn:3,w:.25},{turn:4,w:.40},{turn:5,w:.35}];
-  const boosts={M:1.35,T:1.25,D:1.55,Z:1.80,N:1};
+  const groups=['M','T','Z','D','B'], allGroups=[...groups,'N'], arrivals=[{turn:3,w:.25},{turn:4,w:.40},{turn:5,w:.35}];
+  const boosts={M:1.35,T:1.25,D:1.55,Z:1.80,B:1.60,N:1};
   const types={
     'ノーマル':[['かくとう'],[],['ゴースト']],
     'どく':[['じめん','エスパー'],['かくとう','どく','むし','くさ','フェアリー'],[]],
@@ -28,19 +28,21 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   const pool=picks.filter(p=>avail(p)>0||unknown&&avail(p)===0);
   // Energy is a fallback, not the primary measure when move stats are available.
   const strength=p=>{
-    const s=stats[p[0]],energy=(p[4]||(p[0].startsWith('3-3-0')?300:260))/300;
+    const trained=xtTraining.isEligible(p[0])&&trainedXT[p[0]]===true;
+    const s=stats[p[0]],energy=(p[4]||(p[0].startsWith('3-3-0')?300:260))/300*(trained?xtTraining.energyRatio:1);
     if(!s||!(s.attack>0&&s.power>0&&s.accuracy>0))return energy;
-    const power=s.power*(p[0]==='3-2-005'?2:1); // Double Iron Bash has two hits.
-    const attack=Math.pow(s.attack*power*s.accuracy/100/15000,.75);
+    const power=s.power*(['3-2-005','3-3-025'].includes(p[0])?2:1); // Double Iron Bash has two hits.
+    const attack=Math.pow(s.attack*(trained?xtTraining.attackRatio:1)*power*(trained?100:s.accuracy)/100/15000,.75);
     const bulk=Math.sqrt(s.hp*(s.def+s.spdef)/2/(190*115));
     return (.85*attack+.15*(p[4]?energy:attack))*(.92+.08*Math.min(1.6,Math.max(.5,bulk)));
   };
   const q=new Map(pool.map(p=>[p,strength(p)*({1:1,2:.96,0:.87}[avail(p)]??.87)]));
   const boostRatio=p=>{
-    const s=stats[p[0]],g=p[3];
+    const s=stats[p[0]],g=p[3],trained=xtTraining.isEligible(p[0])&&trainedXT[p[0]]===true;
+    if(g==='B')return boosts.B; // a single successful first-attack tag, not double the actual damage
     if(p[0]==='3-2-005')return 1.15; // conservative estimate for a single boosted attack replacing the two-hit normal move
     if(s?.boostPower>0&&s.boostAccuracy>0&&s.power>0&&s.accuracy>0){
-      const ratio=Math.pow(s.boostPower*s.boostAccuracy/(s.power*s.accuracy),.75);
+      const ratio=Math.pow(s.boostPower*(trained?100:s.boostAccuracy)/(s.power*(trained?100:s.accuracy)),.75);
       return Math.max(1,ratio)*(g==='M'?boosts.M:1);
     }
     return boosts[g];
@@ -67,7 +69,7 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
           for(let i=0;i<5;i++){
             const j=seq[i],g=gs[j],fresh=first[j]===-1;
             if(fresh)first[j]=i;
-            const boosted=g==='M'||g==='T'||g==='D'&&i-first[j]<3||g==='Z'&&fresh;
+            const boosted=g==='M'||g==='T'||g==='D'&&i-first[j]<3||(g==='Z'||g==='B')&&fresh;
             const tired=i>0&&seq[i-1]===j;
             const coef=(boosted?boosts[g]:1)*(tired?.65:1);
             (i<a?early:late)[j]+=coef*(i<a?1:1.45);
@@ -176,7 +178,7 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     return best;
   }
   const swapScores=new Map(pool.map(p=>[p,bestSwap(p)]));
-  const remaining=pool.filter(p=>!primary.includes(p)&&(p[3]==='N'||!primary.some(x=>x[3]===p[3])));
+  const remaining=pool.filter(p=>!primary.includes(p));
   remaining.sort((p,r)=>swapScores.get(r).value-swapScores.get(p).value);
   const reserve=remaining[0],chosen=reserve?[...primary,reserve]:primary.slice();
   const groupResults=allGroups.map(g=>({g,p:pool.filter(p=>p[3]===g).sort((p,r)=>Number(chosen.includes(r))-Number(chosen.includes(p))||swapScores.get(r).value-swapScores.get(p).value).slice(0,chosen.filter(p=>p[3]===g).length+(showReserve?2:1))}));
