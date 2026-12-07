@@ -43,6 +43,8 @@ const pickStats = Object.fromEntries([
 ["3-1-010","S",172,100,100,238,113,135],
 ["3-1-011","P",115,120,85,175,142,60],
 ["3-1-013","P",153,150,100,133,109,95],
+// 3-1-018: stats from pokearcade XT1; Ghost Dive and Tera Blast reference values from frienda-kouryaku. Official front confirms energy 252; back not directly verified.
+["3-1-018","P",116,90,100,144,115,111,120,100],
 ["3-1-L01","S",111,140,100,169,111,111],
 ["3-1-L03","P",181,100,100,153,71,148],
 ["3-2-W01","S",168,80,100,148,80,99],
