@@ -1,4 +1,19 @@
-/* XT3 five-turn heuristic; no external dependencies. */
+/* XT3 five-turn heuristic; no external dependencies.
+ * Rules: https://pokemonfrienda.com/howto/9.html (repeat attack: no roulette, not prohibited)
+ * https://pokemonfrienda.com/howto/13.html (Z first attack, once per play)
+ * https://pokemonfrienda.com/howto/18.html (tag first attack)
+ * Numerical weights remain a comparison model, not measured cabinet damage.
+ */
+function friendaChooseOpening(best3,best4,best5,arrivals){
+  let value=-Infinity,opening=-1,third=-1;
+  // Until T3 is revealed, T4 and T5 scenarios must share all three early choices.
+  for(let k=0;k<27;k++){
+    const i=Math.floor(k/3);
+    const v=arrivals[0].w*best3[i]+arrivals[1].w*best4[k]+arrivals[2].w*best5[k];
+    if(v>value){value=v;opening=i;third=k;}
+  }
+  return {value,opening,third};
+}
 const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,unknown,showReserve,stats={},interest={},includeTreasure=false,trainedXT={},trainingOptions={}){
   // All multipliers are heuristic comparison weights, not cabinet damage values.
   const groups=['M','T','Z','D','B'], allGroups=[...groups,'N'], arrivals=[{turn:3,w:.25},{turn:4,w:.40},{turn:5,w:.35}];
@@ -81,14 +96,14 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
             if(boosted)(i<a?earlyBoost:lateBoost)[j]+=coef*(i<a?1:1.45);
             modes.push(boosted?g:'N');fatigues.push(tired);
           }
-          const prefix=seq.slice(0,a).join(''),opening=seq[0]*3+seq[1];
-          if(!buckets.has(prefix))buckets.set(prefix,{opening,plans:[]});
+          const prefix=seq.slice(0,a).join(''),opening=seq[0]*3+seq[1],third=a>=3?opening*3+seq[2]:-1;
+          if(!buckets.has(prefix))buckets.set(prefix,{opening,third,plans:[]});
           buckets.get(prefix).plans.push({seq,early,late,earlyBoost,lateBoost,modes,fatigues});
           return;
         }
         for(let j=0;j<n;j++){
           if(n>1&&j===zi&&t<a)continue;
-          if(t&&j===seq[t-1]&&n>1&&!(n===2&&zi>=0&&t<a))continue;
+          // A tired pick can still attack; keep the existing heuristic roulette-loss penalty.
           visit([...seq,j]);
         }
       }
@@ -104,9 +119,9 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     const targetPowers=enemies.map((e,i)=>[...team.map(p=>lateValues.get(p)[i]),0,0].slice(0,3));
     const targetBonus=enemies.map(e=>[...team.map(p=>boostDelta.get(p)*matchup(p[2],e)),0,0].slice(0,3));
     const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-    const total=Array(9).fill(0),example=Array(9).fill(null);
+    const best3=Array(9).fill(-Infinity),best4=Array(27).fill(-Infinity),best5=Array(27).fill(-Infinity),example=Array(27).fill(null);
     for(const scenario of getTemplates(team.map(p=>p[3]))){
-      const best=Array(9).fill(-Infinity);
+      const best=scenario.turn===3?best3:scenario.turn===4?best4:best5;
       for(const bucket of scenario.buckets){
         const early=bucket.plans.map(p=>dot(p.early,base)+dot(p.earlyBoost,bonus));
         let val=0;
@@ -115,11 +130,11 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
           for(let j=0;j<bucket.plans.length;j++){const x=early[j]+dot(bucket.plans[j].late,targetPowers[e])+dot(bucket.plans[j].lateBoost,targetBonus[e]);if(x>v)v=x;}
           val+=weights[e]*v;
         }
-        if(val>best[bucket.opening]){best[bucket.opening]=val;if(detail&&scenario.turn===4)example[bucket.opening]=bucket;}
+        const key=scenario.turn===3?bucket.opening:bucket.third;
+        if(val>best[key]){best[key]=val;if(detail&&scenario.turn===4)example[key]=bucket;}
       }
-      for(let i=0;i<9;i++)total[i]+=scenario.w*best[i];
     }
-    let opening=0;for(let i=1;i<9;i++)if(total[i]>total[opening])opening=i;
+    const opening=friendaChooseOpening(best3,best4,best5,arrivals);
     let coverage=0;
     for(let i=0;i<enemies.length;i++){let c=0,b=0;for(const p of team){const v=hits.get(p)[i];if(v)c++;if(v===2)b++;}
       coverage+=weights[i]*((c>0?.8:0)+(c>=2?.55:0)+(b>0?.3:0)+(b>=2?.25:0));
@@ -138,7 +153,7 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
       }
       treasureCoverage/=treasureRows.length;
     }
-    const raw=total[opening]+coverage+flexibility+treasureCoverage;
+    const raw=opening.value+coverage+flexibility+treasureCoverage;
     // The proxy is uncertain and Z consumes one of the three starting slots until the target appears.
     // Prefer a sustained team when the margin is small; a matching Z burst needs a smaller margin.
     const z=team.find(p=>p[3]==='Z'),focusIndex=enemies.length===1?0:enemies.findIndex(e=>e[0]===targetId);
@@ -147,7 +162,7 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     memo.set(key,value);
     if(!detail)return {value};
     let target=enemies.findIndex(e=>e[0]===targetId);if(target<0)target=weights.indexOf(Math.max(...weights));
-    const bucket=example[opening];let plan=null,high=-Infinity;
+    const bucket=example[opening.third];let plan=null,high=-Infinity;
     const planValue=p=>dot(p.early,base)+dot(p.earlyBoost,bonus)+dot(p.late,targetPowers[target])+dot(p.lateBoost,targetBonus[target]);
     if(bucket&&target>=0){
       for(const p of bucket.plans){const v=planValue(p);if(v>high){high=v;plan=p;}}

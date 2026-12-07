@@ -164,3 +164,12 @@
 - 参照： https://pokearcade.jp/フレンダピック全弾データベース/ 、 https://pokearcade.jp/エクストレジャー1弾/ 、 https://pokearcade.jp/ベストタッグ5弾/ 、 https://pokeca-pocket.dbfw-days.com/kessen-tag-ranking/ （2-5-F01）、 https://note.com/666k20/n/n8be7e2420334 （ドサイドンのあなをほる；威力80・命中100はSV参照）、 https://gimeria.blog.fc2.com/blog-entry-2155.html （トゲキッスのゴッドバード物理）。公式サイトのピック一覧 https://pokemonfrienda.com/new/xt1.html 、 https://pokemonfrienda.com/new/xt3.html と公式XT3パンフレット https://pokemonfrienda.com/assets/pdf/PMFR_BOOK_XT3.pdf を確認。ただし公式裏面画像の数値を全件直接検証したわけではない。
 - XT3のポケエネ未登録14件を補完（ https://frenda-ranking.vercel.app/ranking/xt3/ 、 https://pokeca-pocket.dbfw-days.com/pokefrie-kaitori-ex3/ ）。ヨノワールをテラスタルへ修正（公式パンフレットでも確認）、ウネルミナモ(1-5-005)をテラスタルへ修正（全弾DB・無印5弾参照）。ソルガレオ・ルナアーラのZわざ参考値200/100を追加（ https://pokeca-pocket.dbfw-days.com/pokefrie-kaitori-ex1/ ）。
 - 既存110件の全項目の再照合、筐体独自のダメージ式・技威力・ギミック補正の実測は未完了。データ保存キー・所持・持参設定・UI構成変更なし。
+
+
+## Ver.22 バトル評価の仕様・探索監査（2026-12-07）
+- 公式 https://pokemonfrienda.com/howto/9.html は連続攻撃時にルーレットが使えなくなると説明し、攻撃自体は禁止していない。連続攻撃を候補に含める。旧0.65の疲労係数は実測未確認の比較用のまま。Z初回発動・1プレイ1回 https://pokemonfrienda.com/howto/13.html とタッグ初回発動 https://pokemonfrienda.com/howto/18.html を維持。ZをSTまで温存する方針と3/4/5T出現の参考重みは変更なし。
+- T4/T5出現シナリオのT3までの行動が別々に最適化されていた問題を修正。T3にSTがまだ出ていない段階で未来の出現ターンを知ることはできないため、両者のT1〜T3の選択を共有。T3出現シナリオとはT1〜T2まで共有する。出現後は相手別の最適行動を選択できる。
+- 基礎ステータスの再照合をXT1/XT2の掲載候補、XT3の確認済みSTの一部から開始。54種にすばやさレベル・攻撃・特攻の両方を追記。参照 https://pokearcade.jp/フレンダピック全弾データベース/ 、 https://pokeca-pocket.dbfw-days.com/pokefrie-kaitori-ex3/ 。敵出現時の数値・メガ後の値がピックと同じと確認できないため、防御・すばやさを新たなダメージ係数には未使用。
+- ハカドッグ(3-1-018)の通常技90/100・強化技120/100は異なるピックの情報を根拠としていたため取り消す。基礎ステータスは維持し、技名・威力の実物確認まで既存のポケエネ評価へ戻す。グソクムシャ、ピクシーと合わせて3種が技数値未確認。白バドレックスの技威力120/130は資料間に差があり保留。調査注釈は攻略画面に追加しない。
+- テラスタルオーブとダイマックスバンドの成功保証、メガリングのルーレット数値+10、XT育成後の命中100%を公式で再確認。 https://pokemonfrienda.com/howto/12.html https://pokemonfrienda.com/howto/23.html https://pokemonfrienda.com/howto/19.html https://pokemonfrienda.com/howto/20.html 。火力換算には実測が必要。根拠のない新倍率は導入しない。
+- 回帰テスト tests/battle-planner.test.cjs：未来情報を使わない分岐、連続攻撃、1/3枚、候補なし、3編成モード、Z1回、欠損値を含む評価、基本数値を検証。ブラウザ・iPhone実機は未確認。保存領域・画面構成は変更なし。
