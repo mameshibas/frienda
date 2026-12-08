@@ -56,6 +56,103 @@
       "id": "official-tag",
       "kind": "official-rule",
       "url": "https://pokemonfrienda.com/howto/18.html"
+    },
+    {
+      "id": "official-xt-ludicolo-before",
+      "kind": "official-screen-example",
+      "url": "https://pokemonfrienda.com/howto/img/20/img_howto-20-4-1_sp.webp",
+      "access": "image visually inspected",
+      "parent": "official-xt"
+    },
+    {
+      "id": "official-xt-ludicolo-after",
+      "kind": "official-screen-example",
+      "url": "https://pokemonfrienda.com/howto/img/20/img_howto-20-4-2_sp.webp",
+      "access": "image visually inspected",
+      "parent": "official-xt"
+    },
+    {
+      "id": "official-type-chart",
+      "kind": "official-chart",
+      "url": "https://pokemonfrienda.com/assets/pdf/compatibility-seat-2408.pdf",
+      "page": 1,
+      "access": "rendered PDF page visually inspected"
+    },
+    {
+      "id": "official-xt3",
+      "kind": "official-rule",
+      "url": "https://pokemonfrienda.com/new/xt3.html"
+    },
+    {
+      "id": "official-tera-orb",
+      "kind": "official-rule",
+      "url": "https://pokemonfrienda.com/howto/11.html"
+    },
+    {
+      "id": "official-mega-chance",
+      "kind": "official-rule",
+      "url": "https://pokemonfrienda.com/howto/17.html"
+    },
+    {
+      "id": "official-dmax-chance",
+      "kind": "official-rule",
+      "url": "https://pokemonfrienda.com/howto/22.html"
+    },
+    {
+      "id": "official-tera-chance",
+      "kind": "official-rule",
+      "url": "https://pokemonfrienda.com/howto/12.html"
+    },
+    {
+      "id": "official-support",
+      "kind": "official-rule",
+      "url": "https://pokemonfrienda.com/howto/10.html"
+    },
+    {
+      "id": "official-treasure-monitor",
+      "kind": "official-rule",
+      "url": "https://pokemonfrienda.com/howto/21.html"
+    },
+    {
+      "id": "official-xt3-book",
+      "kind": "official-guide",
+      "url": "https://pokemonfrienda.com/assets/pdf/PMFR_BOOK_XT3.pdf#page=2",
+      "access": "text extract; page screenshot unavailable; verify visual before extracting image data"
+    },
+    {
+      "id": "note-toko-xt1",
+      "kind": "secondary-player-report",
+      "url": "https://note.com/leal_pika2591/n/ne73d8980858d",
+      "access": "public article text; states 2026-07-23 as reference date"
+    },
+    {
+      "id": "note-666k20-xt3",
+      "kind": "secondary-model",
+      "url": "https://note.com/666k20/n/n2e7dd99ac649",
+      "published": "2026-12-07",
+      "access": "public article excerpt"
+    },
+    {
+      "id": "yt-buta-20251204",
+      "kind": "video-description",
+      "author": "ぶたのふじ",
+      "published": "2025-12-04",
+      "url": "https://www.youtube.com/watch?v=Co2w7iQXGC8",
+      "access": "public description",
+      "verifiedFrames": false
+    },
+    {
+      "id": "yt-buta-channel",
+      "kind": "video-index",
+      "url": "https://www.youtube.com/channel/UCNZztKfYht_mcYWScCxBO4g",
+      "access": "indexed channel listing only; channel page itself unavailable"
+    },
+    {
+      "id": "variety-20261127",
+      "kind": "secondary-summary",
+      "url": "https://variety.hatenablog.com/entry/2026/11/27/050452",
+      "published": "2026-11-27",
+      "access": "public article; cites frenda-ranking; not independent raw data"
     }
   ],
   "observations": [
@@ -74,7 +171,7 @@
       "roulette": 75,
       "damage": 235,
       "damageUnit": "reported damage (unit not confirmed)",
-      "typeEffectLabel": "ばつぐん",
+      "typeEffectLabel": null,
       "critical": null,
       "cheer": null,
       "support": null,
@@ -82,7 +179,9 @@
       "timestampSec": null,
       "framesVerified": false,
       "comparability": "unverified",
-      "group": "drilbur-evolution-report"
+      "group": "drilbur-evolution-report",
+      "reportedEffectLabel": "ばつぐん",
+      "effectLabelNote": "Description says 抜群ダメージ; cannot distinguish type matchup from roulette effect without inspecting the frames."
     },
     {
       "id": "desc-2",
@@ -99,7 +198,7 @@
       "roulette": 100,
       "damage": 288,
       "damageUnit": "reported damage (unit not confirmed)",
-      "typeEffectLabel": "ばつぐん",
+      "typeEffectLabel": null,
       "critical": null,
       "cheer": null,
       "support": null,
@@ -107,7 +206,9 @@
       "timestampSec": null,
       "framesVerified": false,
       "comparability": "unverified",
-      "group": "drilbur-evolution-report"
+      "group": "drilbur-evolution-report",
+      "reportedEffectLabel": "ばつぐん",
+      "effectLabelNote": "Description says 抜群ダメージ; cannot distinguish type matchup from roulette effect without inspecting the frames."
     },
     {
       "id": "desc-3",
@@ -124,7 +225,7 @@
       "roulette": 45,
       "damage": 140,
       "damageUnit": "reported damage (unit not confirmed)",
-      "typeEffectLabel": "ばつぐん",
+      "typeEffectLabel": null,
       "critical": null,
       "cheer": null,
       "support": null,
@@ -132,7 +233,9 @@
       "timestampSec": null,
       "framesVerified": false,
       "comparability": "unverified",
-      "group": "hoopa-report"
+      "group": "hoopa-report",
+      "reportedEffectLabel": "ばつぐん",
+      "effectLabelNote": "Description says 抜群ダメージ; cannot distinguish type matchup from roulette effect without inspecting the frames."
     },
     {
       "id": "desc-4",
@@ -149,7 +252,7 @@
       "roulette": 100,
       "damage": 266,
       "damageUnit": "reported damage (unit not confirmed)",
-      "typeEffectLabel": "ばつぐん",
+      "typeEffectLabel": null,
       "critical": null,
       "cheer": null,
       "support": null,
@@ -157,7 +260,9 @@
       "timestampSec": null,
       "framesVerified": false,
       "comparability": "unverified",
-      "group": "hoopa-report"
+      "group": "hoopa-report",
+      "reportedEffectLabel": "ばつぐん",
+      "effectLabelNote": "Description says 抜群ダメージ; cannot distinguish type matchup from roulette effect without inspecting the frames."
     }
   ],
   "claims": [
@@ -168,10 +273,10 @@
       "status": "reported hypothesis, raw paired controls not accessible"
     },
     {
-      "source": "frenda-ranking",
+      "source": "variety-20261127",
       "parameter": "affinity-weakness",
       "value": 2,
-      "status": "independent comparison model, not raw observation"
+      "status": "secondary summary citing frenda-ranking, not raw observation; frenda-ranking's battle page states a separate roulette modifier"
     },
     {
       "source": "frenda-ranking",
@@ -226,6 +331,322 @@
       "parameter": "roulette-combination",
       "value": "sum",
       "status": "official; damage split not specified"
+    },
+    {
+      "source": "official-type-chart",
+      "parameter": "ineffective-type-label",
+      "value": "ほとんどこうかがない",
+      "status": "official; exact coefficient including whether strictly zero is unknown"
+    },
+    {
+      "source": "official-repeat",
+      "parameter": "higher-speed-level-attacks-first",
+      "value": true,
+      "status": "official; first-strike chance can reverse initiative, ties and chance frequency unknown"
+    },
+    {
+      "source": "official-mega-ring",
+      "parameter": "rainbow-space-width-in-slots",
+      "value": 3,
+      "status": "official with accessory; no probability without timing distribution"
+    },
+    {
+      "source": "official-dmax-band",
+      "parameter": "consecutive-red-roulette-spaces",
+      "value": 2,
+      "status": "official with accessory; no damage multiplier"
+    },
+    {
+      "source": "official-tera-orb",
+      "parameter": "activation-success",
+      "value": 1,
+      "status": "official with accessory"
+    },
+    {
+      "source": "official-mega-chance",
+      "parameter": "required-consecutive-touches",
+      "value": 5,
+      "status": "official; Mega Ring description does not state activation guarantee"
+    },
+    {
+      "source": "official-tera-chance",
+      "parameter": "first-attack-chance",
+      "value": true,
+      "status": "official; choice of special roulette mark matters"
+    },
+    {
+      "source": "official-dmax-chance",
+      "parameter": "first-attack-chance",
+      "value": true,
+      "status": "official; duration not stated on this page"
+    },
+    {
+      "source": "official-mega-chance",
+      "parameter": "first-attack-chance",
+      "value": true,
+      "status": "official"
+    },
+    {
+      "source": "official-xt",
+      "parameter": "activation-after-gauge-full",
+      "value": "next-play",
+      "status": "official; trainer pick required"
+    },
+    {
+      "source": "official-xt3",
+      "parameter": "wednesday-expower-multiplier",
+      "value": 2,
+      "status": "official for XT3; not a combat multiplier"
+    },
+    {
+      "source": "official-support",
+      "parameter": "support-ticket-limit-per-battle",
+      "value": 1,
+      "status": "official"
+    },
+    {
+      "source": "official-support",
+      "parameter": "support-follow-up-and-fainted-replacement",
+      "value": true,
+      "status": "official; follow-up chance and damage unspecified"
+    },
+    {
+      "source": "official-treasure-monitor",
+      "parameter": "treasure-level-range",
+      "value": [
+        1,
+        4
+      ],
+      "status": "official; stars from defeating and capturing raise level, improves ST encounter chance; no percentages"
+    },
+    {
+      "source": "official-xt3-book",
+      "parameter": "maximum-turns",
+      "value": 5,
+      "status": "official text extract; capture provides bonus turns; screenshot unavailable"
+    },
+    {
+      "source": "official-xt3-book",
+      "parameter": "replace-fainted-pokemon-with-owned-pick",
+      "value": true,
+      "status": "official text extract; screenshot unavailable; distinguish from ordinary voluntary switching"
+    }
+  ],
+  "energyComparisons": [
+    {
+      "id": "energy-1",
+      "sources": [
+        "official-xt",
+        "official-xt-ludicolo-before",
+        "official-xt-ludicolo-after"
+      ],
+      "species": "ルンパッパ",
+      "pickId": "3-1-024",
+      "pickIdStatus": "inferred from XT1 lineup; number not shown on example screens",
+      "parameter": "poke-energy",
+      "before": 248,
+      "after": 270,
+      "provenance": "official-screen-example",
+      "status": "visually checked display; not attack or damage increase; example may differ from retail"
+    },
+    {
+      "id": "energy-2",
+      "sources": [
+        "note-toko-xt1"
+      ],
+      "species": null,
+      "pickId": null,
+      "parameter": "poke-energy",
+      "before": 300,
+      "after": 327,
+      "provenance": "player-report",
+      "status": "identity and conditions unspecified; not independently measured"
+    },
+    {
+      "id": "energy-3",
+      "sources": [
+        "note-666k20-xt3"
+      ],
+      "species": "ゴリランダー",
+      "pickId": "3-3-011",
+      "parameter": "poke-energy",
+      "before": 288,
+      "after": 313,
+      "provenance": "secondary-model-estimate",
+      "status": "author explicitly labels this a model estimate, not three independent observations"
+    },
+    {
+      "id": "energy-4",
+      "sources": [
+        "note-666k20-xt3"
+      ],
+      "species": "エースバーン",
+      "pickId": "3-3-012",
+      "parameter": "poke-energy",
+      "before": 288,
+      "after": 313,
+      "provenance": "secondary-model-estimate",
+      "status": "author explicitly labels this a model estimate, not three independent observations"
+    },
+    {
+      "id": "energy-5",
+      "sources": [
+        "note-666k20-xt3"
+      ],
+      "species": "インテレオン",
+      "pickId": "3-3-013",
+      "parameter": "poke-energy",
+      "before": 288,
+      "after": 313,
+      "provenance": "secondary-model-estimate",
+      "status": "author explicitly labels this a model estimate, not three independent observations"
+    }
+  ],
+  "enemyHpReports": [
+    {
+      "id": "enemy-hp-1",
+      "source": "frenda-ranking",
+      "species": "コリンク",
+      "grade": 2,
+      "hp": 87,
+      "pickId": null,
+      "gameWave": null,
+      "provenance": "secondary-reported-representative-hp",
+      "status": "site reports machine test; raw conditions unavailable; do not generalize by grade"
+    },
+    {
+      "id": "enemy-hp-2",
+      "source": "frenda-ranking",
+      "species": "デデンネ",
+      "grade": 3,
+      "hp": 115,
+      "pickId": null,
+      "gameWave": null,
+      "provenance": "secondary-reported-representative-hp",
+      "status": "site reports machine test; raw conditions unavailable; do not generalize by grade"
+    },
+    {
+      "id": "enemy-hp-3",
+      "source": "frenda-ranking",
+      "species": "アマルルガ",
+      "grade": 4,
+      "hp": 193,
+      "pickId": null,
+      "gameWave": null,
+      "provenance": "secondary-reported-representative-hp",
+      "status": "site reports machine test; raw conditions unavailable; do not generalize by grade"
+    }
+  ],
+  "additionalNumericReports": [
+    {
+      "source": "note-toko-xt1",
+      "species": "スペシャルXTリザードン",
+      "parameter": "trained-poke-energy",
+      "value": 381,
+      "baseline": null,
+      "pickId": null,
+      "status": "player report, exact variant and untrained value not confirmed"
+    },
+    {
+      "source": "note-toko-xt1",
+      "species": "スペシャルXTフシギバナ",
+      "parameter": "trained-poke-energy",
+      "value": 313,
+      "baseline": null,
+      "pickId": null,
+      "status": "player report, exact variant and untrained value not confirmed"
+    },
+    {
+      "source": "frenda-ranking",
+      "parameter": "roulette-excellent-multiplier",
+      "value": 1.3,
+      "status": "external site's model, separate from type matchup; unverified"
+    },
+    {
+      "source": "frenda-ranking",
+      "parameter": "roulette-critical-multiplier",
+      "value": 1.8,
+      "status": "external site's model, separate from type matchup; unverified"
+    }
+  ],
+  "videoLeads": [
+    {
+      "source": "yt-buta-20251204",
+      "scope": "BT3 ★5 10種の比較",
+      "reportedConclusion": "投稿者はルーレットをメガシンカ級に揃えた条件でレア枠フーパが最大だったと報告",
+      "numericDamageRows": 0,
+      "status": "description only; no independent controls; priority for future permitted frame review"
+    },
+    {
+      "source": "yt-buta-channel",
+      "title": "ＸＴ２だんダメージ検証を振り返る",
+      "scope": "XT2",
+      "status": "indexed listing; individual video ID and frames not verified"
+    },
+    {
+      "source": "yt-buta-channel",
+      "title": "ＸＴ覚醒すると、前回の評価とは結構変わる",
+      "scope": "育成前後",
+      "status": "indexed listing; individual video ID and frames not verified"
+    },
+    {
+      "source": "yt-buta-channel",
+      "title": "コレは意外、レガシーが即戦力になる時代へ",
+      "scope": "レガシー",
+      "status": "indexed listing; individual video ID and frames not verified"
+    }
+  ],
+  "researchQuestions": [
+    {
+      "parameter": "ineffective-affinity",
+      "priority": "high",
+      "currentModel": 0,
+      "evidence": [
+        "official-type-chart"
+      ],
+      "required": "matched attack/defender with × matchup, no support or extra attack, measure HP before and after; compare neutral at same roulette"
+    },
+    {
+      "parameter": "trained-energy-vs-attack",
+      "priority": "high",
+      "currentEnergyRatio": 1.09,
+      "currentAttackRatio": 1.08,
+      "evidence": [
+        "official-xt",
+        "official-xt-ludicolo-before",
+        "official-xt-ludicolo-after",
+        "note-666k20-xt3"
+      ],
+      "required": "separate observed energy change from attack increase; same move and target pre/post training, same roulette, no overkill"
+    },
+    {
+      "parameter": "roulette-vs-affinity",
+      "priority": "high",
+      "evidence": [
+        "yt-buta-20260501",
+        "frenda-ranking",
+        "note-buta-20250930"
+      ],
+      "required": "capture matchup display, roulette result and critical independently; do not identify effects by text 抜群 alone"
+    },
+    {
+      "parameter": "initiative-and-fainting",
+      "priority": "high",
+      "evidence": [
+        "official-repeat",
+        "official-support",
+        "official-xt3-book"
+      ],
+      "required": "record both speed levels, initiative color, first-strike chance, enemy move, remaining HP, replacement"
+    },
+    {
+      "parameter": "ST-arrival-and-treasure-level",
+      "priority": "high",
+      "evidence": [
+        "official-treasure-monitor",
+        "official-xt3-book"
+      ],
+      "required": "record full play, area, stars, level each turn, captures, ST appearance including non-appearances; stratify by wave, avoid treating selected highlights as random sample"
     }
   ]
 }
