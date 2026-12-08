@@ -153,6 +153,69 @@
       "url": "https://variety.hatenablog.com/entry/2026/11/27/050452",
       "published": "2026-11-27",
       "access": "public article; cites frenda-ranking; not independent raw data"
+    },
+    {
+      "id": "ranking-damage-guide",
+      "kind": "secondary-model",
+      "url": "https://frenda-ranking.vercel.app/guide-damage.html",
+      "access": "public text; operator claims >100 plays; no raw observations supplied"
+    },
+    {
+      "id": "note-zygarde-20261203",
+      "kind": "secondary-model",
+      "url": "https://note.com/666k20/n/n8666f885a328",
+      "published": "2026-12-03",
+      "access": "public search excerpt; direct open unavailable"
+    },
+    {
+      "id": "note-zygarde-20260929",
+      "kind": "secondary-model",
+      "url": "https://note.com/666k20/n/ncd5999da3548",
+      "published": "2026-09-29",
+      "access": "public search excerpt"
+    },
+    {
+      "id": "note-mega-ratio-20260220",
+      "kind": "secondary-model",
+      "url": "https://note.com/666k20/n/nde7deba18c15",
+      "published": "2026-02-20",
+      "access": "public search excerpt"
+    },
+    {
+      "id": "note-xt2-ampharos",
+      "kind": "secondary-model",
+      "url": "https://note.com/666k20/n/n740a8ff403cc",
+      "access": "public search excerpt; calculated values not measured"
+    },
+    {
+      "id": "bt5-zygarde-stats",
+      "kind": "pick-stat-reference",
+      "url": "https://pokeca-pocket.dbfw-days.com/pokefrie-kaitori-tag5/",
+      "access": "public search excerpt; normal printed stats and main-series move references"
+    },
+    {
+      "id": "xt1-moves-serebii",
+      "kind": "pick-move-reference",
+      "url": "https://serebii.net/frienda/sets/xtreasure1/",
+      "access": "public search excerpt; pick numbers and actual move names, not cabinet damage coefficients"
+    },
+    {
+      "id": "swsh-max-knuckle",
+      "kind": "main-series-reference",
+      "url": "https://game8.jp/pokemon-sword-shield/304596",
+      "access": "Sword/Shield reference only; not Frienda"
+    },
+    {
+      "id": "note-xt3-dmax-expectation",
+      "kind": "secondary-model",
+      "url": "https://note.com/666k20/n/nfed02541c2b2",
+      "access": "public search excerpt; theoretical ranking"
+    },
+    {
+      "id": "xt3-moves-guide",
+      "kind": "pick-move-reference",
+      "url": "https://frienda-kouryaku.com/xt3-hub/",
+      "access": "public search excerpt; move identities and reference powers, not cabinet damage"
     }
   ],
   "observations": [
@@ -599,7 +662,7 @@
   "researchQuestions": [
     {
       "parameter": "ineffective-affinity",
-      "priority": "high",
+      "priority": "low",
       "currentModel": 0,
       "evidence": [
         "official-type-chart"
@@ -641,12 +704,103 @@
     },
     {
       "parameter": "ST-arrival-and-treasure-level",
-      "priority": "high",
+      "priority": "low",
       "evidence": [
         "official-treasure-monitor",
         "official-xt3-book"
       ],
       "required": "record full play, area, stars, level each turn, captures, ST appearance including non-appearances; stratify by wave, avoid treating selected highlights as random sample"
     }
-  ]
+  ],
+  "researchPriority": {
+    "goal": "changes to real recommended teams and carry selection",
+    "high": [
+      "normal-vs-gimmick",
+      "attack-vs-reference-move-power",
+      "weakness",
+      "roulette",
+      "training-damage",
+      "repeat-attack"
+    ],
+    "low": [
+      "ineffective-affinity",
+      "already-known-basic-rules"
+    ],
+    "rule": "Do not count a basic rule or derivative model score as new measured damage."
+  },
+  "combatModelReferences": [
+    {
+      "id": "stat-add60",
+      "source": "ranking-damage-guide",
+      "kind": "alternative-model",
+      "physicalCoefficient": 0.271,
+      "specialCoefficient": 0.284,
+      "gimmickAdd": 60,
+      "movePowerIncluded": false,
+      "status": "authors' claimed fit; raw samples absent; D extension unverified"
+    },
+    {
+      "id": "zygarde-261",
+      "sources": [
+        "note-zygarde-20261203",
+        "note-mega-ratio-20260220",
+        "bt5-zygarde-stats"
+      ],
+      "pickId": "2-5-004★",
+      "normalSpecialAttack": 110,
+      "estimatedMegaSpecialAttack": 261,
+      "normalReferencePower": 100,
+      "megaReferencePower": 200,
+      "status": "normal stats and main-series references; mega value inferred by external model, not observed"
+    },
+    {
+      "id": "zygarde-inconsistent-normal",
+      "sources": [
+        "note-zygarde-20260929",
+        "bt5-zygarde-stats"
+      ],
+      "pickId": "2-5-004★",
+      "reportedNormalIndex": 33000,
+      "computedNormalIndex": 16500,
+      "status": "110*100*1.5 gives 16500, different from the separate article; do not import normal index without resolving"
+    },
+    {
+      "id": "sirfetch-max100",
+      "sources": [
+        "xt1-moves-serebii",
+        "swsh-max-knuckle"
+      ],
+      "pickId": "3-1-013",
+      "normalMove": "スターアサルト",
+      "gimmickMove": "ダイナックル",
+      "normalReferencePower": 150,
+      "gimmickReferencePower": 100,
+      "status": "main-series reference only; actual arcade power unknown"
+    },
+    {
+      "id": "ampharos-training-model",
+      "source": "note-xt2-ampharos",
+      "pickId": "3-2-015",
+      "energyBefore": 268,
+      "energyAfterEstimated": 292,
+      "spAttackBefore": 136,
+      "spAttackAfterEstimated": 172,
+      "megaEffectiveSpAttackEstimated": 246.78,
+      "status": "external calculated values, no verified training stat display"
+    },
+    {
+      "id": "gmax-rillaboom",
+      "source": "xt3-moves-guide",
+      "pickId": "3-3-011",
+      "normalReferencePower": 80,
+      "gimmickReferencePower": 160,
+      "status": "reference power, already present in current master; not new damage data"
+    }
+  ],
+  "sourceReview": {
+    "date": "2026-12-09",
+    "newVerifiedDamageRows": 0,
+    "existingVideo": "Reopened original public description; same four values. No independently controlled new attack measurements.",
+    "note": "Search hits with model-generated expectation values are not measurements. Public excerpt of paid article is not access to full dataset."
+  }
 }

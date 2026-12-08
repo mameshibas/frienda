@@ -50,3 +50,27 @@ node research/compare-affinity.cjs /path/to/frienda-carry-diagnostic.json step-2
 
 - 既存ダメージ報告4件（すべて条件未確定）、育成エネルギー比較5件（公式画面例1件、プレイヤー報告1件、外部推定3件）、代表敵HP報告3件、その他の数値報告4件（育成後のみ2件、外部ルーレット係数2件）、動画調査候補4件、検証課題5件。
 - 未知の数値を推測で埋めない。今後の測定では相性表示、ルーレット、急所、サポート、撃破による打ち切り、XT状態、すばやさ、トレジャーレベルを記録し、それぞれの影響を分離する。
+
+## 火力モデルの追加検証（2026-12-09）
+
+新しい条件付きダメージ実測は得られなかった。優先度は編成・持参結果を変えるパラメータに絞る。既知の基本仕様の再確認や無効相性の微小ダメージは低優先度。データの件数は成果としない。
+
+今回比較する根拠は実測ではなく次のモデル/参照値。
+- [攻撃実数値＋60の推定](https://frenda-ranking.vercel.app/guide-damage.html)：原著者の説明を直接確認。攻撃・特攻を基準とし、技威力を独立項に入れていない。生データや残差は未公開。記事の対象ギミックにはDの記述がないので、Dを含む実験は仮の延長。
+- [メガジガルデの推定](https://note.com/666k20/n/n8666f885a328)：外部モデルのメガ後特攻261。通常110、技参考威力100→200は[ピック情報](https://pokeca-pocket.dbfw-days.com/pokefrie-kaitori-tag5/)と照合。ただし別記事の通常指数33000は110×100×1.5=16500と一致しないので採用しない。261も実測値ではない。
+- [XT1技一覧](https://serebii.net/frienda/sets/xtreasure1/) でネギガナイトがスターアサルト→ダイナックルであることを確認。[原作のダイナックル換算](https://game8.jp/pokemon-sword-shield/304596)は150→100。フレンダで同じ威力とは未確認。現行の一律1.55倍と差が大きいため独立した感度分析にする。
+- [XT2デンリュウ記事](https://note.com/666k20/n/n740a8ff403cc)の育成後特攻172は推定モデル。136→172（+26.5%）と現行1.08の差が大きいが、実測と認定しない。
+- 連続攻撃の0.65は依然根拠不足。0.85は検証専用の仮値であり、新しい観測値ではない。
+
+`damage-models.cjs` と `compare-damage.cjs` はオフライン研究のみ。公開PWAやサービスワーカーは変更しない。現行の相性・エリア/対象設定・発動制約・育成・耐久/カバー等を維持しながら、個別の火力仮説を変えて比較する。stat-add60は参考式の攻撃項を移植した混合モデルであり、原サイトのランキング再現ではない。モデル間のスコアの大小は実ダメージや勝率の差ではない。別のモデルでは候補の評価スケールも変わる。
+
+```sh
+node tests/damage-models.test.cjs
+node research/compare-damage.cjs /path/to/diagnostic.json current
+node research/compare-damage.cjs /path/to/diagnostic.json stat-add60
+node research/compare-damage.cjs /path/to/diagnostic.json zygarde-261
+node research/compare-damage.cjs /path/to/diagnostic.json sirfetch-max100
+node research/compare-damage.cjs /path/to/diagnostic.json repeat-085
+```
+
+第4引数は任意のST ID（カンマ区切り）。診断JSON・結果は利用者の端末内に留める。既存の実測4件で回帰モデルをフィットさせない。
