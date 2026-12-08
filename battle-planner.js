@@ -35,13 +35,23 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     'じめん':[['みず','くさ','こおり'],['どく','いわ'],['でんき']],
     'でんき':[['じめん'],['でんき','ひこう','はがね'],[]]
   };
+  // Offline research only: alternative affinity curves for sensitivity tests.
+  // Unset/unknown values preserve the production curve exactly. No fitted
+  // coefficients are implied by these scenarios.
+  const affinity=trainingOptions.researchAffinity;
+  const matchFactor=x=>{
+    if(affinity==='step-1.3'||affinity==='step-2'){
+      const step=affinity==='step-1.3'?1.3:2;
+      return x===0?0:Math.pow(step,Math.log2(x));
+    }
+    return treasureGuide.factor(x);
+  };
   const phases={et:[['どく','ドラゴン']],sn:[['ノーマル']],cw:[['エスパー','こおり']],cb:[['エスパー','ゴースト']],sc:[['くさ'],['くさ','ドラゴン']],bl:[['ほのお','かくとう']],sw:[['みず','じめん']],re:[['ほのお','ドラゴン'],['ほのお']],ze:[['でんき','ドラゴン'],['でんき']],me:[['エスパー']]};
   function matchup(move,e){
     const ph=phases[e[0]];
-    if(!ph)return e[2].includes(move)?1.6:1;
+    if(!ph)return e[2].includes(move)?matchFactor(2):1;
     const raw=ts=>ts.reduce((m,t)=>{const [w,r,z]=types[t];return m*(z.includes(move)?0:w.includes(move)?2:r.includes(move)?.5:1)},1);
-    const factor=x=>x===0?0:x===.25?.45:x===.5?.7:x===2?1.6:x===4?2.2:1;
-    return ph.reduce((s,t)=>s+factor(raw(t)),0)/ph.length;
+    return ph.reduce((s,t)=>s+matchFactor(raw(t)),0)/ph.length;
   }
   const pool=[...new Map(picks.filter(p=>avail(p)>0||unknown&&avail(p)===0).map(p=>[p[0],p])).values()];
   const originals=new Map(pool.map(p=>[p[0],p]));
@@ -100,8 +110,8 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   const earlyTarget=Array.isArray(trainingOptions.earlyTargetTypes)&&trainingOptions.earlyTargetTypes.length?trainingOptions.earlyTargetTypes:null;
   // An individual treasure matchup is an early-battle scenario, not a substitute
   // for the ST that can appear later. Use the existing type proxy, not measured damage.
-  const earlyScale=new Map(variants.map(p=>[p,earlyTarget?.4+.6*treasureGuide.factor(treasureGuide.raw(p[2],earlyTarget)):treasureRows.length?.4+.6*treasureHits.get(p).reduce((s,v)=>s+treasureGuide.factor(v),0)/treasureRows.length:1]));
-  const partnerEarly=new Map(variants.map(p=>[p,partner(p)===p[2]?earlyScale.get(p):earlyTarget?.4+.6*treasureGuide.factor(treasureGuide.raw(partner(p),earlyTarget)):treasureRows.length?.4+.6*treasureRows.reduce((sum,t)=>sum+treasureGuide.factor(treasureGuide.raw(partner(p),t[2])),0)/treasureRows.length:1]));
+  const earlyScale=new Map(variants.map(p=>[p,earlyTarget?.4+.6*matchFactor(treasureGuide.raw(p[2],earlyTarget)):treasureRows.length?.4+.6*treasureHits.get(p).reduce((s,v)=>s+matchFactor(v),0)/treasureRows.length:1]));
+  const partnerEarly=new Map(variants.map(p=>[p,partner(p)===p[2]?earlyScale.get(p):earlyTarget?.4+.6*matchFactor(treasureGuide.raw(partner(p),earlyTarget)):treasureRows.length?.4+.6*treasureRows.reduce((sum,t)=>sum+matchFactor(treasureGuide.raw(partner(p),t[2])),0)/treasureRows.length:1]));
   const boostedEarly=p=>(earlyScale.get(p)+partnerEarly.get(p))/2;
   const earlyBase=new Map(variants.map(p=>[p,q.get(p)*earlyScale.get(p)]));
   const earlyBonus=new Map(variants.map(p=>[p,q.get(p)*(boostRatio(p)/boosts[p[3]]*boostedEarly(p)-earlyScale.get(p))]));
@@ -292,6 +302,11 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
       if(v<baselineValue*(1-budget))return;
       if(count>bestCount||count===bestCount&&v>high){bestCount=count;high=v;primary=t.slice();}
     });
+  }
+  if(Array.isArray(trainingOptions.researchTeam)){
+    const ids=trainingOptions.researchTeam;
+    if(ids.length!==slots||new Set(ids).size!==ids.length||ids.some(id=>!originals.has(id)))throw Error('Invalid research team');
+    primary=ids.map(id=>originals.get(id));
   }
   const plan=evaluate(primary,true);
   const first=p=>{const i=plan.turns.findIndex(t=>t.pick===p);return i<0?99:i;};

@@ -1,0 +1,231 @@
+{
+  "format": "frienda-damage-evidence-v1",
+  "checked": "2026-12-09",
+  "sources": [
+    {
+      "id": "yt-buta-20260501",
+      "kind": "video-description",
+      "author": "ぶたのふじ",
+      "published": "2026-05-01",
+      "url": "https://www.youtube.com/watch?v=-D8-i0tIXjI",
+      "access": "public description",
+      "verifiedFrames": false
+    },
+    {
+      "id": "note-buta-20250930",
+      "kind": "secondary-claim",
+      "author": "ぶたのふじ",
+      "published": "2025-09-30",
+      "url": "https://note.com/just_moose8260/n/n74a7876274df",
+      "access": "public excerpt only",
+      "verifiedFrames": false
+    },
+    {
+      "id": "frenda-ranking",
+      "kind": "secondary-model",
+      "url": "https://frenda-ranking.vercel.app/battle/",
+      "access": "public page",
+      "verifiedFrames": false
+    },
+    {
+      "id": "official-repeat",
+      "kind": "official-rule",
+      "url": "https://pokemonfrienda.com/howto/9.html"
+    },
+    {
+      "id": "official-mega-ring",
+      "kind": "official-rule",
+      "url": "https://pokemonfrienda.com/howto/19.html"
+    },
+    {
+      "id": "official-dmax-band",
+      "kind": "official-rule",
+      "url": "https://pokemonfrienda.com/howto/23.html"
+    },
+    {
+      "id": "official-xt",
+      "kind": "official-rule",
+      "url": "https://pokemonfrienda.com/howto/20.html"
+    },
+    {
+      "id": "official-z",
+      "kind": "official-rule",
+      "url": "https://pokemonfrienda.com/howto/13.html"
+    },
+    {
+      "id": "official-tag",
+      "kind": "official-rule",
+      "url": "https://pokemonfrienda.com/howto/18.html"
+    }
+  ],
+  "observations": [
+    {
+      "id": "desc-1",
+      "source": "yt-buta-20260501",
+      "provenance": "reported-in-description",
+      "species": "ドリュウズ",
+      "pickId": null,
+      "target": null,
+      "targetPickId": null,
+      "gameWave": null,
+      "move": null,
+      "gimmick": null,
+      "trained": null,
+      "roulette": 75,
+      "damage": 235,
+      "damageUnit": "reported damage (unit not confirmed)",
+      "typeEffectLabel": "ばつぐん",
+      "critical": null,
+      "cheer": null,
+      "support": null,
+      "repeat": null,
+      "timestampSec": null,
+      "framesVerified": false,
+      "comparability": "unverified",
+      "group": "drilbur-evolution-report"
+    },
+    {
+      "id": "desc-2",
+      "source": "yt-buta-20260501",
+      "provenance": "reported-in-description",
+      "species": "ドリュウズ",
+      "pickId": null,
+      "target": null,
+      "targetPickId": null,
+      "gameWave": null,
+      "move": null,
+      "gimmick": null,
+      "trained": null,
+      "roulette": 100,
+      "damage": 288,
+      "damageUnit": "reported damage (unit not confirmed)",
+      "typeEffectLabel": "ばつぐん",
+      "critical": null,
+      "cheer": null,
+      "support": null,
+      "repeat": null,
+      "timestampSec": null,
+      "framesVerified": false,
+      "comparability": "unverified",
+      "group": "drilbur-evolution-report"
+    },
+    {
+      "id": "desc-3",
+      "source": "yt-buta-20260501",
+      "provenance": "reported-in-description",
+      "species": "フーパ",
+      "pickId": null,
+      "target": null,
+      "targetPickId": null,
+      "gameWave": null,
+      "move": null,
+      "gimmick": null,
+      "trained": null,
+      "roulette": 45,
+      "damage": 140,
+      "damageUnit": "reported damage (unit not confirmed)",
+      "typeEffectLabel": "ばつぐん",
+      "critical": null,
+      "cheer": null,
+      "support": null,
+      "repeat": null,
+      "timestampSec": null,
+      "framesVerified": false,
+      "comparability": "unverified",
+      "group": "hoopa-report"
+    },
+    {
+      "id": "desc-4",
+      "source": "yt-buta-20260501",
+      "provenance": "reported-in-description",
+      "species": "フーパ",
+      "pickId": null,
+      "target": null,
+      "targetPickId": null,
+      "gameWave": null,
+      "move": null,
+      "gimmick": null,
+      "trained": null,
+      "roulette": 100,
+      "damage": 266,
+      "damageUnit": "reported damage (unit not confirmed)",
+      "typeEffectLabel": "ばつぐん",
+      "critical": null,
+      "cheer": null,
+      "support": null,
+      "repeat": null,
+      "timestampSec": null,
+      "framesVerified": false,
+      "comparability": "unverified",
+      "group": "hoopa-report"
+    }
+  ],
+  "claims": [
+    {
+      "source": "note-buta-20250930",
+      "parameter": "affinity-per-step",
+      "value": 1.3,
+      "status": "reported hypothesis, raw paired controls not accessible"
+    },
+    {
+      "source": "frenda-ranking",
+      "parameter": "affinity-weakness",
+      "value": 2,
+      "status": "independent comparison model, not raw observation"
+    },
+    {
+      "source": "frenda-ranking",
+      "parameter": "flat-gimmick-stat-addition",
+      "value": 60,
+      "status": "secondary model; not established for all gimmicks or turns"
+    },
+    {
+      "source": "frenda-ranking",
+      "parameter": "physical-scale",
+      "value": 0.271,
+      "status": "secondary model"
+    },
+    {
+      "source": "frenda-ranking",
+      "parameter": "special-scale",
+      "value": 0.284,
+      "status": "secondary model"
+    },
+    {
+      "source": "official-repeat",
+      "parameter": "repeat-attack-roulette",
+      "value": false,
+      "status": "official; no numerical damage multiplier"
+    },
+    {
+      "source": "official-mega-ring",
+      "parameter": "roulette-addition",
+      "value": 10,
+      "status": "official with accessory; damage conversion unknown"
+    },
+    {
+      "source": "official-dmax-band",
+      "parameter": "activation-success",
+      "value": 1,
+      "status": "official with accessory; no numerical damage multiplier"
+    },
+    {
+      "source": "official-xt",
+      "parameter": "trained-hit-probability",
+      "value": 1,
+      "status": "official; attack increment not specified"
+    },
+    {
+      "source": "official-z",
+      "parameter": "max-per-play",
+      "value": 1,
+      "status": "official"
+    },
+    {
+      "source": "official-tag",
+      "parameter": "roulette-combination",
+      "value": "sum",
+      "status": "official; damage split not specified"
+    }
+  ]
+}
