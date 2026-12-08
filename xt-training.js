@@ -7,7 +7,7 @@
  * No numerical trained-attack or energy correction is assumed.
  */
 const xtTraining=(()=>{
-  function isEligible(id){return /^3-[123]-(?:01[1-9]|02[0-5])$/.test(id)||/^3-1-L0[123]$/.test(id)||/^3-[12]-07[12]★$/.test(id)||['3-2-L01','P-zeraora-300','P-ogerpon-296'].includes(id);}
+  function isEligible(id){return /^3-[123]-(?:01[1-9]|02[0-5])$/.test(id)||/^3-1-L0[123]$/.test(id)||/^3-[12]-07[12]★$/.test(id)||['3-2-L01','P-zeraora-300','P-ogerpon-296','P-charizard-288'].includes(id);}
   function normalize(value){const out={};if(value&&typeof value==='object'&&!Array.isArray(value))for(const [id,v] of Object.entries(value))if(isEligible(id)&&v===true)out[id]=true;return out;}
   return {isEligible,normalize};
 })();

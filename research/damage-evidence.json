@@ -230,6 +230,13 @@
       "url": null,
       "access": "20 screenshot images visually inspected, including enlarged printed backs; original video URL/timestamps not provided. Images themselves are not redistributed.",
       "verifiedFrames": false
+    },
+    {
+      "id": "provided-pick-analysis-screens-batch2-20",
+      "kind": "user-supplied-annotated-pick-images",
+      "url": null,
+      "access": "20 supplied screenshots visually inspected; printed backs cross-checked at enlarged scale. Original video URL/timestamps unknown. Images not redistributed.",
+      "verifiedFrames": false
     }
   ],
   "observations": [
@@ -1557,6 +1564,702 @@
         "Rillaboom's annotated G-Max power 130 differs from prior research reference 160. Neither is used for recommendation.",
         "Mewtwo X's author-listed Aura Sphere 85 and other reference numbers are transcribed verbatim, not corrected to outside-game values.",
         "No independent damage samples are contained in these 20 screenshots."
+      ]
+    },
+    {
+      "source": "provided-pick-analysis-screens-batch2-20",
+      "images": 20,
+      "rows": [
+        {
+          "id": "3-3-007",
+          "internalId": "3-3-007",
+          "sourceImageOrder": 1,
+          "name": "ラグラージ",
+          "printed": {
+            "number": "3-3-007",
+            "pokeEnergy": 320,
+            "hp": 205,
+            "atk": 148,
+            "def": 122,
+            "spatk": 115,
+            "spdef": 122,
+            "speedLevel": 3,
+            "move": "あなをほる",
+            "moveType": "じめん",
+            "gimmick": "M",
+            "boostOrPartnerMove": null,
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "P",
+            "power": 80,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "なし",
+            "baseStat": [
+              110,
+              150
+            ],
+            "mega": 202
+          },
+          "status": "Pick faces visually transcribed from provided screenshot. Attack class and all power/accuracy/effect/predicted values are author's annotations; not independently established arcade coefficients."
+        },
+        {
+          "id": "2-3-006",
+          "internalId": "2-3-006",
+          "sourceImageOrder": 2,
+          "name": "ガブリアス",
+          "printed": {
+            "number": "2-3-006",
+            "pokeEnergy": 308,
+            "hp": 190,
+            "atk": 153,
+            "def": 113,
+            "spatk": 96,
+            "spdef": 101,
+            "speedLevel": 4,
+            "move": "あなをほる",
+            "moveType": "じめん",
+            "gimmick": "M",
+            "boostOrPartnerMove": null,
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "P",
+            "power": 80,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "なし",
+            "baseStat": [
+              130,
+              170
+            ],
+            "mega": 200
+          },
+          "status": "Pick faces visually transcribed from provided screenshot. Attack class and all power/accuracy/effect/predicted values are author's annotations; not independently established arcade coefficients."
+        },
+        {
+          "id": "2-4-004",
+          "internalId": "2-4-004",
+          "sourceImageOrder": 3,
+          "name": "ルチャブル",
+          "printed": {
+            "number": "2-4-004",
+            "pokeEnergy": 292,
+            "hp": 171,
+            "atk": 120,
+            "def": 99,
+            "spatk": 98,
+            "spdef": 84,
+            "speedLevel": 4,
+            "move": "ブレイブバード",
+            "moveType": "ひこう",
+            "gimmick": "M",
+            "boostOrPartnerMove": null,
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "P",
+            "power": 120,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "なし",
+            "baseStat": [
+              92,
+              137
+            ],
+            "mega": 179
+          },
+          "status": "Pick faces visually transcribed from provided screenshot. Attack class and all power/accuracy/effect/predicted values are author's annotations; not independently established arcade coefficients."
+        },
+        {
+          "id": null,
+          "internalId": "P-rayquaza-280",
+          "sourceImageOrder": 4,
+          "name": "レックウザ（スペシャルXT）",
+          "printed": {
+            "number": null,
+            "pokeEnergy": 280,
+            "hp": null,
+            "atk": null,
+            "def": null,
+            "spatk": null,
+            "spdef": null,
+            "speedLevel": 3,
+            "move": "ガリョウテンセイ",
+            "moveType": "ひこう",
+            "gimmick": "M",
+            "boostOrPartnerMove": null,
+            "xtMarked": true
+          },
+          "annotations": {
+            "attackClass": "P",
+            "power": 120,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "なし",
+            "baseStat": [
+              150,
+              180
+            ],
+            "mega": 190,
+            "baseStatLabel": "物理150→180",
+            "missingPrintedStats": true
+          },
+          "status": "No printed stat block on this variant. Metadata only; predicted ATK is not a base stat and the pick remains outside automatic evaluation."
+        },
+        {
+          "id": "2-5-003★",
+          "internalId": "2-5-003★",
+          "sourceImageOrder": 5,
+          "name": "黒いレックウザ",
+          "printed": {
+            "number": "2-5-003★",
+            "pokeEnergy": 352,
+            "hp": 189,
+            "atk": 179,
+            "def": 109,
+            "spatk": 179,
+            "spdef": 109,
+            "speedLevel": 4,
+            "move": "ガリョウテンセイ",
+            "moveType": "ひこう",
+            "gimmick": "M",
+            "boostOrPartnerMove": null,
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "P",
+            "power": 120,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "なし",
+            "baseStat": [
+              150,
+              180
+            ],
+            "mega": 215
+          },
+          "status": "Pick faces visually transcribed from provided screenshot. Attack class and all power/accuracy/effect/predicted values are author's annotations; not independently established arcade coefficients."
+        },
+        {
+          "id": "3-3-010",
+          "internalId": "3-3-010",
+          "sourceImageOrder": 6,
+          "name": "ミュウ",
+          "printed": {
+            "number": "3-3-010",
+            "pokeEnergy": 352,
+            "hp": 205,
+            "atk": 135,
+            "def": 135,
+            "spatk": 135,
+            "spdef": 135,
+            "speedLevel": 4,
+            "move": "サイコキネシス",
+            "moveType": "エスパー",
+            "gimmick": "Z",
+            "boostOrPartnerMove": "オリジンズスーパーノヴァ",
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "S",
+            "power": 90,
+            "accuracy": 100,
+            "boostOrPartnerPower": 185,
+            "boostOrPartnerAccuracy": 100,
+            "trait": "なし"
+          },
+          "status": "Pick faces visually transcribed from provided screenshot. Attack class and all power/accuracy/effect/predicted values are author's annotations; not independently established arcade coefficients."
+        },
+        {
+          "id": "3-3-014",
+          "internalId": "3-3-014",
+          "sourceImageOrder": 7,
+          "name": "フーディン",
+          "printed": {
+            "number": "3-3-014",
+            "pokeEnergy": 272,
+            "hp": 133,
+            "atk": 64,
+            "def": 58,
+            "spatk": 164,
+            "spdef": 117,
+            "speedLevel": 4,
+            "move": "サイコキネシス",
+            "moveType": "エスパー",
+            "gimmick": "M",
+            "boostOrPartnerMove": null,
+            "xtMarked": true
+          },
+          "annotations": {
+            "attackClass": "S",
+            "power": 90,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "なし",
+            "baseStat": [
+              135,
+              175
+            ],
+            "mega": 212,
+            "xt": 230,
+            "xtStateNote": "XT予想SP.ATK in mega context; exact form not explicitly labeled"
+          },
+          "status": "Pick faces visually transcribed from provided screenshot. Attack class and all power/accuracy/effect/predicted values are author's annotations; not independently established arcade coefficients."
+        },
+        {
+          "id": "3-1-002",
+          "internalId": "3-1-002",
+          "sourceImageOrder": 8,
+          "name": "ミュウツーY",
+          "printed": {
+            "number": "3-1-002",
+            "pokeEnergy": 368,
+            "hp": 200,
+            "atk": 139,
+            "def": 114,
+            "spatk": 192,
+            "spdef": 114,
+            "speedLevel": 5,
+            "move": "サイコブレイク",
+            "moveType": "エスパー",
+            "gimmick": "M",
+            "boostOrPartnerMove": null,
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "S",
+            "power": 100,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "なし",
+            "baseStat": [
+              154,
+              194
+            ],
+            "mega": 242
+          },
+          "status": "Pick faces visually transcribed from provided screenshot. Attack class and all power/accuracy/effect/predicted values are author's annotations; not independently established arcade coefficients."
+        },
+        {
+          "id": null,
+          "internalId": "P-scizor-252",
+          "sourceImageOrder": 9,
+          "name": "ハッサム（スペシャル）",
+          "printed": {
+            "number": "P",
+            "pokeEnergy": 252,
+            "hp": 139,
+            "atk": 145,
+            "def": 113,
+            "spatk": 64,
+            "spdef": 91,
+            "speedLevel": 2,
+            "move": "シザークロス",
+            "moveType": "むし",
+            "gimmick": "M",
+            "boostOrPartnerMove": null,
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "P",
+            "power": 80,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "なし",
+            "baseStat": [
+              130,
+              150
+            ],
+            "mega": 167
+          },
+          "status": "Pick faces visually transcribed from provided screenshot. Attack class and all power/accuracy/effect/predicted values are author's annotations; not independently established arcade coefficients."
+        },
+        {
+          "id": "3-1-016",
+          "internalId": "3-1-016",
+          "sourceImageOrder": 10,
+          "name": "グソクムシャ",
+          "printed": {
+            "number": "3-1-016",
+            "pokeEnergy": 268,
+            "hp": 147,
+            "atk": 142,
+            "def": 159,
+            "spatk": 71,
+            "spdef": 104,
+            "speedLevel": 1,
+            "move": "であいがしら",
+            "moveType": "むし",
+            "gimmick": "M",
+            "boostOrPartnerMove": null,
+            "xtMarked": true
+          },
+          "annotations": {
+            "attackClass": "P",
+            "power": 90,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "なし",
+            "baseStat": [
+              125,
+              150
+            ],
+            "xt": 195,
+            "xtStateNote": "XT予想ATK in mega context; exact form not explicitly labeled"
+          },
+          "status": "Pick faces visually transcribed from provided screenshot. Attack class and all power/accuracy/effect/predicted values are author's annotations; not independently established arcade coefficients."
+        },
+        {
+          "id": "2-2-004",
+          "internalId": "2-2-004",
+          "sourceImageOrder": 11,
+          "name": "ハッサム",
+          "printed": {
+            "number": "2-2-004",
+            "pokeEnergy": 268,
+            "hp": 149,
+            "atk": 155,
+            "def": 121,
+            "spatk": 68,
+            "spdef": 97,
+            "speedLevel": 3,
+            "move": "シザークロス",
+            "moveType": "むし",
+            "gimmick": "M",
+            "boostOrPartnerMove": null,
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "P",
+            "power": 80,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "なし",
+            "baseStat": [
+              130,
+              150
+            ],
+            "mega": 179
+          },
+          "status": "Pick faces visually transcribed from provided screenshot. Attack class and all power/accuracy/effect/predicted values are author's annotations; not independently established arcade coefficients."
+        },
+        {
+          "id": null,
+          "internalId": "P-ogerpon-292",
+          "sourceImageOrder": 12,
+          "name": "オーガポン（いしずえのめん・スペシャル）",
+          "printed": {
+            "number": "P",
+            "pokeEnergy": 292,
+            "hp": 160,
+            "atk": 144,
+            "def": 102,
+            "spatk": 74,
+            "spdef": 116,
+            "speedLevel": 4,
+            "move": "ツタこんぼう",
+            "moveType": "いわ",
+            "gimmick": "T",
+            "boostOrPartnerMove": "テラバースト",
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "P",
+            "power": 100,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "急所に当たりやすい"
+          },
+          "status": "Pick faces visually transcribed from provided screenshot. Attack class and all power/accuracy/effect/predicted values are author's annotations; not independently established arcade coefficients."
+        },
+        {
+          "id": "3-2-019",
+          "internalId": "3-2-019",
+          "sourceImageOrder": 13,
+          "name": "テラキオン",
+          "printed": {
+            "number": "3-2-019",
+            "pokeEnergy": 292,
+            "hp": 165,
+            "atk": 146,
+            "def": 104,
+            "spatk": 84,
+            "spdef": 104,
+            "speedLevel": 4,
+            "move": "ストーンエッジ",
+            "moveType": "いわ",
+            "gimmick": "Z",
+            "boostOrPartnerMove": "ワールズエンドフォール",
+            "xtMarked": true
+          },
+          "annotations": {
+            "attackClass": "P",
+            "power": 100,
+            "accuracy": 80,
+            "boostOrPartnerPower": 180,
+            "boostOrPartnerAccuracy": 100,
+            "trait": "急所に当たりやすい",
+            "xtLabel": "XT予想SP.ATK170",
+            "xtLabeledValue": 170,
+            "xtAccuracyClaim": 100,
+            "annotationConflict": "Overlay labels the normal move physical but the prediction SP.ATK. Preserve the stated label; do not reinterpret as ATK."
+          },
+          "status": "Pick faces visually transcribed from provided screenshot. Attack class and all power/accuracy/effect/predicted values are author's annotations; not independently established arcade coefficients."
+        },
+        {
+          "id": "3-3-019",
+          "internalId": "3-3-019",
+          "sourceImageOrder": 14,
+          "name": "ルガルガン",
+          "printed": {
+            "number": "3-3-019",
+            "pokeEnergy": 268,
+            "hp": 157,
+            "atk": 143,
+            "def": 81,
+            "spatk": 69,
+            "spdef": 81,
+            "speedLevel": 4,
+            "move": "ストーンエッジ",
+            "moveType": "いわ",
+            "gimmick": "T",
+            "boostOrPartnerMove": "テラバースト",
+            "xtMarked": true
+          },
+          "annotations": {
+            "attackClass": "P",
+            "power": 100,
+            "accuracy": 80,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "急所に当たりやすい",
+            "xt": 170,
+            "xtAccuracyClaim": 100
+          },
+          "status": "Pick faces visually transcribed from provided screenshot. Attack class and all power/accuracy/effect/predicted values are author's annotations; not independently established arcade coefficients."
+        },
+        {
+          "id": "3-2-W01",
+          "internalId": "3-2-W01",
+          "sourceImageOrder": 15,
+          "name": "ゲンガー",
+          "printed": {
+            "number": "3-2-W01",
+            "pokeEnergy": 288,
+            "hp": 148,
+            "atk": 86,
+            "def": 80,
+            "spatk": 168,
+            "spdef": 99,
+            "speedLevel": 4,
+            "move": "シャドーボール",
+            "moveType": "ゴースト",
+            "gimmick": "D",
+            "boostOrPartnerMove": "キョダイゲンエイ",
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "S",
+            "power": 80,
+            "accuracy": 100,
+            "boostOrPartnerPower": 130,
+            "boostOrPartnerAccuracy": 100,
+            "trait": "なし"
+          },
+          "status": "Pick faces visually transcribed from provided screenshot. Attack class and all power/accuracy/effect/predicted values are author's annotations; not independently established arcade coefficients."
+        },
+        {
+          "id": "3-2-W03",
+          "internalId": "3-2-W03",
+          "sourceImageOrder": 16,
+          "name": "マーシャドー",
+          "printed": {
+            "number": "3-2-W03",
+            "pokeEnergy": 340,
+            "hp": 186,
+            "atk": 162,
+            "def": 105,
+            "spatk": 118,
+            "spdef": 118,
+            "speedLevel": 5,
+            "move": "シャドースチール",
+            "moveType": "ゴースト",
+            "gimmick": "Z",
+            "boostOrPartnerMove": "しちせいだっこんたい",
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "P",
+            "power": 90,
+            "accuracy": 100,
+            "boostOrPartnerPower": 195,
+            "boostOrPartnerAccuracy": 100,
+            "trait": "なし"
+          },
+          "status": "Pick faces visually transcribed from provided screenshot. Attack class and all power/accuracy/effect/predicted values are author's annotations; not independently established arcade coefficients."
+        },
+        {
+          "id": "3-3-004",
+          "internalId": "3-3-004",
+          "sourceImageOrder": 17,
+          "name": "黒バドレックス",
+          "printed": {
+            "number": "3-3-004",
+            "pokeEnergy": 380,
+            "hp": 199,
+            "atk": 112,
+            "def": 105,
+            "spatk": 212,
+            "spdef": 131,
+            "speedLevel": 5,
+            "move": "アストラルビット",
+            "moveType": "ゴースト",
+            "gimmick": "D",
+            "boostOrPartnerMove": "ダイホロウ",
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "S",
+            "power": 120,
+            "accuracy": 100,
+            "boostOrPartnerPower": 140,
+            "boostOrPartnerAccuracy": 100,
+            "trait": "なし",
+            "boostLabelNote": "Overlay calls it キョダイ技; printed move is ダイホロウ"
+          },
+          "status": "Pick faces visually transcribed from provided screenshot. Attack class and all power/accuracy/effect/predicted values are author's annotations; not independently established arcade coefficients."
+        },
+        {
+          "id": "3-2-007",
+          "internalId": "3-2-007",
+          "sourceImageOrder": 18,
+          "name": "ガブリアスZ",
+          "printed": {
+            "number": "3-2-007",
+            "pokeEnergy": 336,
+            "hp": 205,
+            "atk": 166,
+            "def": 122,
+            "spatk": 104,
+            "spdef": 110,
+            "speedLevel": 4,
+            "move": "げきりん",
+            "moveType": "ドラゴン",
+            "gimmick": "M",
+            "boostOrPartnerMove": null,
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "P",
+            "power": 120,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "なし",
+            "baseStat": [
+              130,
+              130
+            ],
+            "baseStatLabel": "物理130→130"
+          },
+          "status": "Pick faces visually transcribed from provided screenshot. Attack class and all power/accuracy/effect/predicted values are author's annotations; not independently established arcade coefficients."
+        },
+        {
+          "id": null,
+          "internalId": "P-charizard-288",
+          "sourceImageOrder": 19,
+          "name": "リザードン（スペシャルXT・メガX）",
+          "printed": {
+            "number": "P",
+            "pokeEnergy": 288,
+            "hp": 161,
+            "atk": 104,
+            "def": 97,
+            "spatk": 133,
+            "spdef": 105,
+            "speedLevel": 4,
+            "move": "げきりん",
+            "moveType": "ドラゴン",
+            "gimmick": "M",
+            "boostOrPartnerMove": null,
+            "xtMarked": true
+          },
+          "annotations": {
+            "attackClass": "P",
+            "power": 120,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "なし",
+            "baseStat": [
+              84,
+              130
+            ],
+            "baseStatLabel": "特攻84→130",
+            "mega": 160,
+            "xt": 180,
+            "annotationConflict": "Overlay says 特攻84→130 while move class is physical and estimate is ATK. Preserve label verbatim.",
+            "xtStateNote": "XT予想ATK in mega context; exact form not explicitly labeled"
+          },
+          "status": "Pick faces visually transcribed from provided screenshot. Attack class and all power/accuracy/effect/predicted values are author's annotations; not independently established arcade coefficients."
+        },
+        {
+          "id": "2-5-004★",
+          "internalId": "2-5-004★",
+          "sourceImageOrder": 20,
+          "name": "色違いジガルデ",
+          "printed": {
+            "number": "2-5-004★",
+            "pokeEnergy": 364,
+            "hp": 318,
+            "atk": 121,
+            "def": 145,
+            "spatk": 110,
+            "spdef": 115,
+            "speedLevel": 4,
+            "move": "コアパニッシャー",
+            "moveType": "ドラゴン",
+            "gimmick": "M",
+            "boostOrPartnerMove": "むにきすひかり",
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "S",
+            "power": 100,
+            "accuracy": 100,
+            "boostOrPartnerPower": 200,
+            "boostOrPartnerAccuracy": 100,
+            "trait": "メガシンカで技変化",
+            "baseStat": [
+              91,
+              216
+            ],
+            "mega": 261,
+            "boostClass": "S"
+          },
+          "status": "Pick faces visually transcribed from provided screenshot. Attack class and all power/accuracy/effect/predicted values are author's annotations; not independently established arcade coefficients."
+        }
+      ],
+      "notes": [
+        "16 existing entries match previously registered values; three complete new entries; one metadata-only entry excluded from numerical comparison.",
+        "Special IDs are internal species-energy identifiers, not official pick numbers. No ownership inferred.",
+        "The Rayquaza special 280 back lacks attack/defense/HP values; do not reverse-infer from the overlay's predicted ATK190.",
+        "Terrakion's prediction is labeled SP.ATK170 despite physical classification. Charizard's base-stat change is labeled 特攻84→130 despite physical classification and ATK estimates. Preserve these annotations without silently correcting them.",
+        "The predictions repeat the same species-base-stat ratio hypothesis; do not count each estimate as independent measured evidence.",
+        "No new attack damage observations. No numerical production model changes."
       ]
     }
   ]
