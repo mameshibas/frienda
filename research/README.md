@@ -112,3 +112,8 @@ node research/compare-damage.cjs /path/to/diagnostic.json repeat-085
 
 ## Ver.36 選択式の検証・考察モデル
 確認済み基礎評価を既定に維持し、ユーザーの希望によりオプトイン評価を追加。提供画像の注釈から印刷値が登録済みで分類が整合する50件を battle-planner.js の friendaDamageReferences に転記（元資料ID・画像順を保持）。異なる第三者モデルの一律+60、任意の倍率、別の相性仮説は混合しない。物理特殊ラベルの矛盾、メガ/XTの状態不明な予測は採用しない。見本のルーレット35比較は係数フィットに用いない。欠落項の無調整は比較方針で、未確認の威力100を確定することではない。資料の有無によるランキングの偏りがあり、実ダメージ予測ではない。厳格モードには参照値を適用しない。
+
+
+## Ver.37 共通参考モデル（資料の有無と過度の平準化を抑制）
+確認済みモードはVer.36と同じ。検証・考察モードはピック個別注釈50件を実行時に参照する方式を廃止し、登録188種すべてに通常技威力・命中率を設定、メガ47種すべてに攻撃種別・形態ごとの原作種族値比を設定。原作の技威力・命中率に揃える方針だが全ピック実物監査は未実施。参考出典: https://pokearcade.jp/フレンダピック全弾データベース/ ; https://www.serebii.net/frienda/sets/xtreasure1/ ; https://www.serebii.net/frienda/sets/xtreasure2/ ; https://www.serebii.net/frienda/sets/besttag4/ ; https://www.serebii.net/frienda/sets/besttag5/ ; https://frienda-kouryaku.com/xt3-hub/ ; https://bulbapedia.bulbagarden.net/wiki/Z-Move ; https://bulbapedia.bulbagarden.net/wiki/Max_Move ; https://www.serebii.net/legendsz-a/megaevolutions.shtml ; https://www.serebii.net/legendsz-a/dlc-megaevolutions.shtml 。
+通常指数=基礎攻撃×威力/100×命中率×タイプ一致/1.5。メガは基礎攻撃に当該種族値の比を適用（Mewtwo Xの特攻、Garchomp Zの物理は1倍）。ジガルデ専用の技威力200、専用Z5種、キョダイ御三家の160、メルメタル強化140を保持。通常Z/ダイマックスは原作の変換表、かくとう・どくの低い変換を使用。複数ヒットの原作期待威力はロックブラスト・つららばり25×3.1、ギアソーサー50×2、ダブルパンツァー60×2とし、フレンダでのヒット数は未検証。タイプ一致は原作1.5、非一致1、同タイプテラ2・非一致からのテラ1.5を参考仮説として採用。メガで新たに一致する技を区別。ステラは数値補正なし。XTは画像の育成予想差の中央値を根拠に全育成済み+27、命中100%（後者は公式）。メガとXTは+27をメガ比の外で一度だけ加算する暫定規則。XT個別予想値の例外は評価へ直接適用しない。相性は考察モードのみ1.3倍刻み（無効0は従来の暫定）。タッグの追加攻撃・テラバーストの発生率・ルーレット倍率・実敵防御・特性は未確定のため追加数値なし。いずれも筐体ダメージ再現ではなく選定参考値。新規未対応IDは基礎評価に留める。主力・予備・持参選定は同一計算を利用。所持・育成・画像・同期・保存キー変更なし。診断モデル common-reference-v2。

@@ -1,68 +1,288 @@
-// Opt-in third-party reference data; not an audited arcade stat master.
-// Each row points to a transcription in research/damage-evidence.json.
-// Missing factors stay missing; no generic gimmick multiplier is inferred.
-const friendaDamageReferences=Object.freeze({
-"3-2-W02":{"source":"provided-pick-analysis-screens-20","image":1,"power":90,"accuracy":100,"megaAttack":226},
-"3-2-L01":{"source":"provided-pick-analysis-screens-20","image":2,"power":110,"accuracy":80,"trainedAttack":190},
-"2-5-008":{"source":"provided-pick-analysis-screens-20","image":3,"power":85,"accuracy":100,"megaAttack":203},
-"3-3-013":{"source":"provided-pick-analysis-screens-20","image":4,"power":80,"accuracy":100,"boostPower":130,"boostAccuracy":100,"trainedAttack":180},
-"3-1-003":{"source":"provided-pick-analysis-screens-20","image":5,"power":100,"accuracy":100,"megaAttack":198},
-"P-zeraora-300":{"source":"provided-pick-analysis-screens-20","image":6,"power":100,"accuracy":100,"megaAttack":179},
-"3-3-009":{"source":"provided-pick-analysis-screens-20","image":7,"power":100,"accuracy":100},
-"P-ogerpon-296":{"source":"provided-pick-analysis-screens-20","image":8,"power":100,"accuracy":100,"trainedAttack":170},
-"2-5-006":{"source":"provided-pick-analysis-screens-20","image":9,"power":120,"accuracy":100,"megaAttack":183},
-"3-3-011":{"source":"provided-pick-analysis-screens-20","image":10,"power":80,"accuracy":100,"boostPower":130,"boostAccuracy":100,"trainedAttack":180},
-"3-2-004":{"source":"provided-pick-analysis-screens-20","image":11,"power":90,"accuracy":100,"boostPower":130,"boostAccuracy":100},
-"3-3-015":{"source":"provided-pick-analysis-screens-20","image":12,"power":110,"accuracy":70,"megaAttack":148},
-"3-3-003":{"source":"provided-pick-analysis-screens-20","image":13,"power":120,"accuracy":100,"boostPower":140,"boostAccuracy":100},
-"2-3-007":{"source":"provided-pick-analysis-screens-20","image":14,"power":120,"accuracy":100,"megaAttack":205},
-"3-1-007":{"source":"provided-pick-analysis-screens-20","image":15,"power":100,"accuracy":100},
-"3-1-001":{"source":"provided-pick-analysis-screens-20","image":16,"power":85,"accuracy":100},
-"2-1-023":{"source":"provided-pick-analysis-screens-20","image":17,"power":95,"accuracy":100},
-"2-3-013":{"source":"provided-pick-analysis-screens-20","image":18,"power":95,"accuracy":100},
-"2-5-015":{"source":"provided-pick-analysis-screens-20","image":19,"power":80,"accuracy":100,"megaAttack":155},
-"3-1-019":{"source":"provided-pick-analysis-screens-20","image":20,"power":80,"accuracy":100,"boostPower":160,"boostAccuracy":100,"trainedAttack":185},
-"3-3-007":{"source":"provided-pick-analysis-screens-batch2-20","image":1,"power":80,"accuracy":100,"megaAttack":202},
-"2-3-006":{"source":"provided-pick-analysis-screens-batch2-20","image":2,"power":80,"accuracy":100,"megaAttack":200},
-"2-4-004":{"source":"provided-pick-analysis-screens-batch2-20","image":3,"power":120,"accuracy":100,"megaAttack":179},
-"2-5-003★":{"source":"provided-pick-analysis-screens-batch2-20","image":5,"power":120,"accuracy":100,"megaAttack":215},
-"3-3-010":{"source":"provided-pick-analysis-screens-batch2-20","image":6,"power":90,"accuracy":100,"boostPower":185,"boostAccuracy":100},
-"3-3-014":{"source":"provided-pick-analysis-screens-batch2-20","image":7,"power":90,"accuracy":100,"megaAttack":212},
-"3-1-002":{"source":"provided-pick-analysis-screens-batch2-20","image":8,"power":100,"accuracy":100,"megaAttack":242},
-"P-scizor-252":{"source":"provided-pick-analysis-screens-batch2-20","image":9,"power":80,"accuracy":100,"megaAttack":167},
-"3-1-016":{"source":"provided-pick-analysis-screens-batch2-20","image":10,"power":90,"accuracy":100},
-"2-2-004":{"source":"provided-pick-analysis-screens-batch2-20","image":11,"power":80,"accuracy":100,"megaAttack":179},
-"P-ogerpon-292":{"source":"provided-pick-analysis-screens-batch2-20","image":12,"power":100,"accuracy":100},
-"3-2-019":{"source":"provided-pick-analysis-screens-batch2-20","image":13,"power":100,"accuracy":80,"boostPower":180,"boostAccuracy":100},
-"3-3-019":{"source":"provided-pick-analysis-screens-batch2-20","image":14,"power":100,"accuracy":80,"trainedAttack":170},
-"3-2-W01":{"source":"provided-pick-analysis-screens-batch2-20","image":15,"power":80,"accuracy":100,"boostPower":130,"boostAccuracy":100},
-"3-2-W03":{"source":"provided-pick-analysis-screens-batch2-20","image":16,"power":90,"accuracy":100,"boostPower":195,"boostAccuracy":100},
-"3-3-004":{"source":"provided-pick-analysis-screens-batch2-20","image":17,"power":120,"accuracy":100,"boostPower":140,"boostAccuracy":100},
-"3-2-007":{"source":"provided-pick-analysis-screens-batch2-20","image":18,"power":120,"accuracy":100},
-"P-charizard-288":{"source":"provided-pick-analysis-screens-batch2-20","image":19,"power":120,"accuracy":100},
-"2-5-004★":{"source":"provided-pick-analysis-screens-batch2-20","image":20,"power":100,"accuracy":100,"boostPower":200,"boostAccuracy":100,"megaAttack":261},
-"3-1-L03":{"source":"provided-pick-analysis-screens-batch3-13","image":1,"power":100,"accuracy":100,"trainedAttack":211},
-"2-5-005":{"source":"provided-pick-analysis-screens-batch3-13","image":3,"power":80,"accuracy":100,"megaAttack":200},
-"2-5-009":{"source":"provided-pick-analysis-screens-batch3-13","image":4,"power":120,"accuracy":100},
-"3-1-009":{"source":"provided-pick-analysis-screens-batch3-13","image":5,"power":100,"accuracy":100,"boostPower":200,"boostAccuracy":100},
-"3-2-005":{"source":"provided-pick-analysis-screens-batch3-13","image":6,"power":120,"accuracy":100,"boostPower":140,"boostAccuracy":100},
-"2-5-010":{"source":"provided-pick-analysis-screens-batch3-13","image":7,"power":90,"accuracy":90,"boostPower":190,"boostAccuracy":100},
-"2-3-008":{"source":"provided-pick-analysis-screens-batch3-13","image":8,"power":80,"accuracy":100},
-"3-2-022":{"source":"provided-pick-analysis-screens-batch3-13","image":10,"power":80,"accuracy":100,"trainedAttack":155},
-"3-3-002":{"source":"provided-pick-analysis-screens-batch3-13","image":11,"power":150,"accuracy":90,"boostPower":150,"boostAccuracy":100},
-"3-2-001":{"source":"provided-pick-analysis-screens-batch3-13","image":12,"power":100,"accuracy":100},
-"P-terapagos-300":{"source":"provided-pick-analysis-screens-batch3-13","image":13,"power":120,"accuracy":100,"trainedAttack":150}
+/* Ver.37 main-series reference model, not measured arcade damage.
+ * Move power/accuracy by pick: pokearcade.jp full catalogue and XT1/XT2,
+ * Serebii Frienda set listings, frienda-kouryaku.com/xt3-hub/, supplied pick
+ * faces. Main-series values are standardized where sources disagree.
+ * Mega ratios: species/form and relevant attack stat (Legends Z-A included).
+ * Original source annotations remain in research/damage-evidence.json only.
+ * No individual predicted attack overrides or data-presence bonuses.
+ */
+const friendaResearchMoves=Object.freeze({
+"1-1-004":[70,100],
+"1-1-008":[130,90],
+"1-2-002":[100,95],
+"1-2-003":[100,95],
+"1-2-005":[100,100],
+"1-3-W01":[120,100],
+"1-4-W04":[95,100],
+"1-5-005":[110,80],
+"2-1-001":[100,100],
+"2-1-004":[100,100],
+"2-1-010":[80,100],
+"2-1-023":[95,100],
+"2-2-002":[95,95],
+"2-2-004":[80,100],
+"2-2-007":[140,100],
+"2-2-012":[100,80],
+"2-2-013":[90,100],
+"2-2-016":[110,70],
+"2-2-019":[80,100],
+"2-2-020":[100,75],
+"2-2-023":[90,100],
+"2-2-W01":[90,100],
+"2-2-W02":[70,100],
+"2-3-001":[100,100],
+"2-3-002":[100,100],
+"2-3-003":[100,100],
+"2-3-005":[90,90],
+"2-3-006":[80,100],
+"2-3-007":[120,100],
+"2-3-008":[80,100],
+"2-3-009":[130,100],
+"2-3-010":[120,100],
+"2-3-011":[80,100],
+"2-3-012":[120,100],
+"2-3-013":[95,100],
+"2-3-014":[80,100],
+"2-3-015":[90,95],
+"2-3-016":[90,100],
+"2-3-017":[80,100],
+"2-3-018":[85,100],
+"2-3-019":[110,80],
+"2-3-020":[120,50],
+"2-3-021":[140,90],
+"2-3-022":[80,100],
+"2-3-025":[80,100],
+"2-3-L01":[140,90],
+"2-3-L02":[85,100],
+"2-3-L03":[120,100],
+"2-3-W01":[90,100],
+"2-3-W02":[90,100],
+"2-3-W03":[110,70],
+"2-4-003":[100,90],
+"2-4-004":[120,100],
+"2-4-006":[100,80],
+"2-4-007":[180,95],
+"2-4-009":[150,90],
+"2-4-010":[120,85],
+"2-4-012":[80,100],
+"2-4-013":[120,85],
+"2-4-014":[85,100],
+"2-4-016":[90,100],
+"2-4-017":[100,80],
+"2-4-018":[90,100],
+"2-4-019":[80,100],
+"2-4-020":[77.5,90],
+"2-4-021":[77.5,100],
+"2-4-022":[160,100],
+"2-4-024★":[120,100],
+"2-4-025":[100,100],
+"2-5-001":[150,90],
+"2-5-002":[100,95],
+"2-5-003★":[120,100],
+"2-5-004★":[100,100],
+"2-5-005":[80,100],
+"2-5-006":[120,100],
+"2-5-007":[120,100],
+"2-5-008":[85,100],
+"2-5-009":[120,100],
+"2-5-010":[90,90],
+"2-5-011":[90,100],
+"2-5-014":[80,100],
+"2-5-015":[80,100],
+"2-5-016":[70,100],
+"2-5-018":[120,100],
+"2-5-019":[110,70],
+"2-5-020":[80,100],
+"2-5-021":[80,100],
+"2-5-023":[70,100],
+"2-5-025":[120,100],
+"2-5-F01":[100,95],
+"2-5-L01":[80,100],
+"2-5-L04":[80,100],
+"2-5-W01":[95,100],
+"2-5-W02":[85,100],
+"3-1-001":[80,100],
+"3-1-002":[100,100],
+"3-1-003":[100,100],
+"3-1-004":[130,90],
+"3-1-005":[90,100],
+"3-1-006":[110,80],
+"3-1-007":[100,100],
+"3-1-008":[100,100],
+"3-1-009":[100,100],
+"3-1-010":[100,100],
+"3-1-011":[120,85],
+"3-1-012":[140,90],
+"3-1-013":[150,100],
+"3-1-014":[120,100],
+"3-1-015":[100,75],
+"3-1-016":[90,100],
+"3-1-017":[80,100],
+"3-1-018":[90,100],
+"3-1-019":[80,100],
+"3-1-020":[80,100],
+"3-1-021":[80,100],
+"3-1-022":[100,80],
+"3-1-023":[120,100],
+"3-1-024":[90,100],
+"3-1-025":[120,100],
+"3-1-071★":[120,100],
+"3-1-072★":[120,100],
+"3-1-L01":[140,100],
+"3-1-L02":[90,100],
+"3-1-L03":[100,100],
+"3-1-W01":[110,70],
+"3-1-W02":[110,85],
+"3-1-W03":[110,80],
+"3-2-001":[100,100],
+"3-2-002":[150,90],
+"3-2-003":[100,95],
+"3-2-004":[90,100],
+"3-2-005":[120,100],
+"3-2-006":[120,70],
+"3-2-007":[120,100],
+"3-2-008":[85,100],
+"3-2-009":[60,100],
+"3-2-010":[80,100],
+"3-2-011":[90,90],
+"3-2-012":[90,100],
+"3-2-013":[80,100],
+"3-2-014":[120,100],
+"3-2-015":[110,70],
+"3-2-016":[80,100],
+"3-2-017":[110,70],
+"3-2-018":[80,100],
+"3-2-019":[100,80],
+"3-2-020":[90,100],
+"3-2-021":[90,100],
+"3-2-022":[80,100],
+"3-2-023":[90,100],
+"3-2-024":[90,100],
+"3-2-071★":[110,85],
+"3-2-L01":[110,80],
+"3-2-W01":[80,100],
+"3-2-W02":[90,100],
+"3-2-W03":[90,100],
+"3-3-001":[160,90],
+"3-3-002":[150,90],
+"3-3-003":[120,100],
+"3-3-004":[120,100],
+"3-3-005":[130,90],
+"3-3-006":[120,70],
+"3-3-007":[80,100],
+"3-3-008":[100,100],
+"3-3-009":[100,100],
+"3-3-010":[90,100],
+"3-3-011":[80,100],
+"3-3-012":[120,90],
+"3-3-013":[80,100],
+"3-3-014":[90,100],
+"3-3-015":[110,70],
+"3-3-016":[80,100],
+"3-3-017":[85,100],
+"3-3-018":[80,100],
+"3-3-019":[100,80],
+"3-3-020":[120,100],
+"3-3-021":[90,100],
+"3-3-022":[90,100],
+"3-3-023":[110,80],
+"3-3-024":[95,100],
+"3-3-025":[100,85],
+"P-charizard-288":[120,100],
+"P-darkrai-288":[80,100],
+"P-ogerpon-292":[100,100],
+"P-ogerpon-296":[100,100],
+"P-scizor-252":[80,100],
+"P-terapagos-300":[120,100],
+"P-zeraora-300":[100,100]
 });
-function friendaDamageModel(v){return v==='research'?'research':'confirmed';}
+const friendaMegaSpeciesStats=Object.freeze({
+"2-2-004":[130,150],
+"2-2-016":[92,132],
+"2-2-W02":[115,165],
+"2-3-005":[135,145],
+"2-3-006":[130,170],
+"2-3-007":[125,165],
+"2-3-014":[90,150],
+"2-3-015":[105,135],
+"2-3-016":[110,140],
+"2-4-004":[92,137],
+"2-4-006":[134,164],
+"2-4-013":[105,125],
+"2-4-014":[70,110],
+"2-4-024★":[110,145],
+"2-5-003★":[150,180],
+"2-5-004★":[91,216],
+"2-5-005":[135,165],
+"2-5-006":[83,143],
+"2-5-007":[123,148],
+"2-5-008":[105,160],
+"2-5-011":[100,130],
+"2-5-014":[135,165],
+"2-5-015":[100,140],
+"2-5-L01":[130,170],
+"2-5-L04":[130,150],
+"3-1-001":[154,154],
+"3-1-002":[154,194],
+"3-1-003":[112,157],
+"3-1-014":[90,135],
+"3-1-015":[90,100],
+"3-1-016":[125,150],
+"3-2-006":[115,164],
+"3-2-007":[130,130],
+"3-2-014":[120,140],
+"3-2-015":[115,165],
+"3-2-W02":[145,175],
+"3-3-005":[105,145],
+"3-3-006":[110,130],
+"3-3-007":[110,150],
+"3-3-014":[135,175],
+"3-3-015":[80,120],
+"3-3-016":[80,140],
+"3-3-017":[120,135],
+"P-charizard-288":[84,130],
+"P-darkrai-288":[135,165],
+"P-scizor-252":[130,150],
+"P-zeraora-300":[112,157]
+});
+const friendaSpecialZ=Object.freeze({"3-1-009":200,"3-1-010":200,"3-3-010":185,"3-2-W03":195,"2-5-010":190});
+const friendaSpecialMax=Object.freeze({"3-3-011":160,"3-3-012":160,"3-3-013":160,"3-2-005":140});
+const friendaStellar=new Set(["2-2-007","2-4-009","2-3-W02","P-terapagos-300"]);
+const friendaOffType=new Set(["3-1-001","3-1-015","3-2-014","2-4-003","2-3-009","3-3-024","3-1-071★","P-charizard-288"]);
+const friendaMegaNewStab=new Set(["3-1-001","3-2-014","P-charizard-288"]);
+const friendaDamageModel=v=>v==='research'?'research':'confirmed';
+function friendaZPower(power){
+ if(power<=55)return 100;if(power<=65)return 120;if(power<=75)return 140;if(power<=85)return 160;if(power<=95)return 175;if(power<=100)return 180;if(power<=110)return 185;if(power<=125)return 190;if(power<=130)return 195;return 200;
+}
+function friendaMaxPower(power,type){
+ const weak=type==='かくとう'||type==='どく';
+ if(power<=40)return weak?70:90;if(power<=50)return weak?75:100;if(power<=60)return weak?80:110;if(power<=70)return weak?85:120;if(power<=100)return weak?90:130;if(power<=140)return weak?95:140;return weak?100:150;
+}
 function friendaReferenceRating(p,s,trained,active){
- const r=friendaDamageReferences[p[0]];
- if(!r)return s.attack;
- let attack=trained&&r.trainedAttack>0?r.trainedAttack:s.attack;
- if(active&&p[3]==='M'&&r.megaAttack>0)attack=r.megaAttack;
- const power=active&&r.boostPower>0?r.boostPower:r.power;
- const accuracy=trained?100:active&&r.boostPower>0?r.boostAccuracy:r.accuracy;
- // 100 is only the index scale. Missing factors cause no adjustment.
- return attack*(power>0?power/100:1)*(accuracy>0?accuracy/100:1);
+ const id=p[0],row=friendaResearchMoves[id];
+ // Future uncatalogued picks retain their base comparison; the current
+ // catalogue is fully covered. Do not invent an individual measured value.
+ if(!row)return s.attack;
+ let [power,accuracy]=row,attack=s.attack;
+ let stab=friendaOffType.has(id)?1:1.5;
+ if(active&&p[3]==='M'){
+  const ratio=friendaMegaSpeciesStats[id];
+  if(ratio)attack*=ratio[1]/ratio[0];
+  if(friendaMegaNewStab.has(id))stab=1.5;
+  if(id==='2-5-004★'){power=200;accuracy=100;}
+ }else if(active&&p[3]==='Z'){
+  power=friendaSpecialZ[id]??friendaZPower(power);accuracy=100;
+ }else if(active&&p[3]==='D'){
+  power=friendaSpecialMax[id]??friendaMaxPower(power,p[2]);accuracy=100;
+ }else if(active&&p[3]==='T'&&!friendaStellar.has(id)){
+  // Original-type Tera STAB proxy. Arcade Tera roulette conversion and
+  // actual Tera Blast damage are not established; do not add another boost.
+  stab=stab===1.5?2:1.5;
+ }
+ // Uniform provisional XT addition derived from the supplied predictions.
+ // Add once after the mega ratio, not a second multiplicative boost.
+ if(trained){attack+=27;accuracy=100;}
+ return attack*(power/100)*(accuracy/100)*(stab/1.5);
 }
 /* Frienda stat/type recommendation; no measured damage formula.
  * Rules: https://pokemonfrienda.com/howto/9.html (repeat attack: no roulette, not prohibited)
@@ -70,7 +290,7 @@ function friendaReferenceRating(p,s,trained,active){
  * https://pokemonfrienda.com/howto/18.html (tag first attack)
  * Compatibility/coverage and phase weights are recommendation policy only.
  * Confirmed mode never uses external firepower estimates. Research mode
- * uses the explicitly sourced reference table above.
+ * uses the common main-series move/form reference rules above.
  */
 function friendaChooseOpening(best3,best4,best5,arrivals){
   let value=-Infinity,opening=-1,third=-1;
@@ -102,7 +322,7 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   // Offline research only: alternative affinity curves for sensitivity tests.
   // Unset/unknown values preserve the production curve exactly. No fitted
   // coefficients are implied by these scenarios.
-  const affinity=trainingOptions.researchAffinity;
+  const affinity=trainingOptions.researchAffinity??(friendaDamageModel(trainingOptions.damageModel)==='research'?'step-1.3':undefined);
   const matchFactor=x=>{
     if(affinity==='step-1.3'||affinity==='step-2'){
       const step=affinity==='step-1.3'?1.3:2;
