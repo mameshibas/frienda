@@ -43,7 +43,7 @@ const treasureGuide=(()=>{
   };
   function raw(move,defense){return defense.reduce((m,t)=>{const [w,r,z]=types[t];return m*(z.includes(move)?0:w.includes(move)?2:r.includes(move)?.5:1);},1);}
   function factor(x){return x===0?0:x===.25?.45:x===.5?.7:x===2?1.6:x===4?2.2:1;}
-  function usable(team){return team.length===1?team:team.filter(p=>p[3]!=='Z');}
+  function usable(team){return team;}
   function coverage(team){const early=usable(team);return rows.map(t=>({id:t[0],name:t[1],types:t[2],weak:early.filter(p=>raw(p[2],t[2])>1),best:early.reduce((m,p)=>Math.max(m,raw(p[2],t[2])),0)}));}
   return {rows,raw,factor,coverage,usable};
 })();

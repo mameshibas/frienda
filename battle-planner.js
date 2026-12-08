@@ -40,10 +40,24 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     const factor=x=>x===0?0:x===.25?.45:x===.5?.7:x===2?1.6:x===4?2.2:1;
     return ph.reduce((s,t)=>s+factor(raw(t)),0)/ph.length;
   }
-  const pool=picks.filter(p=>avail(p)>0||unknown&&avail(p)===0);
+  const pool=[...new Map(picks.filter(p=>avail(p)>0||unknown&&avail(p)===0).map(p=>[p[0],p])).values()];
+  const originals=new Map(pool.map(p=>[p[0],p]));
+  const normal=new Map(pool.filter(p=>p[3]!=='N').map(p=>[p[0],[...p.slice(0,3),'N',...p.slice(4)]]));
+  const variants=[...pool,...normal.values()];
+  // A physical pick may be selected once. Choose the activation owner for
+  // every represented gimmick before the battle; the others attack normally.
+  function assignments(team){
+    let list=[team.slice()];
+    for(const g of groups){
+      const members=team.map((p,i)=>p[3]===g?i:-1).filter(i=>i>=0);
+      if(members.length<2)continue;
+      list=list.flatMap(row=>members.map(owner=>row.map((p,i)=>members.includes(i)&&i!==owner?normal.get(p[0]):p)));
+    }
+    return list;
+  }
   const mode=['balance','training'].includes(trainingOptions.mode)?trainingOptions.mode:'power';
   const priority=mode!=='power',completed=trainingOptions.completed??trainedXT;
-  const growing=p=>avail(p)===1&&xtTraining.isEligible(p[0])&&completed[p[0]]!==true;
+  const growing=p=>avail(originals.get(p[0]))===1&&xtTraining.isEligible(p[0])&&completed[p[0]]!==true;
   const growingCount=team=>team.filter(growing).length;
   const budget=mode==='training'?.15:mode==='balance'?.08:0;
   // Energy is a fallback, not the primary measure when move stats are available.
@@ -56,9 +70,10 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     const bulk=Math.sqrt(s.hp*(s.def+s.spdef)/2/(190*115));
     return (.85*attack+.15*(p[4]?energy:attack))*(.92+.08*Math.min(1.6,Math.max(.5,bulk)));
   };
-  const q=new Map(pool.map(p=>[p,strength(p)*({1:1,2:.96,0:.87}[avail(p)]??.87)]));
+  const q=new Map(variants.map(p=>[p,strength(p)*({1:1,2:.96,0:.87}[avail(originals.get(p[0]))]??.87)]));
   const boostRatio=p=>{
     const s=stats[p[0]],g=p[3],trained=xtTraining.isEligible(p[0])&&trainedXT[p[0]]===true;
+    if(g==='N')return 1;
     if(g==='B')return boosts.B; // a single successful first-attack tag, not double the actual damage
     if(p[0]==='3-2-005')return 1.15; // conservative estimate for a single boosted attack replacing the two-hit normal move
     if(s?.boostPower>0&&s.boostAccuracy>0&&s.power>0&&s.accuracy>0){
@@ -67,19 +82,19 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     }
     return boosts[g];
   };
-  const boostDelta=new Map(pool.map(p=>[p,q.get(p)*(boostRatio(p)/boosts[p[3]]-1)]));
+  const boostDelta=new Map(variants.map(p=>[p,q.get(p)*(boostRatio(p)/boosts[p[3]]-1)]));
   const weights=enemies.map(e=>Number.isFinite(interest[e[0]])&&interest[e[0]]>0?interest[e[0]]:owned.includes(e[0])?.85:1.25),sum=weights.reduce((a,b)=>a+b,0)||1;
   for(let i=0;i<weights.length;i++)weights[i]=weights[i]/sum*(targetId==='all'||!enemies.some(e=>e[0]===targetId)?1:.35)+(enemies[i][0]===targetId?.65:0);
-  const lateValues=new Map(pool.map(p=>[p,enemies.map(e=>q.get(p)*matchup(p[2],e))]));
-  const hits=new Map(pool.map(p=>[p,enemies.map(e=>Number(e[2].includes(p[2]))+Number((e[3]||e[2]).includes(p[2])))]));
+  const lateValues=new Map(variants.map(p=>[p,enemies.map(e=>q.get(p)*matchup(p[2],e))]));
+  const hits=new Map(variants.map(p=>[p,enemies.map(e=>Number(e[2].includes(p[2]))+Number((e[3]||e[2]).includes(p[2])))]));
   // Equal-weight reference opponents, not area-specific encounter odds.
   const treasureRows=includeTreasure?treasureGuide.rows:[];
-  const treasureHits=new Map(pool.map(p=>[p,treasureRows.map(t=>treasureGuide.raw(p[2],t[2]))]));
-  const earlyScale=new Map(pool.map(p=>[p,treasureRows.length?.4+.6*treasureHits.get(p).reduce((s,v)=>s+treasureGuide.factor(v),0)/treasureRows.length:1]));
+  const treasureHits=new Map(variants.map(p=>[p,treasureRows.map(t=>treasureGuide.raw(p[2],t[2]))]));
+  const earlyScale=new Map(variants.map(p=>[p,treasureRows.length?.4+.6*treasureHits.get(p).reduce((s,v)=>s+treasureGuide.factor(v),0)/treasureRows.length:1]));
   const templates=new Map(),memo=new Map();
   function getTemplates(gs){
     const key=gs.join('');if(templates.has(key))return templates.get(key);
-    const n=gs.length,zi=gs.indexOf('Z'),result=[];
+    const n=gs.length,result=[];
     for(const arrival of arrivals){
       const a=arrival.turn-1,buckets=new Map();
       function visit(seq){
@@ -102,7 +117,6 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
           return;
         }
         for(let j=0;j<n;j++){
-          if(n>1&&j===zi&&t<a)continue;
           // A tired pick can still attack; keep the existing heuristic roulette-loss penalty.
           visit([...seq,j]);
         }
@@ -117,10 +131,10 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     for(let i=0;i<enemies.length;i++){let c=0,b=0;for(const p of team){const v=hits.get(p)[i];if(v)c++;if(v===2)b++;}
       coverage+=weights[i]*((c>0?.8:0)+(c>=2?.55:0)+(b>0?.3:0)+(b>=2?.25:0));
     }
-    // Early opponents are unknown; an additional usable attacker and move-type diversity reduce risk before ST appears.
-    const earlyTeam=team.filter(p=>p[3]!=='Z');
+    // Early opponents are unknown; usable attacker and move-type diversity reduce risk.
+    const earlyTeam=team;
     const flexibility=.40*earlyTeam.length+.45*new Set(earlyTeam.map(p=>p[2])).size;
-    // Reward complementary early attackers, without counting a conserved Z as available.
+    // Reward complementary early attackers; Z can be used before ST if advantageous.
     let treasureCoverage=0;
     if(treasureRows.length){
       const early=treasureGuide.usable(team);
@@ -131,28 +145,24 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
       }
       treasureCoverage/=treasureRows.length;
     }
-    // The proxy is uncertain and Z consumes one of the three starting slots until the target appears.
-    // Prefer a sustained team when the margin is small; a matching Z burst needs a smaller margin.
-    const z=team.find(p=>p[3]==='Z'),focusIndex=enemies.length===1?0:enemies.findIndex(e=>e[0]===targetId);
-    const risk=z&&team.length===3?(focusIndex>=0&&hits.get(z)[focusIndex]===2?.97:.93):1;
-    return {bonus:coverage+flexibility+treasureCoverage,risk};
+    return {bonus:coverage+flexibility+treasureCoverage,risk:1};
   }
   // Optimistic bound: every gimmick could stay boosted, ignore fatigue across
   // the early/ST boundary, and allow each scenario to know the future.
   // For each adjacent pair, even with consecutive attacks, its score cannot
   // exceed best + max(secondBest, best*0.65). Hence this never drops a team
   // which can beat the incumbent under the existing model.
-  const upperPower=new Map(pool.map(p=>[p,q.get(p)*Math.max(1,boostRatio(p))]));
-  const upperEarly=new Map(pool.map(p=>[p,upperPower.get(p)*earlyScale.get(p)]));
-  const upperLate=new Map(pool.map(p=>[p,enemies.map(e=>upperPower.get(p)*matchup(p[2],e))]));
-  const lateBonus=new Map(pool.map(p=>[p,enemies.map(e=>boostDelta.get(p)*matchup(p[2],e))]));
+  const upperPower=new Map(variants.map(p=>[p,q.get(p)*Math.max(1,boostRatio(p))]));
+  const upperEarly=new Map(variants.map(p=>[p,upperPower.get(p)*earlyScale.get(p)]));
+  const upperLate=new Map(variants.map(p=>[p,enemies.map(e=>upperPower.get(p)*matchup(p[2],e))]));
+  const lateBonus=new Map(variants.map(p=>[p,enemies.map(e=>boostDelta.get(p)*matchup(p[2],e))]));
   function segmentBound(values,n){
     let a=0,b=0;
     for(const v of values){if(v>a){b=a;a=v;}else if(v>b)b=v;}
     return Math.ceil(n/2)*a+Math.floor(n/2)*Math.max(b,.65*a);
   }
   function upperBound(team,cut=-Infinity){
-    const early=(team.length>1?team.filter(p=>p[3]!=='Z'):team).map(p=>upperEarly.get(p));
+    const early=team.map(p=>upperEarly.get(p));
     const eb=arrivals.reduce((v,a)=>v+a.w*segmentBound(early,a.turn-1),0);
     let late=0;
     for(let i=0;i<enemies.length;i++){
@@ -164,9 +174,9 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     const x=teamExtras(team);
     return (eb+late+x.bonus)*x.risk;
   }
-  function evaluate(t,detail=false){
+  function evaluateAssigned(t,detail=false){
     if(!t.length)return {value:0,turns:[],target:null};
-    const team=canonical(t),key=team.map(p=>p[0]).join('|');if(!detail&&memo.has(key))return {value:memo.get(key)};
+    const team=canonical(t),key=team.map(p=>p[0]+':'+p[3]).join('|');if(!detail&&memo.has(key))return {value:memo.get(key)};
     const n=team.length,base=team.map(p=>q.get(p)*earlyScale.get(p)),bonus=team.map(p=>boostDelta.get(p)*earlyScale.get(p));while(base.length<3){base.push(0);bonus.push(0);}
     const targetPowers=enemies.map((e,i)=>[...team.map(p=>lateValues.get(p)[i]),0,0].slice(0,3));
     const targetBonus=enemies.map((e,i)=>[...team.map(p=>lateBonus.get(p)[i]),0,0].slice(0,3));
@@ -203,24 +213,38 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
         for(const p of bucket.plans){const v=planValue(p),n=used(p);if(v>=high*(1-budget/2)&&(n>count||n===count&&v>bestValue)){count=n;bestValue=v;plan=p;}}
       }
     }
-    return {value,target:enemies[target]||null,turns:plan?plan.seq.map((j,i)=>({turn:i+1,pick:team[j],mode:plan.modes[i],tired:plan.fatigues[i]})):[]};
+    return {value,target:enemies[target]||null,turns:plan?plan.seq.map((j,i)=>({turn:i+1,pick:originals.get(team[j][0]),mode:plan.modes[i],tired:plan.fatigues[i]})):[],assignedModes:Object.fromEntries(team.map(p=>[p[0],p[3]]))};
   }
-  // One special gimmick each; ordinary moves do not consume a gimmick slot.
-  // For specials, prune only candidates dominated in both ordinary and boosted strength.
-  const frontier=new Map();
+  const physicalMemo=new Map();
+  function evaluate(t,detail=false){
+    if(!t.length)return {value:0,turns:[],target:null,assignedModes:{}};
+    const key=t.map(p=>p[0]).sort().join('|');
+    let best=physicalMemo.get(key);
+    if(!best){
+      best={value:-Infinity,assignment:null};
+      for(const a of assignments(t)){
+        if(upperBound(a,best.value)<best.value-1e-9)continue;
+        const v=evaluateAssigned(a).value;
+        if(v>best.value)best={value:v,assignment:a};
+      }
+      physicalMemo.set(key,best);
+    }
+    return detail?evaluateAssigned(best.assignment,true):{value:best.value};
+  }
+  // Selection is by distinct pick ID, not gimmick. For the same type and
+  // gimmick, only prune when at least three other picks dominate both modes:
+  // one or two dominators could already occupy the other physical slots.
+    const frontier=new Map();
   for(const p of pool){
     const k=p[3]+'|'+p[2];if(!frontier.has(k))frontier.set(k,[]);frontier.get(k).push(p);
   }
-  const eligible=[...frontier.values()].flatMap(ps=>{
-    if(ps[0][3]==='N')return ps.sort((p,r)=>q.get(r)-q.get(p)).slice(0,3);
-    const bestNormal=p=>q.get(p),bestBoost=p=>q.get(p)*boostRatio(p);
-    return ps.filter((p,i)=>!ps.some((r,j)=>r!==p&&bestNormal(r)>=bestNormal(p)&&bestBoost(r)>=bestBoost(p)&&(bestNormal(r)>bestNormal(p)||bestBoost(r)>bestBoost(p)||j<i)));
-  });
-  const slots=Math.min(3,eligible.filter(p=>p[3]==='N').length+new Set(eligible.filter(p=>p[3]!=='N').map(p=>p[3])).size);
+  const keep=ps=>ps.filter((p,i)=>ps.filter((r,j)=>r!==p&&q.get(r)>=q.get(p)&&upperPower.get(r)>=upperPower.get(p)&&(q.get(r)>q.get(p)||upperPower.get(r)>upperPower.get(p)||j<i)).length<3);
+  const eligible=[...frontier.values()].flatMap(keep);
+  const slots=Math.min(3,eligible.length);
   let primary=[],high=-Infinity;
   function visit(candidates,start,t,handle){
     if(t.length===slots){handle(t);return;}
-    for(let i=start;i<candidates.length;i++)if(candidates[i][3]==='N'||!t.some(p=>p[3]===candidates[i][3]))visit(candidates,i+1,[...t,candidates[i]],handle);
+    for(let i=start;i<=candidates.length-(slots-t.length);i++)visit(candidates,i+1,[...t,candidates[i]],handle);
   }
   if(slots)visit(eligible,0,[],t=>{
     if(upperBound(t,high)<high-1e-9)return;
@@ -236,13 +260,7 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   if(priority&&slots&&pool.some(growing)){
     // A training candidate may be weaker than a non-training pick of the same type and gimmick.
     // Retain a separate small frontier so it is not pruned before team selection.
-    const extra=[...frontier.values()].flatMap(ps=>{
-      const us=ps.filter(growing).sort((p,r)=>q.get(r)-q.get(p));
-      if(!us.length)return [];
-      if(us[0][3]==='N')return us.slice(0,3);
-      const boosted=us.reduce((best,p)=>q.get(p)*boostRatio(p)>q.get(best)*boostRatio(best)?p:best,us[0]);
-      return [...new Set([us[0],boosted])];
-    });
+    const extra=[...frontier.values()].flatMap(ps=>keep(ps.filter(growing)));
     const expanded=[...new Set([...eligible,...extra])];
     let bestCount=growingCount(primary);
     // Search once. The maximum count wins only inside the stated strength/coverage guardrails.
@@ -262,17 +280,16 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   function bestSwap(p){
     if(!primary.length)return {value:evaluate([p]).value,out:null};
     if(primary.includes(p))return {value:plan.value,out:null};
-    const same=p[3]==='N'?null:primary.find(x=>x[3]===p[3]);
-    if(same)return {value:evaluate(primary.map(x=>x===same?p:x)).value,out:same};
     if(primary.length<3)return {value:evaluate([...primary,p]).value,out:null};
     let best={value:-Infinity,out:null};
     for(const out of primary){const team=primary.map(x=>x===out?p:x);if(upperBound(team,best.value)<best.value-1e-9)continue;const v=evaluate(team).value;if(v>best.value)best={value:v,out};}
     return best;
   }
+  if(trainingOptions.primaryOnly)return {primary,turns:plan.turns,assignedModes:plan.assignedModes,value:plan.value};
   const swapScores=new Map(pool.map(p=>[p,bestSwap(p)]));
   const remaining=pool.filter(p=>!primary.includes(p));
   remaining.sort((p,r)=>swapScores.get(r).value-swapScores.get(p).value);
   const reserve=remaining[0],chosen=reserve?[...primary,reserve]:primary.slice();
   const groupResults=allGroups.map(g=>({g,p:pool.filter(p=>p[3]===g).sort((p,r)=>Number(chosen.includes(r))-Number(chosen.includes(p))||swapScores.get(r).value-swapScores.get(p).value).slice(0,chosen.filter(p=>p[3]===g).length+(showReserve?2:1))}));
-  return {primary,chosen,groupResults,turns:plan.turns,target:plan.target,swapOut:reserve?swapScores.get(reserve).out:null,value:plan.value,training:{mode,budget,baselineValue,ratio:baselineValue>0?plan.value/baselineValue:1,eligible:pool.filter(growing).length,selected:growingCount(primary),used:new Set(plan.turns.filter(t=>growing(t.pick)).map(t=>t.pick[0])).size}};
+  return {primary,chosen,groupResults,turns:plan.turns,assignedModes:plan.assignedModes,target:plan.target,swapOut:reserve?swapScores.get(reserve).out:null,value:plan.value,training:{mode,budget,baselineValue,ratio:baselineValue>0?plan.value/baselineValue:1,eligible:pool.filter(growing).length,selected:growingCount(primary),used:new Set(plan.turns.filter(t=>growing(t.pick)).map(t=>t.pick[0])).size}};
 };

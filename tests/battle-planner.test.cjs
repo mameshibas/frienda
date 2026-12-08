@@ -12,9 +12,27 @@ const e=['cb','黒バドレックス',['ゴースト','あく'],null],f=['sw','�
 const g=['3-1-010','ルナアーラ','ゴースト','Z',368,1],m=['2-5-005','ダークライ','あく','M',320,1],t=['3-1-018','ハカドッグ','ゴースト','T',252,1],n=['3-3-001','ムゲンダイナ','ドラゴン','N',390,1],w=['3-3-005','ジュカイン','くさ','M',320,1];
 const sample=[g,m,t,n,w];
 const plan=(ps,es,focus='all',mode='power',training={})=>battlePlanner(ps,es,focus,[],()=>1,false,true,pickStats,{},true,training,{mode,completed:training});
-for(const es of [[e],[f],[e,f]])for(const focus of ['all',...es.map(x=>x[0])])for(const mode of ['power','balance','training']){const result=plan(sample,es,focus,mode);assert.equal(result.primary.length,3);assert.equal(result.turns.length,5);assert.ok(Number.isFinite(result.value));assert.equal(new Set(result.primary.filter(x=>x[3]!=='N').map(x=>x[3])).size,result.primary.filter(x=>x[3]!=='N').length);assert.ok(result.turns.filter(x=>x.mode==='Z').length<=1);}
+for(const es of [[e],[f],[e,f]])for(const focus of ['all',...es.map(x=>x[0])])for(const mode of ['power','balance','training']){const result=plan(sample,es,focus,mode);assert.equal(result.primary.length,3);assert.equal(result.turns.length,5);assert.ok(Number.isFinite(result.value));assert.equal(new Set(result.primary.map(x=>x[0])).size,3);const modes=Object.values(result.assignedModes).filter(g=>g!=='N');assert.equal(new Set(modes).size,modes.length);assert.ok(result.turns.filter(x=>x.mode==='Z').length<=1);}
 const solo=plan([m],[e],'cb');assert.equal(solo.turns.length,5);assert.equal(solo.turns.slice(1).every(x=>x.tired),true);
 const fallback=plan([t],[e],'cb');assert.ok(Number.isFinite(fallback.value));assert.equal(pickStats[t[0]].power,null);
 assert.equal(pickStats[t[0]].speed,3);assert.equal(pickStats[t[0]].atk,116);assert.equal(pickStats[t[0]].spatk,60);
 const empty=plan([],[e]);assert.equal(empty.primary.length,0);
+// Three picks of one gimmick are valid; exactly one is assigned its effect.
+const mega=[['2-1-001','A','あく','M',380,1],['2-1-002','B','ゴースト','M',380,1],['2-1-003','C','じめん','M',380,1]];
+for(const g of ['M','T','D','Z','B']){
+ const ps=mega.map(p=>[p[0],p[1],p[2],g,p[4],p[5]]);
+ const a=plan(ps,[e,f]);
+ assert.equal(a.primary.length,3);
+ assert.equal(Object.values(a.assignedModes).filter(v=>v===g).length,1);
+ assert.equal(Object.values(a.assignedModes).filter(v=>v==='N').length,2);
+ for(const x of a.turns){assert.equal(ps.includes(x.pick),true);assert.ok(x.mode==='N'||a.assignedModes[x.pick[0]]===x.mode);}
+ assert.ok(new Set(a.turns.filter(x=>x.mode===g).map(x=>x.pick[0])).size<=1);
+}
+// A strong ordinary attack on a conflicting pick can beat a weak different gimmick.
+const weak=['1-1-099','weak','ノーマル','T',1,1],high=[...mega,weak];
+const same=plan(high,[e,f]);
+assert.equal(same.primary.some(p=>p===weak),false);
+assert.equal(same.chosen.includes(weak),true);
+assert.equal(new Set(same.primary.map(p=>p[0])).size,3);
+const only=plan([mega[0],mega[0]],[e]);assert.equal(only.primary.length,1);
 console.log('battle planner regression tests passed');
