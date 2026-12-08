@@ -14,6 +14,9 @@ function friendaChooseOpening(best3,best4,best5,arrivals){
   }
   return {value,opening,third};
 }
+// Attack-sequence templates depend only on group order and the fixed five-turn
+// model, not on enemy, inventory, training, or user settings. Reuse across cases.
+const friendaTemplateCache=new Map();
 const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,unknown,showReserve,stats={},interest={},includeTreasure=false,trainedXT={},trainingOptions={}){
   // All multipliers are heuristic comparison weights, not cabinet damage values.
   const groups=['M','T','Z','D','B'], allGroups=[...groups,'N'], arrivals=[{turn:3,w:.25},{turn:4,w:.40},{turn:5,w:.35}];
@@ -82,9 +85,13 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     }
     return boosts[g];
   };
-  const boostDelta=new Map(variants.map(p=>[p,q.get(p)*(boostRatio(p)/boosts[p[3]]-1)]));
-  const weights=enemies.map(e=>Number.isFinite(interest[e[0]])&&interest[e[0]]>0?interest[e[0]]:owned.includes(e[0])?.85:1.25),sum=weights.reduce((a,b)=>a+b,0)||1;
+    const weights=enemies.map(e=>Number.isFinite(interest[e[0]])&&interest[e[0]]>0?interest[e[0]]:owned.includes(e[0])?.85:1.25),sum=weights.reduce((a,b)=>a+b,0)||1;
   for(let i=0;i<weights.length;i++)weights[i]=weights[i]/sum*(targetId==='all'||!enemies.some(e=>e[0]===targetId)?1:.35)+(enemies[i][0]===targetId?.65:0);
+  // A tag attack can have a different partner type. Both moves contribute;
+  // use their equal-weight matchup as a provisional proxy, not a known split.
+  // Normal attacks and unassigned gimmicks always use the original move type.
+  const partner=p=>p[3]==='B'?stats[p[0]]?.partnerType||p[2]:p[2];
+  const tagMatch=(p,e)=>(matchup(p[2],e)+matchup(partner(p),e))/2;
   const lateValues=new Map(variants.map(p=>[p,enemies.map(e=>q.get(p)*matchup(p[2],e))]));
   const hits=new Map(variants.map(p=>[p,enemies.map(e=>Number(e[2].includes(p[2]))+Number((e[3]||e[2]).includes(p[2])))]));
   // Equal-weight reference opponents, not area-specific encounter odds.
@@ -94,7 +101,9 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   // An individual treasure matchup is an early-battle scenario, not a substitute
   // for the ST that can appear later. Use the existing type proxy, not measured damage.
   const earlyScale=new Map(variants.map(p=>[p,earlyTarget?.4+.6*treasureGuide.factor(treasureGuide.raw(p[2],earlyTarget)):treasureRows.length?.4+.6*treasureHits.get(p).reduce((s,v)=>s+treasureGuide.factor(v),0)/treasureRows.length:1]));
-  const templates=new Map(),memo=new Map();
+  const partnerEarly=new Map(variants.map(p=>[p,partner(p)===p[2]?earlyScale.get(p):earlyTarget?.4+.6*treasureGuide.factor(treasureGuide.raw(partner(p),earlyTarget)):treasureRows.length?.4+.6*treasureRows.reduce((sum,t)=>sum+treasureGuide.factor(treasureGuide.raw(partner(p),t[2])),0)/treasureRows.length:1]));
+  const boostedEarly=p=>(earlyScale.get(p)+partnerEarly.get(p))/2;
+  const templates=friendaTemplateCache,memo=new Map();
   function getTemplates(gs){
     const key=gs.join('');if(templates.has(key))return templates.get(key);
     const n=gs.length,result=[];
@@ -156,9 +165,9 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   // exceed best + max(secondBest, best*0.65). Hence this never drops a team
   // which can beat the incumbent under the existing model.
   const upperPower=new Map(variants.map(p=>[p,q.get(p)*Math.max(1,boostRatio(p))]));
-  const upperEarly=new Map(variants.map(p=>[p,upperPower.get(p)*earlyScale.get(p)]));
-  const upperLate=new Map(variants.map(p=>[p,enemies.map(e=>upperPower.get(p)*matchup(p[2],e))]));
-  const lateBonus=new Map(variants.map(p=>[p,enemies.map(e=>boostDelta.get(p)*matchup(p[2],e))]));
+  const upperEarly=new Map(variants.map(p=>[p,Math.max(q.get(p)*earlyScale.get(p),q.get(p)*boostRatio(p)*boostedEarly(p))]));
+  const upperLate=new Map(variants.map(p=>[p,enemies.map(e=>Math.max(q.get(p)*matchup(p[2],e),q.get(p)*boostRatio(p)*tagMatch(p,e)))]));
+  const lateBonus=new Map(variants.map(p=>[p,enemies.map(e=>q.get(p)*(boostRatio(p)/boosts[p[3]]*tagMatch(p,e)-matchup(p[2],e)))]));
   function segmentBound(values,n){
     let a=0,b=0;
     for(const v of values){if(v>a){b=a;a=v;}else if(v>b)b=v;}
@@ -180,7 +189,7 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   function evaluateAssigned(t,detail=false){
     if(!t.length)return {value:0,turns:[],target:null};
     const team=canonical(t),key=team.map(p=>p[0]+':'+p[3]).join('|');if(!detail&&memo.has(key))return {value:memo.get(key)};
-    const n=team.length,base=team.map(p=>q.get(p)*earlyScale.get(p)),bonus=team.map(p=>boostDelta.get(p)*earlyScale.get(p));while(base.length<3){base.push(0);bonus.push(0);}
+    const n=team.length,base=team.map(p=>q.get(p)*earlyScale.get(p)),bonus=team.map(p=>q.get(p)*(boostRatio(p)/boosts[p[3]]*boostedEarly(p)-earlyScale.get(p)));while(base.length<3){base.push(0);bonus.push(0);}
     const targetPowers=enemies.map((e,i)=>[...team.map(p=>lateValues.get(p)[i]),0,0].slice(0,3));
     const targetBonus=enemies.map((e,i)=>[...team.map(p=>lateBonus.get(p)[i]),0,0].slice(0,3));
     const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -239,7 +248,7 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   // one or two dominators could already occupy the other physical slots.
     const frontier=new Map();
   for(const p of pool){
-    const k=p[3]+'|'+p[2];if(!frontier.has(k))frontier.set(k,[]);frontier.get(k).push(p);
+    const k=p[3]+'|'+p[2]+'|'+partner(p);if(!frontier.has(k))frontier.set(k,[]);frontier.get(k).push(p);
   }
   const keep=ps=>ps.filter((p,i)=>ps.filter((r,j)=>r!==p&&q.get(r)>=q.get(p)&&upperPower.get(r)>=upperPower.get(p)&&(q.get(r)>q.get(p)||upperPower.get(r)>upperPower.get(p)||j<i)).length<3);
   const eligible=[...frontier.values()].flatMap(keep);

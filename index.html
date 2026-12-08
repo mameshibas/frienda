@@ -32,18 +32,18 @@
 <section class="panel"><details id="inventoryDetails"><summary>編成候補の設定 <span class="sub" id="invcount"></span></summary><input class="search" id="search" placeholder="名前・タイプ・弾で検索" aria-label="ピック検索"><div class="inventory" id="inventory"></div><button class="btn full" id="reset" style="margin-top:10px">所持情報・設定を初期化</button></details></section>
 </div>
 <div id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
-<h2 class="manage-title">画像・設定</h2><section class="panel" id="appUpdatePanel" style="margin-top:8px"><div class="bar"><span><b>Ver.28</b> <small id="appUpdateStatus" role="status" aria-live="polite">更新確認の準備中</small></span><button type="button" class="smallbutton" id="appUpdateCheck">更新確認</button></div><div id="appUpdateNotice" hidden><p style="margin:8px 0">新しいバージョンを利用できます。保存済みの所持ピック・育成・設定・画像は維持されます。</p><button type="button" class="smallbutton" id="appUpdateApply">最新版に更新する</button> <button type="button" class="smallbutton" id="appUpdateLater">あとで</button></div></section><section class="panel" id="driveSyncPanel"><div class="bar"><h2>Google Drive同期</h2><span class="sub" id="driveStatus" role="status" aria-live="polite">未接続</span></div><div id="driveAccount" class="meta"></div><div id="driveLast" class="sub"></div><div class="collection-tools"><button type="button" class="btn main" id="driveConnect">Googleに接続</button><button type="button" class="btn" id="driveNow" disabled>今すぐ同期</button><button type="button" class="btn" id="driveDisconnect" disabled>切断</button></div><label class="note"><input type="checkbox" id="driveAuto" checked> 接続中は自動同期</label><div id="driveConflict" hidden><div id="driveConflictText" class="note"></div><label class="note" id="driveChoiceRow">クラウドの版<select id="driveChoice"></select></label><div class="collection-tools"><button type="button" class="btn" id="driveUseLocal">この端末を採用</button><button type="button" class="btn" id="driveUseCloud">クラウドを採用</button><button type="button" class="btn" id="driveHold">保留</button></div></div><details id="driveSetup"><summary>接続設定・使い方</summary><label class="note">OAuthクライアントID<input type="text" id="driveClientId" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="...apps.googleusercontent.com"></label><p class="note">OAuthクライアントIDは設定済みです。同じGoogleアカウントで各端末を接続してください。独自のGoogle Cloudプロジェクトを利用する場合のみIDを変更してください（承認済みJavaScript生成元：https://mameshibas.github.io）。同期対象は所持・設定・育成・トレーナー名・ピック/サポチケ画像。ログインQRのURL・裏面写真は端末内のまま（最初に完全バックアップを復元するとプロフィールIDも揃います）。接続中のみ自動同期し、再起動や認証期限切れでは再接続が必要です。競合時は自動上書きしません。複数タブを開いたまま編集しないでください。履歴はDriveのアプリ専用領域に残ります。</p></details></section><section class="panel" id="transferPanel"><div class="bar"><h2>端末間のデータ移行</h2></div><div class="collection-tools"><button type="button" class="btn" id="fullExport">完全バックアップを保存</button><button type="button" class="btn" id="fullImport">完全バックアップを復元</button></div><input type="file" id="fullTransferFile" accept=".frienda,application/octet-stream" hidden><p id="fullTransferStatus" class="note" role="status" aria-live="polite"></p><details><summary>移行方法・安全性</summary><p class="note">所持・持参・設定・育成・サポチケ・ピック画像・トレーナーのログインURLと裏面写真を、パスワードで暗号化した1ファイルに保存します。Google Driveなどで別端末へ渡し、復元してください。自動同期ではありません。復元先のデータを置き換えるため、必要なら先に完全バックアップを保存し、他のタブ・アプリを閉じてください。パスワードは保存されず、忘れると復元できません。</p></details></section><dialog id="fullTransferDialog" style="max-width:min(90vw,440px);max-height:88vh;overflow:auto;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--paper);padding:16px"><h2 id="fullTransferTitle">完全バックアップ</h2><p id="fullTransferInfo" class="note"></p><div class="trainer-form"><label>移行用パスワード<input type="password" id="fullPassword" autocomplete="new-password" maxlength="256" placeholder="12文字以上"></label><label id="fullConfirmRow">パスワード（確認）<input type="password" id="fullPasswordConfirm" autocomplete="new-password" maxlength="256"></label></div><p id="fullDialogStatus" class="note" role="status" aria-live="polite"></p><div class="collection-tools"><button type="button" class="btn main" id="fullTransferRun">実行</button><button type="button" class="btn" id="fullTransferClose">閉じる</button></div></dialog><section class="panel" id="trainerPanel"><div class="bar"><h2>トレーナーピック</h2><span class="sub" id="trainerCount"></span></div><details><summary>保存・取扱いについて</summary><p class="note">ログインURL・裏面画像は端末内に保存し、通常のバックアップには含まれません。端末移行用の暗号化バックアップにのみ含められます。本人・家族のピックのみ登録してください。共用端末では保存しないでください。</p></details><div id="trainerList"></div><details id="trainerEditor"><summary id="trainerEditorTitle">トレーナーを追加</summary><div class="trainer-form"><label>名前（例：パパ）<input id="trainerName" type="text" maxlength="40" autocomplete="off"></label><label>QRのURL（任意）<input id="trainerUrl" type="password" maxlength="4096" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="コピーしたURLを貼り付け"></label><div class="collection-tools"><button type="button" class="btn" id="trainerChoosePhoto">裏面写真を選ぶ</button><button type="button" class="btn" id="trainerCapturePhoto">撮影する</button></div><input type="file" id="trainerPhotoFile" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden><input type="file" id="trainerCameraFile" accept="image/*" capture="environment" hidden><p class="note" id="trainerPhotoInfo">写真からQRのURLを読み取ります。</p><div class="collection-tools"><button type="button" class="btn main" id="trainerSave">登録</button><button type="button" class="btn" id="trainerCancel">キャンセル</button></div></div></details><div class="note" id="trainerMessage" role="status" aria-live="polite"></div><button type="button" id="trainerClearCredentials" class="smallbutton">端末のURL・裏面写真を全削除</button><p class="note"><a href="https://circle.pokemonfrienda.com/app/" target="_blank" rel="noopener noreferrer">公式サークルアプリの案内</a></p></section><section class="panel"><h2>表示設定</h2><div class="controls"><label><input type="checkbox" id="reserve">予備を各2枚表示</label></div></section>
+<h2 class="manage-title">画像・設定</h2><section class="panel" id="appUpdatePanel" style="margin-top:8px"><div class="bar"><span><b>Ver.29</b> <small id="appUpdateStatus" role="status" aria-live="polite">更新確認の準備中</small></span><button type="button" class="smallbutton" id="appUpdateCheck">更新確認</button></div><div id="appUpdateNotice" hidden><p style="margin:8px 0">新しいバージョンを利用できます。保存済みの所持ピック・育成・設定・画像は維持されます。</p><button type="button" class="smallbutton" id="appUpdateApply">最新版に更新する</button> <button type="button" class="smallbutton" id="appUpdateLater">あとで</button></div></section><section class="panel" id="driveSyncPanel"><div class="bar"><h2>Google Drive同期</h2><span class="sub" id="driveStatus" role="status" aria-live="polite">未接続</span></div><div id="driveAccount" class="meta"></div><div id="driveLast" class="sub"></div><div class="collection-tools"><button type="button" class="btn main" id="driveConnect">Googleに接続</button><button type="button" class="btn" id="driveNow" disabled>今すぐ同期</button><button type="button" class="btn" id="driveDisconnect" disabled>切断</button></div><label class="note"><input type="checkbox" id="driveAuto" checked> 接続中は自動同期</label><div id="driveConflict" hidden><div id="driveConflictText" class="note"></div><label class="note" id="driveChoiceRow">クラウドの版<select id="driveChoice"></select></label><div class="collection-tools"><button type="button" class="btn" id="driveUseLocal">この端末を採用</button><button type="button" class="btn" id="driveUseCloud">クラウドを採用</button><button type="button" class="btn" id="driveHold">保留</button></div></div><details id="driveSetup"><summary>接続設定・使い方</summary><label class="note">OAuthクライアントID<input type="text" id="driveClientId" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="...apps.googleusercontent.com"></label><p class="note">OAuthクライアントIDは設定済みです。同じGoogleアカウントで各端末を接続してください。独自のGoogle Cloudプロジェクトを利用する場合のみIDを変更してください（承認済みJavaScript生成元：https://mameshibas.github.io）。同期対象は所持・設定・育成・トレーナー名・ピック/サポチケ画像。ログインQRのURL・裏面写真は端末内のまま（最初に完全バックアップを復元するとプロフィールIDも揃います）。接続中のみ自動同期し、再起動や認証期限切れでは再接続が必要です。競合時は自動上書きしません。複数タブを開いたまま編集しないでください。履歴はDriveのアプリ専用領域に残ります。</p></details></section><section class="panel" id="transferPanel"><div class="bar"><h2>端末間のデータ移行</h2></div><div class="collection-tools"><button type="button" class="btn" id="fullExport">完全バックアップを保存</button><button type="button" class="btn" id="fullImport">完全バックアップを復元</button></div><input type="file" id="fullTransferFile" accept=".frienda,application/octet-stream" hidden><p id="fullTransferStatus" class="note" role="status" aria-live="polite"></p><details><summary>移行方法・安全性</summary><p class="note">所持・持参・設定・育成・サポチケ・ピック画像・トレーナーのログインURLと裏面写真を、パスワードで暗号化した1ファイルに保存します。Google Driveなどで別端末へ渡し、復元してください。自動同期ではありません。復元先のデータを置き換えるため、必要なら先に完全バックアップを保存し、他のタブ・アプリを閉じてください。パスワードは保存されず、忘れると復元できません。</p></details></section><dialog id="fullTransferDialog" style="max-width:min(90vw,440px);max-height:88vh;overflow:auto;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--paper);padding:16px"><h2 id="fullTransferTitle">完全バックアップ</h2><p id="fullTransferInfo" class="note"></p><div class="trainer-form"><label>移行用パスワード<input type="password" id="fullPassword" autocomplete="new-password" maxlength="256" placeholder="12文字以上"></label><label id="fullConfirmRow">パスワード（確認）<input type="password" id="fullPasswordConfirm" autocomplete="new-password" maxlength="256"></label></div><p id="fullDialogStatus" class="note" role="status" aria-live="polite"></p><div class="collection-tools"><button type="button" class="btn main" id="fullTransferRun">実行</button><button type="button" class="btn" id="fullTransferClose">閉じる</button></div></dialog><section class="panel" id="trainerPanel"><div class="bar"><h2>トレーナーピック</h2><span class="sub" id="trainerCount"></span></div><details><summary>保存・取扱いについて</summary><p class="note">ログインURL・裏面画像は端末内に保存し、通常のバックアップには含まれません。端末移行用の暗号化バックアップにのみ含められます。本人・家族のピックのみ登録してください。共用端末では保存しないでください。</p></details><div id="trainerList"></div><details id="trainerEditor"><summary id="trainerEditorTitle">トレーナーを追加</summary><div class="trainer-form"><label>名前（例：パパ）<input id="trainerName" type="text" maxlength="40" autocomplete="off"></label><label>QRのURL（任意）<input id="trainerUrl" type="password" maxlength="4096" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="コピーしたURLを貼り付け"></label><div class="collection-tools"><button type="button" class="btn" id="trainerChoosePhoto">裏面写真を選ぶ</button><button type="button" class="btn" id="trainerCapturePhoto">撮影する</button></div><input type="file" id="trainerPhotoFile" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden><input type="file" id="trainerCameraFile" accept="image/*" capture="environment" hidden><p class="note" id="trainerPhotoInfo">写真からQRのURLを読み取ります。</p><div class="collection-tools"><button type="button" class="btn main" id="trainerSave">登録</button><button type="button" class="btn" id="trainerCancel">キャンセル</button></div></div></details><div class="note" id="trainerMessage" role="status" aria-live="polite"></div><button type="button" id="trainerClearCredentials" class="smallbutton">端末のURL・裏面写真を全削除</button><p class="note"><a href="https://circle.pokemonfrienda.com/app/" target="_blank" rel="noopener noreferrer">公式サークルアプリの案内</a></p></section><section class="panel"><h2>表示設定</h2><div class="controls"><label><input type="checkbox" id="reserve">予備を各2枚表示</label></div></section>
 <footer hidden></footer>
 </div>
 </main>
 <dialog id="trainerPhotoDialog" class="trainer-photo-dialog"><button type="button" class="btn" id="trainerPhotoClose">閉じる</button><img id="trainerLargePhoto" alt="トレーナーピック裏面"></dialog>
 <nav class="tabbar" role="tablist" aria-label="画面切替"><button id="tab-guide" role="tab" aria-controls="view-guide" aria-selected="true" data-tab="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 7 7M20 4l-7 7M4 4v5M4 4h5M20 4v5M20 4h-5M7 17l10-10M17 17 7 7M4 20l4-4M20 20l-4-4"/></svg>攻略</button><button id="tab-owned" role="tab" aria-controls="view-owned" aria-selected="false" data-tab="owned"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3h8M8 10h8M8 14h8M8 18h4"/></svg>所持管理</button><button id="tab-settings" role="tab" aria-controls="view-settings" aria-selected="false" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="2"/><path d="m4 17 6-6 4 4 3-3 4 4"/></svg>画像・設定</button></nav>
 <script src="./pick-images.js?v=4"></script>
-<script src="./pick-stats.js?v=6"></script>
-<script src="./xt-training.js?v=1"></script>
+<script src="./pick-stats.js?v=7"></script>
+<script src="./xt-training.js?v=2"></script>
 <script src="./area-guide.js?v=2"></script>
 <script src="./treasure-guide.js?v=2"></script>
-<script src="./battle-planner.js?v=10"></script>
+<script src="./battle-planner.js?v=11"></script>
 <script src="./support-guide.js?v=4"></script>
 <script src="./vendor/jsQR.js?v=1"></script>
 <script src="./trainer-guide.js?v=2"></script>
@@ -88,7 +88,56 @@ const P=[
 ["3-2-021","ゴチルゼル","エスパー","B",260,0],
 ["3-2-022","マホイップ","フェアリー","B",260,0],
 ["3-2-023","エレキブル","でんき","N",284,0],
-["3-2-024","ブーバーン","ほのお","N",284,0]];
+["3-2-024","ブーバーン","ほのお","N",284,0],
+// Additional publicly documented pick numbers; no ownership assumptions.
+["1-3-W01","黒いレックウザ","ひこう","N",272,0],
+["1-4-W04","ニンフィア","フェアリー","N",240,0],
+["2-2-W01","ピカチュウ（ハロウィン）","でんき","B",252,0],
+["2-2-012","ルガルガン","いわ","B",232,0],
+["2-2-013","グソクムシャ","むし","B",248,0],
+["2-2-016","ユキノオー","こおり","M",236,0],
+["2-2-019","ワルビアル","じめん","T",244,0],
+["2-2-020","ヒードラン","ほのお","N",256,0],
+["2-2-023","バイバニラ","こおり","N",248,0],
+["2-3-011","ピクシー","フェアリー","B",240,0],
+["2-3-012","エビワラー","かくとう","B",232,0],
+["2-3-013","ストリンダー","どく","B",248,0],
+["2-3-014","スピアー","むし","M",224,0],
+["2-3-015","プテラ","ひこう","M",248,0],
+["2-3-016","ヘルガー","ほのお","M",248,0],
+["2-3-017","ドオー","じめん","T",228,0],
+["2-3-018","ドドゲザン","あく","T",264,0],
+["2-3-019","ブロスター","みず","Z",248,0],
+["2-3-020","ジバコイル","でんき","N",256,0],
+["2-3-021","トゲキッス","ひこう","N",260,0],
+["2-3-022","ヨノワール","ゴースト","N",252,0],
+["2-3-025","タルップル","くさ","N",240,0],
+["2-4-012","フライゴン","じめん","B",256,0],
+["2-4-013","ウツボット","くさ","M",248,0],
+["2-4-014","チルタリス","ドラゴン","M",248,0],
+["2-4-016","ケルディオ","かくとう","B",268,0],
+["2-4-017","レジロック","いわ","N",272,0],
+["2-4-018","レジアイス","こおり","N",272,0],
+["2-4-019","レジスチル","はがね","N",272,0],
+["2-4-020","ガチゴラス","いわ","N",256,0],
+["2-4-021","アマルルガ","こおり","N",256,0],
+["2-4-022","デカヌチャン","はがね","B",252,0],
+["2-4-024★","ルカリオ（色違い）","かくとう","M",256,0],
+["2-4-025","モモワロウ","どく","N",276,0],
+["2-5-011","スターミー","みず","M",256,0],
+["2-5-016","デスバーン","ゴースト","B",240,0],
+["2-5-018","パーモット","でんき","B",244,0],
+["2-5-020","マフィティフ","あく","T",248,0],
+["2-5-021","フーパ","エスパー","N",288,0],
+["2-5-023","マスカーニャ","くさ","B",260,0],
+["2-5-025","ピカチュウ","でんき","N",228,0],
+["3-1-020","ドンファン","じめん","B",256,0],
+["3-1-021","クレベース","こおり","B",260,0],
+["3-1-022","キョジオーン","いわ","B",256,0],
+["3-1-071★","カイロス（色違い）","かくとう","N",256,0],
+["3-1-072★","パーモット（色違い）","でんき","N",252,0],
+["3-2-071★","ウインディ（色違い）","ほのお","N",288,0],
+["3-3-016","ユキメノコ","ゴースト","M",264,0]];
 const initOwned=['et','sn','sc','ze']; const STpick={et:'3-3-001',sn:'3-3-002',cw:'3-3-003',cb:'3-3-004',sc:'3-3-005',bl:'3-3-006',sw:'3-3-007',re:'3-3-008',ze:'3-3-009',me:'3-3-010'};
 const fresh=()=>({area:'ぬまち',focus:'all',unknown:true,normal:false,reserve:true,owned:[...initOwned],avail:{},collection:[],scope:'legacy',includeTreasure:true,useTraining:true,trainingMode:'power',trainedXT:{},supports:[],useSupport:true,trainers:[],trainerActive:'',areaMode:'balance',areaTarget:'re',stPrefs:areaGuide.normalizePrefs(null,E.map(e=>e[0]))});
 let state=fresh();try{const saved=JSON.parse(localStorage.getItem('frienda-xt3-v31')||'null');if(saved&&A[saved.area])state={...state,...saved};}catch(e){};
@@ -401,7 +450,7 @@ function exportCarryDiagnostic(){
  // URLs, Drive tokens, account identity or other private storage.
  const profiles=carryProfiles().map((p,i)=>({profile:i+1,trainedXT:xtTraining.normalize(p)}));
  const current=carrySnapshot(),draft=carryDraft&&carryKey===current?carryDraft:lastCarryKey===current?lastCarryReport:null;
- const data={format:'frienda-carry-diagnostic-v1',version:28,created:new Date().toISOString(),records:rows,settings:{excluded:P.filter(p=>av(p)===-1).map(p=>p[0]),owned:state.owned,stPrefs:state.stPrefs,areaMode:state.areaMode,includeTreasure:state.includeTreasure,useTraining:state.useTraining,trainingMode:state.trainingMode,profiles,pair:$('carryPair').checked,partnerProfile:xtTraining.normalize(carryPartner())},selection:draft?JSON.parse(JSON.stringify(draft)):null};
+ const data={format:'frienda-carry-diagnostic-v1',version:29,created:new Date().toISOString(),records:rows,settings:{excluded:P.filter(p=>av(p)===-1).map(p=>p[0]),owned:state.owned,stPrefs:state.stPrefs,areaMode:state.areaMode,includeTreasure:state.includeTreasure,useTraining:state.useTraining,trainingMode:state.trainingMode,profiles,pair:$('carryPair').checked,partnerProfile:xtTraining.normalize(carryPartner())},selection:draft?JSON.parse(JSON.stringify(draft)):null};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='frienda-carry-diagnostic-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
  carryStatus('検証用JSONを保存しました。画像・認証情報は含みません。'+(draft?'':' 選出後に保存すると編成の詳細も含まれます。'));
@@ -414,7 +463,7 @@ function startCarry(){
  if(!state.collection.some(r=>r.home+r.carry>0)){carryStatus('所持データを先に取り込んでください。');return;}
  carryKey=carrySnapshot();
  try{
-  const w=new Worker('./carry-worker.js?v=2');carryWorker=w;$('carryRecommend').disabled=true;$('carryCancel').hidden=false;carryStatus('全所持ピックを計算中（端末内）');
+  const w=new Worker('./carry-worker.js?v=3');carryWorker=w;$('carryRecommend').disabled=true;$('carryCancel').hidden=false;carryStatus('全所持ピックを計算中（端末内）');
   w.onmessage=e=>{
    if(w!==carryWorker)return;const m=e.data;
    if(m.type==='progress'){carryStatus(m.done+' / '+m.total+' 編成を計算済み · '+m.name);return;}
@@ -435,7 +484,7 @@ function carryPreviewSummary(){
  const before=rows.reduce((n,r)=>n+r.carry,0);
  const adds=rows.reduce((n,r)=>n+Math.max(0,(counts[r.id]||0)-r.carry),0);
  const stores=rows.reduce((n,r)=>n+Math.max(0,r.carry-(counts[r.id]||0)),0);
- $('carryPreviewSummary').textContent='持参 '+before+' → '+total+' / 96枚・追加 '+adds+'・保管 '+stores+'・比較外 '+carryDraft.unsupported.length+'種類・従来方式 '+carryDraft.legacyCount+'枚'+(total>96?'（96枚以内に調整してください）':'');
+ $('carryPreviewSummary').textContent='持参 '+before+' → '+total+' / 96枚・追加 '+adds+'・保管 '+stores+'・比較外 '+carryDraft.unsupported.length+'種類・評価対象 '+carryDraft.available+'種・従来方式 '+carryDraft.legacyCount+'枚'+(total>96?'（96枚以内に調整してください）':'');
  $('carryApply').disabled=total>96||!total||carrySnapshot()!==carryKey;
 }
 function renderCarryPreview(){

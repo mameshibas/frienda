@@ -61,12 +61,15 @@ function friendaCarryPlan(input,progress=()=>{},planner=battlePlanner){
   const other=xtTraining.normalize(input.partnerProfile??rawProfiles[1]??rawProfiles[0]);
   for(const c of base)tasks.push({c:{...c,kind:'pair',name:c.name+'・親子同時'},completed:rawProfiles[0],partner:other,mode:'power',profile:states.findIndex(n=>profileKey(n)===profileKey(rawProfiles[0]))});
  }
- const freq=new Map(),scenarios=[],legacy=new Set(),seedMap=new Map(),required=new Map(),baseResults=new Map();
+ const freq=new Map(),scenarios=[],legacy=new Set(),seedMap=new Map(),required=new Map(),baseResults=new Map(),caseCache=new Map();
  const reason=id=>{if(!freq.has(id))freq.set(id,{power:0,training:0,focused:0,treasure:0,future:0,reserve:0,paired:0});return freq.get(id);};
  const need=(id,count=1)=>required.set(id,Math.max(required.get(id)||0,count));
  const caseKey=(es,focus,mode,completed)=>JSON.stringify([es.map(e=>e[0]),focus,mode,profileKey(completed)]);
  function run(pool,c,completed,mode,seed,nearReserves=false){
-  return planner(pool,c.es,c.focus,owned,()=>1,false,false,pickStats,areaGuide.battleWeights(c.es.map(e=>e[0]),prefs,owned,areaMode),includeTreasure,useTraining?completed:{},{mode,completed,primaryOnly:true,nearReserves,earlyTargetTypes:c.earlyTypes,seed});
+  const key=JSON.stringify([pool===available?'all':pool.map(p=>p[0]),c.es.map(e=>e[0]),c.focus,mode,profileKey(completed),nearReserves,c.earlyTypes||null]);
+  if(caseCache.has(key))return caseCache.get(key);
+  const value=planner(pool,c.es,c.focus,owned,()=>1,false,false,pickStats,areaGuide.battleWeights(c.es.map(e=>e[0]),prefs,owned,areaMode),includeTreasure,useTraining?completed:{},{mode,completed,primaryOnly:true,nearReserves,earlyTargetTypes:c.earlyTypes,seed});
+  caseCache.set(key,value);return value;
  }
  function teamIds(result){
   const team=result.primary.map(p=>p[0]);

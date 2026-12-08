@@ -1,5 +1,5 @@
 /* Local Web Worker: no account credentials, server calls, or storage mutations. */
-importScripts('./xt-training.js?v=1','./treasure-guide.js?v=2','./area-guide.js?v=2','./pick-stats.js?v=6','./battle-planner.js?v=10','./carry-planner.js?v=2');
+importScripts('./xt-training.js?v=2','./treasure-guide.js?v=2','./area-guide.js?v=2','./pick-stats.js?v=7','./battle-planner.js?v=11','./carry-planner.js?v=3');
 self.onmessage=event=>{
  try{const result=friendaCarryPlan(event.data,info=>self.postMessage({type:'progress',...info}));self.postMessage({type:'result',result});}
  catch(e){self.postMessage({type:'error',message:String(e?.message||e)});}
