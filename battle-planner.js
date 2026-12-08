@@ -103,6 +103,8 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   const earlyScale=new Map(variants.map(p=>[p,earlyTarget?.4+.6*treasureGuide.factor(treasureGuide.raw(p[2],earlyTarget)):treasureRows.length?.4+.6*treasureHits.get(p).reduce((s,v)=>s+treasureGuide.factor(v),0)/treasureRows.length:1]));
   const partnerEarly=new Map(variants.map(p=>[p,partner(p)===p[2]?earlyScale.get(p):earlyTarget?.4+.6*treasureGuide.factor(treasureGuide.raw(partner(p),earlyTarget)):treasureRows.length?.4+.6*treasureRows.reduce((sum,t)=>sum+treasureGuide.factor(treasureGuide.raw(partner(p),t[2])),0)/treasureRows.length:1]));
   const boostedEarly=p=>(earlyScale.get(p)+partnerEarly.get(p))/2;
+  const earlyBase=new Map(variants.map(p=>[p,q.get(p)*earlyScale.get(p)]));
+  const earlyBonus=new Map(variants.map(p=>[p,q.get(p)*(boostRatio(p)/boosts[p[3]]*boostedEarly(p)-earlyScale.get(p))]));
   const templates=friendaTemplateCache,memo=new Map();
   function getTemplates(gs){
     const key=gs.join('');if(templates.has(key))return templates.get(key);
@@ -189,7 +191,7 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   function evaluateAssigned(t,detail=false){
     if(!t.length)return {value:0,turns:[],target:null};
     const team=canonical(t),key=team.map(p=>p[0]+':'+p[3]).join('|');if(!detail&&memo.has(key))return {value:memo.get(key)};
-    const n=team.length,base=team.map(p=>q.get(p)*earlyScale.get(p)),bonus=team.map(p=>q.get(p)*(boostRatio(p)/boosts[p[3]]*boostedEarly(p)-earlyScale.get(p)));while(base.length<3){base.push(0);bonus.push(0);}
+    const n=team.length,base=team.map(p=>earlyBase.get(p)),bonus=team.map(p=>earlyBonus.get(p));while(base.length<3){base.push(0);bonus.push(0);}
     const targetPowers=enemies.map((e,i)=>[...team.map(p=>lateValues.get(p)[i]),0,0].slice(0,3));
     const targetBonus=enemies.map((e,i)=>[...team.map(p=>lateBonus.get(p)[i]),0,0].slice(0,3));
     const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
