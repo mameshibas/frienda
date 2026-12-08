@@ -3,10 +3,11 @@
  * Official: https://pokemonfrienda.com/howto/20.html
  * https://pokemonfrienda.com/howto/18.html
  * https://pokemonfrienda.com/new/xt1.html ; https://pokemonfrienda.com/howto/3.html
+ * Additional eligible IDs explicitly confirmed by printed XT marks in supplied images.
  * No numerical trained-attack or energy correction is assumed.
  */
 const xtTraining=(()=>{
-  function isEligible(id){return /^3-[123]-(?:01[1-9]|02[0-5])$/.test(id)||/^3-1-L0[123]$/.test(id)||/^3-[12]-07[12]★$/.test(id);}
+  function isEligible(id){return /^3-[123]-(?:01[1-9]|02[0-5])$/.test(id)||/^3-1-L0[123]$/.test(id)||/^3-[12]-07[12]★$/.test(id)||['3-2-L01','P-zeraora-300','P-ogerpon-296'].includes(id);}
   function normalize(value){const out={};if(value&&typeof value==='object'&&!Array.isArray(value))for(const [id,v] of Object.entries(value))if(isEligible(id)&&v===true)out[id]=true;return out;}
   return {isEligible,normalize};
 })();
