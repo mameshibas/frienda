@@ -1,5 +1,5 @@
 const CACHE = 'frienda-guide-v24-gimmick-ownership';
-const FILES = ['./', './index.html', './pick-images.js?v=3', './pick-stats.js?v=6', './xt-training.js?v=1', './area-guide.js?v=2', './treasure-guide.js?v=2', './battle-planner.js?v=9', './support-guide.js?v=4', './vendor/jsQR.js?v=1', './trainer-guide.js?v=1', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const FILES = ['./', './index.html', './pick-images.js?v=3', './pick-stats.js?v=6', './xt-training.js?v=1', './area-guide.js?v=2', './treasure-guide.js?v=2', './battle-planner.js?v=9', './carry-planner.js?v=1', './carry-worker.js?v=1', './support-guide.js?v=4', './vendor/jsQR.js?v=1', './trainer-guide.js?v=1', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache =>
     cache.addAll(FILES.map(url => new Request(url, {cache:'reload'})))
