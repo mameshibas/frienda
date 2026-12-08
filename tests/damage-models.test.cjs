@@ -5,7 +5,8 @@ const read=n=>fs.readFileSync(path.resolve(__dirname,'..',n),'utf8');
 const d={format:'frienda-carry-diagnostic-v1',records:['2-5-004★','3-1-013','3-1-010','3-3-011','3-1-001','3-3-001'].map(id=>({id,home:1,carry:0})),settings:{excluded:[],owned:[],stPrefs:{},areaMode:'balance',includeTreasure:true,useTraining:true,profiles:[{trainedXT:{}}]}};
 const orig=read('battle-planner.js');
 assert.equal(alter(orig,'current'),orig);
-assert.throws(()=>alter('','repeat-085'));
+assert.throws(()=>alter(orig,'sirfetch-max100'));
+assert.throws(()=>alter(orig,'zygarde-261'));
 for(const m of models){
  const a=compare(read,d,m,'et,sn');
  assert.equal(a.teams.length,2);

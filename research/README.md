@@ -1,3 +1,19 @@
+# Ver.31以降の研究方針
+
+未確認の火力値は本番評価へ入れない。原作技威力/命中率、ギミック倍率、育成攻撃上昇、連続攻撃係数は削除済み。旧Ver.30の実験と資料は [固定コミット](https://github.com/mameshibas/frienda/tree/3a5560c063e7a3f01b5c1f7f6f8df81b5420647d/research) に保管。旧実験結果は現行推薦の根拠にしない。
+
+現在は登録済みの攻撃・特攻とタイプ・カバーの参考評価のみ。比較用の相性点の感度は明示的にオフラインで比較できる（実測倍率ではない）。
+
+```sh
+node research/compare-damage.cjs /path/to/diagnostic.json current
+node research/compare-damage.cjs /path/to/diagnostic.json step-1.3
+node research/compare-damage.cjs /path/to/diagnostic.json step-2
+```
+
+以下は過去の研究記録。未確認値・旧コマンドは歴史的資料として残し、現行の評価仕様ではない。
+
+---
+
 # 実戦データ検証（2026-12-09 初回）
 
 ## 結果と扱い

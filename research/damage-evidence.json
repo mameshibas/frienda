@@ -802,5 +802,10 @@
     "newVerifiedDamageRows": 0,
     "existingVideo": "Reopened original public description; same four values. No independently controlled new attack measurements.",
     "note": "Search hits with model-generated expectation values are not measurements. Public excerpt of paid article is not access to full dataset."
+  },
+  "productionPolicy": {
+    "version": 31,
+    "applied": false,
+    "note": "Archived evidence/hypotheses only. No original-series move power/accuracy or unverified numerical firepower parameters are used by production. Future integration requires controlled Frienda-specific evidence."
   }
 }

@@ -3,10 +3,10 @@
  * Official: https://pokemonfrienda.com/howto/20.html
  * https://pokemonfrienda.com/howto/18.html
  * https://pokemonfrienda.com/new/xt1.html ; https://pokemonfrienda.com/howto/3.html
- * Attack/energy ratios below are illustrative comparison coefficients, not measured stats.
+ * No numerical trained-attack or energy correction is assumed.
  */
 const xtTraining=(()=>{
   function isEligible(id){return /^3-[123]-(?:01[1-9]|02[0-5])$/.test(id)||/^3-1-L0[123]$/.test(id)||/^3-[12]-07[12]★$/.test(id);}
   function normalize(value){const out={};if(value&&typeof value==='object'&&!Array.isArray(value))for(const [id,v] of Object.entries(value))if(isEligible(id)&&v===true)out[id]=true;return out;}
-  return {isEligible,normalize,attackRatio:1.08,energyRatio:1.09};
+  return {isEligible,normalize};
 })();

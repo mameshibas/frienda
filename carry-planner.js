@@ -5,11 +5,12 @@
 function friendaCarryPlan(input,progress=()=>{},planner=battlePlanner){
  const {picks,enemies,areas,records,excluded=[],owned=[],prefs={},areaMode='balance',includeTreasure=true,useTraining=true,trainingMode='power',profiles=[{}],pair=false,expanded=true}=input;
  const cap=96,rows=records.filter(r=>r.home+r.carry>0),byId=new Map(rows.map(r=>[r.id,r])),blocked=new Set(excluded);
- const available=picks.filter(p=>byId.has(p[0])&&!blocked.has(p[0]));
+ const supported=picks.filter(p=>Number.isFinite(pickStats[p[0]]?.attack)&&pickStats[p[0]].attack>0);
+ const available=supported.filter(p=>byId.has(p[0])&&!blocked.has(p[0]));
  if(!available.length)throw Error('編成対応の所持ピックがありません。');
  const ids=new Set(available.map(p=>p[0]));
  const preserved=rows.filter(r=>!ids.has(r.id)&&r.carry>0);
- const unsupported=rows.filter(r=>!picks.some(p=>p[0]===r.id));
+ const unsupported=rows.filter(r=>!supported.some(p=>p[0]===r.id));
  const base=[...enemies.map(e=>({name:e[1],es:[e],focus:e[0],kind:'base'})),...Object.entries(areas).map(([name,st])=>({name,es:enemies.filter(e=>st.includes(e[0])),focus:'all',kind:'base'}))].filter(c=>c.es.length);
  const focusCases=[];
  if(expanded){
@@ -36,13 +37,7 @@ function friendaCarryPlan(input,progress=()=>{},planner=battlePlanner){
    for(const c of focusCases)tasks.push({c,completed,mode:trainingMode,profile});
   }
  }
- if(expanded&&useTraining&&states.some(untrained)){
-  const completed=Object.fromEntries(available.filter(p=>xtTraining.isEligible(p[0])).map(p=>[p[0],true]));
-  // Fully grown is a hypothetical upper scenario, not a claim that all are trained.
-  if(!states.some(n=>profileKey(n)===profileKey(completed))){
-   for(const c of base)tasks.push({c:{...c,kind:'future',name:c.name+'・育成後'},completed,mode:'power',profile:-1});
-  }
- }
+ // No quantified post-training stats: do not run invented future-power cases.
  if(expanded&&includeTreasure&&enemies.length){
   const unique=new Map();
   for(const t of treasureGuide.rows){

@@ -12,7 +12,7 @@ assert.equal(Object.values(a.next).reduce((a,b)=>a+b,0),6);assert.ok(a.omitted.l
 const b=friendaCarryPlan({picks,enemies:[['cb','黒バド',['ゴースト','あく'],null]],areas:{all:['cb']},records,excluded:[picks[1][0]],profiles:[{},{}],pair:true});
 assert.ok(b.scenarios>a.scenarios);
 assert.ok(a.legacyIds.every(id=>b.next[id]>0));
-assert.ok(b.scenarioDetails.some(s=>s.kind==='future'));
+assert.ok(!b.scenarioDetails.some(s=>s.kind==='future')); // no guessed trained combat values
 assert.ok(b.scenarioDetails.some(s=>s.kind==='treasure'));
 assert.ok(b.scenarioDetails.some(s=>s.kind==='pair'));
 assert.ok(Object.entries(b.next).every(([id,n])=>records.some(r=>r.id===id&&n>=0&&n<=r.home+r.carry)));
