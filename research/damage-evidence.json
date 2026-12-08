@@ -216,6 +216,13 @@
       "kind": "pick-move-reference",
       "url": "https://frienda-kouryaku.com/xt3-hub/",
       "access": "public search excerpt; move identities and reference powers, not cabinet damage"
+    },
+    {
+      "id": "mew-espeon-roulette35-screens",
+      "kind": "user-supplied-gameplay-comparison-screenshots",
+      "url": null,
+      "access": "Two screenshots visually inspected; user confirms all roulette values 35; original video URL and timestamp not provided",
+      "verifiedFrames": false
     }
   ],
   "observations": [
@@ -807,5 +814,60 @@
     "version": 31,
     "applied": false,
     "note": "Archived evidence/hypotheses only. No original-series move power/accuracy or unverified numerical firepower parameters are used by production. Future integration requires controlled Frienda-specific evidence."
-  }
+  },
+  "gaugeComparisons": [
+    {
+      "id": "psychic-tangrowth-35",
+      "source": "mew-espeon-roulette35-screens",
+      "defender": "モジャンボ",
+      "defenderPickId": null,
+      "defenderInitialHp": null,
+      "defenderInstanceMatchVerified": false,
+      "move": "サイコキネシス",
+      "attackType": "エスパー",
+      "roulette": 35,
+      "rouletteLabel": "こうげきアップ！",
+      "rouletteColor": "red",
+      "unit": "approximate remaining HP gauge fraction from image; not damage units",
+      "controls": {
+        "sameMove": true,
+        "sameSpeciesDefender": true,
+        "sameRoulette": true,
+        "preAttackGaugeVerified": false,
+        "criticalVerified": false,
+        "otherConditionsVerified": false
+      },
+      "rows": [
+        {
+          "species": "ミュウ",
+          "pickId": "2-3-W01",
+          "printedEnergy": 312,
+          "shownEnergy": 312,
+          "printedSpecialAttack": 119,
+          "trained": null,
+          "remainingHpFractionApprox": 0.4
+        },
+        {
+          "species": "ミュウ",
+          "pickId": null,
+          "variant": "スペシャル XT",
+          "printedEnergy": 276,
+          "shownEnergy": 300,
+          "printedSpecialAttack": 105,
+          "trained": "inferred from energy display",
+          "remainingHpFractionApprox": 0.32
+        },
+        {
+          "species": "エーフィ",
+          "pickId": "2-4-W01",
+          "printedEnergy": 300,
+          "shownEnergy": 300,
+          "printedSpecialAttack": 166,
+          "trained": null,
+          "remainingHpFractionApprox": 0.31
+        }
+      ],
+      "status": "Matched roulette and move comparison; pre-attack gauge, precise opponent HP and other modifiers unverified. The center's displayed 300 vs printed 276 is consistent with training but not a measurement of trained special attack. No move-power comparison because all use the same move. Do not fit a numerical damage coefficient from this alone."
+    }
+  ]
 }
