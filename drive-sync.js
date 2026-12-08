@@ -34,7 +34,8 @@ const freshRev=()=>hex(crypto.getRandomValues(new Uint8Array(16)));
 const blobHashes=new WeakMap();
 async function blobHash(blob){let h=blobHashes.get(blob);if(!h){h=await hash(await blob.arrayBuffer());blobHashes.set(blob,h);}return h;}
 const descriptor=x=>({id:x.id,hash:x.hash,type:x.type,size:x.size});
-async function contentHash(state,images){return hash(enc.encode(stable({state,images:images.map(descriptor).sort((a,b)=>a.id.localeCompare(b.id))})));}
+const cmpId=(a,b)=>a.id<b.id?-1:a.id>b.id?1:0;
+async function contentHash(state,images){return hash(enc.encode(stable({state,images:images.map(descriptor).sort(cmpId)})));}
 function validateImages(images,files=false){
  if(!Array.isArray(images)||images.length>2000)throw Error('同期画像の件数が不正です。');
  const seen=new Set();let total=0;
@@ -47,12 +48,14 @@ function validateImages(images,files=false){
 async function snapshot(state,rows){
  const value=stateForSync(state),images=[];
  for(const r of rows){if(!(r.blob instanceof Blob)||r.blob.size>MAXIMAGE)throw Error('同期画像のサイズが不正です。');images.push({id:r.id,hash:await blobHash(r.blob),type:r.blob.type,size:r.blob.size,blob:r.blob});}
- images.sort((a,b)=>a.id.localeCompare(b.id));validateImages(images);
+ images.sort(cmpId);validateImages(images);
  return {state:value,images,hash:await contentHash(value,images)};
 }
 function parentsOf(p){
  const result=[];
- for(let i=0;i<24;i++){const v=p['p'+i];if(v===undefined)break;if(!validRev(v)||result.includes(v))throw Error('クラウドの履歴情報が不正です。');result.push(v);}
+ if(!/^(?:0|[1-9]|1[0-9]|2[0-4])$/.test(p.pc||''))throw Error('クラウドの履歴情報が不正です。');
+ for(let i=0;i<Number(p.pc);i++){const v=p['p'+i];if(!validRev(v)||result.includes(v))throw Error('クラウドの履歴情報が不正です。');result.push(v);}
+ for(const k of Object.keys(p))if(/^p\d+$/.test(k)&&!result.includes(p[k]))throw Error('クラウドの履歴情報が不正です。');
  return result;
 }
 function graph(files){
@@ -68,9 +71,15 @@ function graph(files){
  // deleted by another app installation. The user can still work offline.
  for(const x of used)if(!map.has(x))throw Error('クラウド履歴の一部が見つかりません。再接続して確認してください。');
  const heads=[...map.values()].filter(r=>!used.has(r.rev)).sort((a,b)=>b.created.localeCompare(a.created)||a.rev.localeCompare(b.rev));
- const visiting=new Set(),visited=new Set();
- function walk(r){if(visiting.has(r.rev))throw Error('クラウド履歴に循環があります。');if(visited.has(r.rev))return;visiting.add(r.rev);for(const x of r.parents)walk(map.get(x));visiting.delete(r.rev);visited.add(r.rev);}
- for(const r of map.values())walk(r);
+ // Kahn's topological check avoids recursive stack overflow on long histories.
+ const degree=new Map(),children=new Map(),queue=[];
+ for(const r of map.values()){
+  degree.set(r.rev,r.parents.length);if(!r.parents.length)queue.push(r.rev);
+  for(const p of r.parents){if(!children.has(p))children.set(p,[]);children.get(p).push(r.rev);}
+ }
+ let processed=0;
+ for(let i=0;i<queue.length;i++){const id=queue[i];processed++;for(const c of children.get(id)||[]){const n=degree.get(c)-1;degree.set(c,n);if(!n)queue.push(c);}}
+ if(processed!==map.size)throw Error('クラウド履歴に循環があります。');
  return {heads,map};
 }
 const signature=heads=>heads.map(r=>r.rev+':'+r.hash).sort().join('|');
@@ -186,7 +195,7 @@ async function publish(api,local,parents,images,device,expectedSignature){
  // A final preflight reduces races; immutable revisions handle the residual
  // race between this read and the create request.
  const now=graph(await api.list(REV));if(signature(now.heads)!==expectedSignature)throw Error('別の端末が同期しました。もう一度同期してください。');
- const rev=freshRev(),props={kind:REV,rev,hash:local.hash,device:String(device).slice(0,32)};
+ const rev=freshRev(),props={kind:REV,rev,hash:local.hash,device:String(device).slice(0,32),pc:String(parents.length)};
  parents.forEach((p,i)=>props['p'+i]=p);
  const m={format:FORMAT,rev,parents,hash:local.hash,state:local.state,images};
  validateManifest(m,{rev,hash:local.hash,parents});
