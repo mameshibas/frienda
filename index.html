@@ -32,13 +32,13 @@
 <section class="panel"><details id="inventoryDetails"><summary>編成候補の設定 <span class="sub" id="invcount"></span></summary><input class="search" id="search" placeholder="名前・タイプ・弾で検索" aria-label="ピック検索"><div class="inventory" id="inventory"></div><button class="btn full" id="reset" style="margin-top:10px">所持情報・設定を初期化</button></details></section>
 </div>
 <div id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
-<h2 class="manage-title">画像・設定</h2><section class="panel" id="appUpdatePanel" style="margin-top:8px"><div class="bar"><span><b>Ver.24</b> <small id="appUpdateStatus" role="status" aria-live="polite">更新確認の準備中</small></span><button type="button" class="smallbutton" id="appUpdateCheck">更新確認</button></div><div id="appUpdateNotice" hidden><p style="margin:8px 0">新しいバージョンを利用できます。保存済みの所持ピック・育成・設定・画像は維持されます。</p><button type="button" class="smallbutton" id="appUpdateApply">最新版に更新する</button> <button type="button" class="smallbutton" id="appUpdateLater">あとで</button></div></section><section class="panel" id="trainerPanel"><div class="bar"><h2>トレーナーピック</h2><span class="sub" id="trainerCount"></span></div><details><summary>保存・取扱いについて</summary><p class="note">ログインURL・裏面画像は端末内のみ保存し、通常のバックアップには含まれません。本人・家族のピックのみ登録してください。共用端末では保存しないでください。</p></details><div id="trainerList"></div><details id="trainerEditor"><summary id="trainerEditorTitle">トレーナーを追加</summary><div class="trainer-form"><label>名前（例：パパ）<input id="trainerName" type="text" maxlength="40" autocomplete="off"></label><label>QRのURL（任意）<input id="trainerUrl" type="password" maxlength="4096" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="コピーしたURLを貼り付け"></label><div class="collection-tools"><button type="button" class="btn" id="trainerChoosePhoto">裏面写真を選ぶ</button><button type="button" class="btn" id="trainerCapturePhoto">撮影する</button></div><input type="file" id="trainerPhotoFile" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden><input type="file" id="trainerCameraFile" accept="image/*" capture="environment" hidden><p class="note" id="trainerPhotoInfo">写真からQRのURLを読み取ります。</p><div class="collection-tools"><button type="button" class="btn main" id="trainerSave">登録</button><button type="button" class="btn" id="trainerCancel">キャンセル</button></div></div></details><div class="note" id="trainerMessage" role="status" aria-live="polite"></div><button type="button" id="trainerClearCredentials" class="smallbutton">端末のURL・裏面写真を全削除</button><p class="note"><a href="https://circle.pokemonfrienda.com/app/" target="_blank" rel="noopener noreferrer">公式サークルアプリの案内</a></p></section><section class="panel"><h2>表示設定</h2><div class="controls"><label><input type="checkbox" id="reserve">予備を各2枚表示</label></div></section>
+<h2 class="manage-title">画像・設定</h2><section class="panel" id="appUpdatePanel" style="margin-top:8px"><div class="bar"><span><b>Ver.25</b> <small id="appUpdateStatus" role="status" aria-live="polite">更新確認の準備中</small></span><button type="button" class="smallbutton" id="appUpdateCheck">更新確認</button></div><div id="appUpdateNotice" hidden><p style="margin:8px 0">新しいバージョンを利用できます。保存済みの所持ピック・育成・設定・画像は維持されます。</p><button type="button" class="smallbutton" id="appUpdateApply">最新版に更新する</button> <button type="button" class="smallbutton" id="appUpdateLater">あとで</button></div></section><section class="panel" id="transferPanel"><div class="bar"><h2>端末間のデータ移行</h2></div><div class="collection-tools"><button type="button" class="btn" id="fullExport">完全バックアップを保存</button><button type="button" class="btn" id="fullImport">完全バックアップを復元</button></div><input type="file" id="fullTransferFile" accept=".frienda,application/octet-stream" hidden><p id="fullTransferStatus" class="note" role="status" aria-live="polite"></p><details><summary>移行方法・安全性</summary><p class="note">所持・持参・設定・育成・サポチケ・ピック画像・トレーナーのログインURLと裏面写真を、パスワードで暗号化した1ファイルに保存します。Google Driveなどで別端末へ渡し、復元してください。自動同期ではありません。復元先のデータを置き換えるため、必要なら先に完全バックアップを保存し、他のタブ・アプリを閉じてください。パスワードは保存されず、忘れると復元できません。</p></details></section><dialog id="fullTransferDialog" style="max-width:min(90vw,440px);max-height:88vh;overflow:auto;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--paper);padding:16px"><h2 id="fullTransferTitle">完全バックアップ</h2><p id="fullTransferInfo" class="note"></p><div class="trainer-form"><label>移行用パスワード<input type="password" id="fullPassword" autocomplete="new-password" maxlength="256" placeholder="12文字以上"></label><label id="fullConfirmRow">パスワード（確認）<input type="password" id="fullPasswordConfirm" autocomplete="new-password" maxlength="256"></label></div><p id="fullDialogStatus" class="note" role="status" aria-live="polite"></p><div class="collection-tools"><button type="button" class="btn main" id="fullTransferRun">実行</button><button type="button" class="btn" id="fullTransferClose">閉じる</button></div></dialog><section class="panel" id="trainerPanel"><div class="bar"><h2>トレーナーピック</h2><span class="sub" id="trainerCount"></span></div><details><summary>保存・取扱いについて</summary><p class="note">ログインURL・裏面画像は端末内に保存し、通常のバックアップには含まれません。端末移行用の暗号化バックアップにのみ含められます。本人・家族のピックのみ登録してください。共用端末では保存しないでください。</p></details><div id="trainerList"></div><details id="trainerEditor"><summary id="trainerEditorTitle">トレーナーを追加</summary><div class="trainer-form"><label>名前（例：パパ）<input id="trainerName" type="text" maxlength="40" autocomplete="off"></label><label>QRのURL（任意）<input id="trainerUrl" type="password" maxlength="4096" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="コピーしたURLを貼り付け"></label><div class="collection-tools"><button type="button" class="btn" id="trainerChoosePhoto">裏面写真を選ぶ</button><button type="button" class="btn" id="trainerCapturePhoto">撮影する</button></div><input type="file" id="trainerPhotoFile" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden><input type="file" id="trainerCameraFile" accept="image/*" capture="environment" hidden><p class="note" id="trainerPhotoInfo">写真からQRのURLを読み取ります。</p><div class="collection-tools"><button type="button" class="btn main" id="trainerSave">登録</button><button type="button" class="btn" id="trainerCancel">キャンセル</button></div></div></details><div class="note" id="trainerMessage" role="status" aria-live="polite"></div><button type="button" id="trainerClearCredentials" class="smallbutton">端末のURL・裏面写真を全削除</button><p class="note"><a href="https://circle.pokemonfrienda.com/app/" target="_blank" rel="noopener noreferrer">公式サークルアプリの案内</a></p></section><section class="panel"><h2>表示設定</h2><div class="controls"><label><input type="checkbox" id="reserve">予備を各2枚表示</label></div></section>
 <footer hidden></footer>
 </div>
 </main>
 <dialog id="trainerPhotoDialog" class="trainer-photo-dialog"><button type="button" class="btn" id="trainerPhotoClose">閉じる</button><img id="trainerLargePhoto" alt="トレーナーピック裏面"></dialog>
 <nav class="tabbar" role="tablist" aria-label="画面切替"><button id="tab-guide" role="tab" aria-controls="view-guide" aria-selected="true" data-tab="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 7 7M20 4l-7 7M4 4v5M4 4h5M20 4v5M20 4h-5M7 17l10-10M17 17 7 7M4 20l4-4M20 20l-4-4"/></svg>攻略</button><button id="tab-owned" role="tab" aria-controls="view-owned" aria-selected="false" data-tab="owned"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3h8M8 10h8M8 14h8M8 18h4"/></svg>所持管理</button><button id="tab-settings" role="tab" aria-controls="view-settings" aria-selected="false" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="2"/><path d="m4 17 6-6 4 4 3-3 4 4"/></svg>画像・設定</button></nav>
-<script src="./pick-images.js?v=3"></script>
+<script src="./pick-images.js?v=4"></script>
 <script src="./pick-stats.js?v=6"></script>
 <script src="./xt-training.js?v=1"></script>
 <script src="./area-guide.js?v=2"></script>
@@ -46,7 +46,8 @@
 <script src="./battle-planner.js?v=9"></script>
 <script src="./support-guide.js?v=4"></script>
 <script src="./vendor/jsQR.js?v=1"></script>
-<script src="./trainer-guide.js?v=1"></script>
+<script src="./trainer-guide.js?v=2"></script>
+<script src="./full-transfer.js?v=1"></script>
 <script>
 'use strict';
 const G={M:['メガシンカ','メガ','var(--mega)'],T:['テラスタル','テラ','var(--tera)'],Z:['Zワザ','Z','var(--z)'],D:['ダイマックス系','ダイマ','var(--d)'],B:['タッグわざ','タッグ','#3476a9'],N:['通常わざ','通常','var(--n)']};
@@ -470,7 +471,94 @@ function fallbackCopy(text){const t=document.createElement('textarea');t.value=t
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='trainerSelect'){selectTrainer(t.value);}else if(['trainerPhotoFile','trainerCameraFile'].includes(t.id)){const f=t.files[0];t.value='';if(f)selectTrainerPhoto(f);}else if(t.id==='supportMaster'){selectSupportMaster(t.value);}else if(t.id==='supportExpiryMode'){syncSupportExpiry();}else if(['supportCatalogFilter','supportCatalogOwned'].includes(t.id)){renderSupportCatalog();}else if(t.id==='supportJsonInput'){const f=t.files[0];t.value='';if(f)importSupports(f).catch(e=>supportMessage(e.message));}else if(t.id==='supportImageInput'){const f=t.files[0],id=supportImageId;t.value='';supportImageId=null;if(f&&supportById(id))pickImages.writeSupport(id,f).then(()=>supportMessage('画像を保存しました。')).catch(e=>supportMessage(e.message));}else if(t.dataset.supportEnabled){const r=supportById(t.dataset.supportEnabled);if(r){trainerGuide.setSupport(state,r,t.checked);render();}}else if(t.id==='useSupport'){state.useSupport=t.checked;render();}else if(t.id==='areaMode'){state.areaMode=areaGuide.mode(t.value);setTargetModeFocus();render();}else if(t.id==='areaTarget'){if(E.some(e=>e[0]===t.value)){state.areaTarget=t.value;setTargetModeFocus();render();}}else if(t.dataset.prefId){if(E.some(e=>e[0]===t.dataset.prefId)&&Object.hasOwn(areaGuide.labels,t.value)){state.stPrefs[t.dataset.prefId]=t.value;render();}}else if(t.id==='scope'){state.scope=validScope(t.value);render();}else if(t.id==='trainingMode'){state.trainingMode=validTrainingMode(t.value);render();}else if(t.id==='collectionFilter'){renderCollection();}else if(t.id==='collectionFile'){const f=t.files[0];t.value='';if(f)importCollection(f).catch(e=>collectionMessage(e.message));}else if(t.dataset.carryChoice){const row=recFor(t.dataset.carryChoice);if(carryDraft&&row){carryDraft.next[row.id]=t.checked?Math.max(1,row.carry):0;carryPreviewSummary();}}else if(t.dataset.xtId){if(xtTraining.isEligible(t.dataset.xtId)&&recFor(t.dataset.xtId)){if(t.checked)trainerGuide.training(state)[t.dataset.xtId]=true;else delete trainerGuide.training(state)[t.dataset.xtId];render();}}else if(t.dataset.countId){const r=recFor(t.dataset.countId),k=t.dataset.countSide,n=Number(t.value);if(!r||!['home','carry'].includes(k)||t.value===''||!Number.isInteger(n)||n<0||n>999){renderCollection();collectionMessage('枚数は0〜999の整数で入力してください。');return;}r[k]=n;syncRecord(r);render();}else if(['unknown','normal','reserve','includeTreasure','useTraining'].includes(t.id)){state[t.id]=t.checked;render();}else if(t.dataset.st){const id=t.dataset.st;state.owned=t.checked?[...new Set([...state.owned,id])]:state.owned.filter(k=>k!==id);if(!recFor(STpick[id]))state.avail[STpick[id]]=t.checked?1:-1;render();}else if(t.dataset.inv){state.avail[t.dataset.inv]=Number(t.value);const k=Object.keys(STpick).find(k=>STpick[k]===t.dataset.inv);if(k){if(Number(t.value)===1)state.owned=[...new Set([...state.owned,k])];else if(Number(t.value)===-1)state.owned=state.owned.filter(x=>x!==k);}render();}});$('search').addEventListener('input',renderInventory);$('collectionSearch').addEventListener('input',renderCollection);initSupport();initTrainer();$('supportCatalogSearch').addEventListener('input',renderSupportCatalog);render();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderSupport();});
 window.addEventListener('focus',renderSupport);
-pickImages.init({get picks(){const map=new Map(P.map(p=>[p[0],p]));for(const r of state.collection)if(!map.has(r.id))map.set(r.id,[r.id,r.name]);for(const r of state.supports)map.set(r.id,[r.id,r.name]);return [...map.values()];},getState:()=>({...state,trainers:trainerGuide.normalize(state.trainers,state.supports)}),refresh:render,restore:backup=>{if(trainerBusy||backup?.format!=='frienda-backup-v1'||!backup.state||typeof backup.state!=='object')return false;const b=backup.state,next=fresh();if(Object.hasOwn(A,b.area))next.area=b.area;if(b.focus==='all'||A[next.area].includes(b.focus))next.focus=b.focus;for(const k of ['unknown','normal','reserve','includeTreasure'])if(typeof b[k]==='boolean')next[k]=b[k];if(typeof b.includeTreasure!=='boolean')next.includeTreasure=state.includeTreasure;next.useTraining=typeof b.useTraining==='boolean'?b.useTraining:state.useTraining;next.trainingMode=validTrainingMode(b.trainingMode??state.trainingMode);next.trainedXT=xtTraining.normalize(b.trainedXT??state.trainedXT);next.useSupport=typeof b.useSupport==='boolean'?b.useSupport:state.useSupport;try{next.supports=supportGuide.normalize(b.supports??state.supports,state.supports);}catch(e){return false;}try{next.trainers=trainerGuide.normalize(b.trainers??state.trainers,next.supports);next.trainerActive=next.trainers.some(t=>t.id===(b.trainerActive??state.trainerActive))?(b.trainerActive??state.trainerActive):'';}catch(e){return false;}if(Array.isArray(b.owned))next.owned=[...new Set(b.owned.filter(k=>E.some(e=>e[0]===k)))];if(b.avail&&typeof b.avail==='object')for(const p of P)if([-1,0,1,2].includes(b.avail[p[0]]))next.avail[p[0]]=b.avail[p[0]];try{next.collection=Array.isArray(b.collection)?normalizeCollection(b.collection):state.collection;next.scope=validScope(b.scope??state.scope);next.stPrefs=areaGuide.normalizePrefs(b.stPrefs??state.stPrefs,E.map(e=>e[0]));next.areaMode=areaGuide.mode(b.areaMode??state.areaMode);next.areaTarget=E.some(e=>e[0]===(b.areaTarget??state.areaTarget))?(b.areaTarget??state.areaTarget):'re';}catch(e){return false;}state=next;clearTrainerEditor();$('trainerEditor').open=false;fillSupportEditor();$('supportEditor').open=false;syncMissingAvailability();save();return true;}});
+function prepareBackupState(backup,full=false){if(backup?.format!=='frienda-backup-v1'||!backup.state||typeof backup.state!=='object')return false;const b=backup.state,next=fresh();if(Object.hasOwn(A,b.area))next.area=b.area;if(b.focus==='all'||A[next.area].includes(b.focus))next.focus=b.focus;for(const k of ['unknown','normal','reserve','includeTreasure'])if(typeof b[k]==='boolean')next[k]=b[k];if(typeof b.includeTreasure!=='boolean')next.includeTreasure=state.includeTreasure;next.useTraining=typeof b.useTraining==='boolean'?b.useTraining:state.useTraining;next.trainingMode=validTrainingMode(b.trainingMode??state.trainingMode);next.trainedXT=xtTraining.normalize(b.trainedXT??state.trainedXT);next.useSupport=typeof b.useSupport==='boolean'?b.useSupport:state.useSupport;try{next.supports=supportGuide.normalize(b.supports??state.supports,full?[]:state.supports);}catch(e){return false;}try{next.trainers=trainerGuide.normalize(b.trainers??state.trainers,next.supports);next.trainerActive=next.trainers.some(t=>t.id===(b.trainerActive??state.trainerActive))?(b.trainerActive??state.trainerActive):'';}catch(e){return false;}if(Array.isArray(b.owned))next.owned=[...new Set(b.owned.filter(k=>E.some(e=>e[0]===k)))];if(b.avail&&typeof b.avail==='object')for(const p of P)if([-1,0,1,2].includes(b.avail[p[0]]))next.avail[p[0]]=b.avail[p[0]];try{next.collection=Array.isArray(b.collection)?normalizeCollection(b.collection):state.collection;next.scope=validScope(b.scope??state.scope);next.stPrefs=areaGuide.normalizePrefs(b.stPrefs??state.stPrefs,E.map(e=>e[0]));next.areaMode=areaGuide.mode(b.areaMode??state.areaMode);next.areaTarget=E.some(e=>e[0]===(b.areaTarget??state.areaTarget))?(b.areaTarget??state.areaTarget):'re';}catch(e){return false;}return next;}
+function finishRestoredState(){closeTrainerPhoto();clearTrainerEditor();$('trainerEditor').open=false;fillSupportEditor();$('supportEditor').open=false;}
+pickImages.init({get picks(){const map=new Map(P.map(p=>[p[0],p]));for(const r of state.collection)if(!map.has(r.id))map.set(r.id,[r.id,r.name]);for(const r of state.supports)map.set(r.id,[r.id,r.name]);return [...map.values()];},getState:()=>({...state,trainers:trainerGuide.normalize(state.trainers,state.supports)}),refresh:render,restore:backup=>{if(trainerBusy)return false;const next=prepareBackupState(backup);if(!next)return false;state=next;finishRestoredState();syncMissingAvailability();save();return true;}});
+
+/* Full migration is opt-in; the ordinary ZIP still excludes credentials. */
+let fullTransferMode='',fullTransferInput=null,fullTransferBusy=false;
+const fullDialog=$('fullTransferDialog');
+function fullStatus(msg){$('fullTransferStatus').textContent=msg;$('fullDialogStatus').textContent=msg;}
+function clearFullPassword(){$('fullPassword').value='';$('fullPasswordConfirm').value='';}
+function openFullTransfer(mode,file=null){
+ if(fullTransferBusy)return;
+ fullTransferMode=mode;fullTransferInput=file;clearFullPassword();
+ $('fullTransferTitle').textContent=mode==='export'?'完全バックアップを保存':'完全バックアップを復元';
+ $('fullTransferInfo').textContent=mode==='export'?'ログイン用QR情報と写真も暗号化します。パスワードは忘れないよう別途保管してください。':'復元元のファイルのパスワードを入力してください。復元前に内容を確認します。';
+ $('fullConfirmRow').hidden=mode!=='export';
+ $('fullTransferRun').textContent=mode==='export'?'暗号化して保存':'復号して確認';
+ $('fullDialogStatus').textContent='';fullDialog.showModal();$('fullPassword').focus();
+}
+$('fullExport').onclick=()=>openFullTransfer('export');
+$('fullImport').onclick=()=>$('fullTransferFile').click();
+$('fullTransferFile').onchange=e=>{const file=e.target.files[0];e.target.value='';if(file)openFullTransfer('import',file);};
+$('fullTransferClose').onclick=()=>{if(!fullTransferBusy)fullDialog.close();};
+fullDialog.addEventListener('cancel',e=>{if(fullTransferBusy)e.preventDefault();});
+fullDialog.addEventListener('close',()=>{clearFullPassword();fullTransferInput=null;fullTransferMode='';});
+function fullBusy(on){fullTransferBusy=on;for(const id of ['fullTransferRun','fullTransferClose','fullPassword','fullPasswordConfirm','fullExport','fullImport'])$(id).disabled=on;}
+function showFile(blob){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='frienda-full-'+new Date().toISOString().replace(/[:.]/g,'-')+'.frienda';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function completeState(next){
+ for(const row of next.collection){
+  if(Object.hasOwn(next.avail,row.id)||!P.some(p=>p[0]===row.id))continue;
+  const total=row.home+row.carry;next.avail[row.id]=total>0?1:-1;
+  const id=Object.keys(STpick).find(k=>STpick[k]===row.id);if(id&&total>0&&!next.owned.includes(id))next.owned.push(id);
+ }
+ return next;
+}
+async function runFullTransfer(){
+ if(fullTransferBusy)return;
+ const password=$('fullPassword').value,mode=fullTransferMode,file=fullTransferInput;
+ if(!fullTransfer.passwordOK(password)){fullStatus('パスワードは12〜256文字にしてください。');return;}
+ if(mode==='export'&&password!==$('fullPasswordConfirm').value){fullStatus('確認用パスワードが一致しません。');return;}
+ if(trainerBusy||carryWorker||!trainerGuide.isReady()){fullStatus('他の処理が終わってから再度お試しください。');return;}
+ try{pickImages.beginTransfer();}catch(e){fullStatus(e.message);return;}
+ fullBusy(true);trainerBusy=true;
+ let refreshImages=false,close=false;
+ try{
+  const current=JSON.stringify(state),oldImages=pickImages.snapshotTransfer(),oldCredentials=trainerGuide.snapshotTransfer();
+  const report=(done,total)=>fullStatus('画像・認証情報 '+done+' / '+total+' 件処理済み');
+  if(mode==='export'){
+   fullStatus('移行データを暗号化中…');
+   const exported=JSON.parse(current),ids=new Set(exported.trainers.map(t=>t.id));
+   const blob=await fullTransfer.pack({state:exported,images:oldImages,credentials:oldCredentials.filter(r=>ids.has(r.id)&&(r.url||r.blob))},password,report);
+   if(JSON.stringify(state)!==current)throw Error('保存中に設定が変わりました。再度保存してください。');
+   showFile(blob);fullStatus('暗号化バックアップの保存先を選んでください。別端末で同じファイルを復元できます。');close=true;
+  }else if(mode==='import'){
+   if(!file)throw Error('移行ファイルを選択してください。');
+   fullStatus('移行ファイルを復号中…');
+   const data=await fullTransfer.unpack(file,password,report);
+   const next=prepareBackupState({format:'frienda-backup-v1',state:data.state},true);
+   if(!next)throw Error('移行元の設定を読み込めません。');
+   completeState(next);
+   fullStatus('画像とトレーナー情報を検証中…');
+   const images=await pickImages.validateTransfer(data.images),credentials=trainerGuide.validateTransfer(data.credentials,next.trainers.map(t=>t.id));
+   if(JSON.stringify(state)!==current)throw Error('復元先の設定が変わりました。再試行してください。');
+   const qty=next.collection.reduce((a,x)=>a+x.home+x.carry,0);
+   if(!confirm('移行元：'+new Date(data.created).toLocaleString('ja-JP')+'\n所持 '+qty+'枚・画像 '+images.length+'件・トレーナー '+next.trainers.length+'人・認証情報 '+credentials.length+'件\n\nこの端末の所持・設定・画像・トレーナー情報を置き換えます。必要なデータは先にバックアップしてください。復元しますか？')){fullStatus('復元を中止しました。変更はありません。');return;}
+   fullStatus('復元先に反映中…');
+   const key='frienda-xt3-v31',previous=localStorage.getItem(key);
+   await fullTransfer.replaceWithRollback([
+    {apply:()=>pickImages.replaceTransfer(images),rollback:()=>pickImages.replaceTransfer(oldImages)},
+    {apply:()=>trainerGuide.replaceTransfer(credentials),rollback:()=>trainerGuide.replaceTransfer(oldCredentials)},
+    {apply:()=>{if(JSON.stringify(state)!==current||localStorage.getItem(key)!==previous)throw Error('別の操作で設定が変わりました。');localStorage.setItem(key,JSON.stringify(next));},rollback:()=>previous===null?localStorage.removeItem(key):localStorage.setItem(key,previous)}
+   ]);
+   state=next;refreshImages=true;close=true;
+   finishRestoredState();clearCarry();carryStatus('');
+   fullStatus('完全復元しました。所持 '+qty+'枚・画像 '+images.length+'件・トレーナー '+next.trainers.length+'人');
+  }
+ }catch(e){fullStatus(e.message||'移行できませんでした。');}
+ finally{
+  clearFullPassword();trainerBusy=false;fullBusy(false);
+  try{pickImages.endTransfer(refreshImages);}catch(e){fullStatus('データ反映後の画面更新に失敗しました。アプリを再起動してください。');}
+  if(close)fullDialog.close();
+ }
+}
+$('fullTransferRun').onclick=()=>runFullTransfer();
+
 </script><script>
 (() => {
   const status = document.getElementById('appUpdateStatus');

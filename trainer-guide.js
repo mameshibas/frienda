@@ -61,5 +61,22 @@ async function readPhoto(file){
   return {blob,url,detected:!!raw};
  }finally{URL.revokeObjectURL(obj);img.removeAttribute('src');}
 }
-return {validId,validUrl,newId,normalize,current,training,supportEnabled,setSupport,effectiveSupports,load,get,isReady,put,remove,clearAll,readPhoto,MAX};
+function snapshotTransfer(){
+ if(!ready)throw Error('トレーナー保存領域が準備できていません。');
+ return [...credentials.values()].map(r=>({id:r.id,url:r.url,blob:r.blob}));
+}
+function validateTransfer(rows,profileIds){
+ if(!ready||!Array.isArray(rows)||rows.length>MAX)throw Error('トレーナー保存領域または移行データが不正です。');
+ const ids=new Set(profileIds),seen=new Set();
+ return rows.map(r=>{
+  if(!validId(r.id)||!ids.has(r.id)||seen.has(r.id)||typeof r.url!=='string'||r.url&&validUrl(r.url)!==r.url||r.blob&&(!(r.blob instanceof Blob)||r.blob.size>MAX_IMAGE||!/^image\/(jpeg|png|webp|heic|heif)$/i.test(r.blob.type))||!r.url&&!r.blob)throw Error('トレーナーの認証情報が不正です。');
+  seen.add(r.id);return {id:r.id,url:r.url,blob:r.blob||null};
+ });
+}
+async function replaceTransfer(rows){
+ if(!ready)throw Error('トレーナー保存領域が準備できていません。');
+ await write(store=>{store.clear();for(const r of rows)store.put(r);});
+ credentials.clear();for(const r of rows)credentials.set(r.id,r);
+}
+return {validId,validUrl,newId,normalize,current,training,supportEnabled,setSupport,effectiveSupports,load,get,isReady,put,remove,clearAll,readPhoto,MAX,snapshotTransfer,validateTransfer,replaceTransfer};
 })();
