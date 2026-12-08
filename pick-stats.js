@@ -14,6 +14,7 @@
  */
 // Ver.33: twenty printed pick-face transcriptions; no inferred damage values.
 // Ver.34: second batch of printed pick values; estimated effects are research-only.
+// Ver.35: third batch of printed values; all damage hypotheses remain research-only.
 const pickStats=Object.fromEntries([
 ["2-2-002",{"kind":"P","attack":164,"hp":169,"def":153,"spdef":100}],
 ["2-4-010",{"kind":"S","attack":144,"hp":184,"def":92,"spdef":92}],
@@ -21,12 +22,12 @@ const pickStats=Object.fromEntries([
 ["2-2-004",{"kind":"P","attack":155,"hp":149,"def":121,"spdef":97,"speed":3,"atk":155,"spatk":68}],
 ["2-5-003★",{"kind":"P","attack":179,"hp":189,"def":109,"spdef":109,"speed":4,"atk":179,"spatk":179}],
 ["2-5-004★",{"kind":"S","attack":110,"hp":318,"def":145,"spdef":115,"speed":4,"atk":121,"spatk":110}],
-["2-5-005",{"kind":"S","attack":164,"hp":151,"def":111,"spdef":111}],
+["2-5-005",{"kind":"S","attack":164,"hp":151,"def":111,"spdef":111,"speed":5,"atk":111,"spatk":164}],
 ["2-5-006",{"kind":"S","attack":106,"hp":168,"def":127,"spdef":127,"speed":4,"atk":105,"spatk":106}],
 ["2-5-007",{"kind":"P","attack":155,"hp":205,"def":84,"spdef":84}],
 ["2-5-008",{"kind":"P","attack":133,"hp":174,"def":127,"spdef":106,"speed":3,"atk":133,"spatk":101}],
-["2-5-009",{"kind":"S","attack":164,"hp":174,"def":119,"spdef":114}],
-["2-5-010",{"kind":"P","attack":116,"hp":140,"def":104,"spdef":135}],
+["2-5-009",{"kind":"S","attack":164,"hp":174,"def":119,"spdef":114,"speed":4,"atk":77,"spatk":164}],
+["2-5-010",{"kind":"P","attack":116,"hp":140,"def":104,"spdef":135,"speed":4,"atk":116,"spatk":67}],
 ["2-5-L01",{"kind":"S","attack":150,"hp":133,"def":72,"spdef":89}],
 ["2-5-L04",{"kind":"P","attack":155,"hp":149,"def":121,"spdef":97}],
 ["2-5-001",{"kind":"S","attack":179,"hp":184,"def":144,"spdef":121}],
@@ -36,7 +37,7 @@ const pickStats=Object.fromEntries([
 ["2-3-003",{"kind":"P","attack":181,"hp":153,"def":71,"spdef":148}],
 ["2-3-005",{"kind":"P","attack":158,"hp":158,"def":153,"spdef":107}],
 ["2-3-007",{"kind":"P","attack":155,"hp":151,"def":83,"spdef":143,"speed":4,"atk":155,"spatk":83}],
-["2-3-008",{"kind":"S","attack":141,"hp":152,"def":98,"spdef":155}],
+["2-3-008",{"kind":"S","attack":141,"hp":152,"def":98,"spdef":155,"speed":3,"atk":79,"spatk":141}],
 ["2-3-009",{"kind":"S","attack":147,"hp":169,"def":153,"spdef":79}],
 ["2-3-010",{"kind":"P","attack":83,"hp":178,"def":85,"spdef":74}],
 ["2-2-007",{"kind":"S","attack":158,"hp":195,"def":141,"spdef":79}],
@@ -58,7 +59,7 @@ const pickStats=Object.fromEntries([
 ["3-1-013",{"kind":"P","attack":153,"hp":133,"def":109,"spdef":95,"speed":3,"atk":153,"spatk":79}],
 ["3-1-018",{"kind":"P","attack":116,"hp":144,"def":115,"spdef":111,"speed":3,"atk":116,"spatk":60}],
 ["3-1-L01",{"kind":"S","attack":111,"hp":169,"def":111,"spdef":111}],
-["3-1-L03",{"kind":"P","attack":181,"hp":153,"def":71,"spdef":148}],
+["3-1-L03",{"kind":"P","attack":181,"hp":153,"def":71,"spdef":148,"speed":3,"atk":181,"spatk":192}],
 ["3-2-W01",{"kind":"S","attack":168,"hp":148,"def":80,"spdef":99,"speed":4,"atk":86,"spatk":168}],
 ["3-2-W02",{"kind":"S","attack":187,"hp":148,"def":118,"spdef":118,"speed":4,"atk":74,"spatk":187}],
 ["3-2-W03",{"kind":"P","attack":162,"hp":186,"def":105,"spdef":118,"speed":5,"atk":162,"spatk":118}],
@@ -122,7 +123,7 @@ const pickStats=Object.fromEntries([
 ["3-2-014",{"kind":"P","attack":141,"hp":163,"def":84,"spdef":73,"speed":4,"atk":141,"spatk":62}],
 ["3-2-015",{"kind":"S","attack":136,"hp":169,"def":101,"spdef":107,"speed":2,"atk":90,"spatk":136}],
 ["3-2-021",{"kind":"S","attack":113,"hp":146,"def":113,"spdef":130,"speed":3,"atk":67,"spatk":113}],
-["3-2-022",{"kind":"S","attack":130,"hp":141,"def":90,"spdef":142,"speed":3,"atk":73,"spatk":130}],
+["3-2-022",{"kind":"S","attack":130,"hp":141,"def":90,"spdef":142,"speed":3,"atk":73,"spatk":130,"partnerType":"フェアリー"}],
 ["3-2-023",{"kind":"P","attack":145,"hp":152,"def":81,"spdef":101,"speed":4,"atk":145,"spatk":113}],
 ["3-2-024",{"kind":"S","attack":147,"hp":152,"def":81,"spdef":113,"speed":3,"atk":113,"spatk":147}],
 ["2-5-014",{"kind":"P","attack":148,"hp":179,"def":68,"spdef":73}],
@@ -200,5 +201,7 @@ const pickStats=Object.fromEntries([
 ["2-1-023",{"kind":"S","attack":135,"hp":143,"def":95,"spdef":86,"speed":3,"atk":60,"spatk":135}],
 ["P-scizor-252",{"kind":"P","attack":145,"hp":139,"def":113,"spdef":91,"speed":2,"atk":145,"spatk":64}],
 ["P-ogerpon-292",{"kind":"P","attack":144,"hp":160,"def":102,"spdef":116,"speed":4,"atk":144,"spatk":74}],
-["P-charizard-288",{"kind":"P","attack":104,"hp":161,"def":97,"spdef":105,"speed":4,"atk":104,"spatk":133}]
+["P-charizard-288",{"kind":"P","attack":104,"hp":161,"def":97,"spdef":105,"speed":4,"atk":104,"spatk":133}],
+["P-darkrai-288",{"kind":"S","attack":148,"hp":137,"def":100,"spdef":100,"speed":4,"atk":100,"spatk":148}],
+["P-terapagos-300",{"kind":"S","attack":120,"hp":169,"def":126,"spdef":126,"speed":3,"atk":109,"spatk":120}]
 ]);

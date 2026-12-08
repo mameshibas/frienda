@@ -237,6 +237,13 @@
       "url": null,
       "access": "20 supplied screenshots visually inspected; printed backs cross-checked at enlarged scale. Original video URL/timestamps unknown. Images not redistributed.",
       "verifiedFrames": false
+    },
+    {
+      "id": "provided-pick-analysis-screens-batch3-13",
+      "kind": "user-supplied-annotated-pick-images",
+      "url": null,
+      "access": "13 supplied screenshots visually inspected, including cropped printed backs. One duplicate (images 8 and 9). Original video URL/timestamps unknown. Images not redistributed.",
+      "verifiedFrames": false
     }
   ],
   "observations": [
@@ -2260,6 +2267,418 @@
         "Terrakion's prediction is labeled SP.ATK170 despite physical classification. Charizard's base-stat change is labeled 特攻84→130 despite physical classification and ATK estimates. Preserve these annotations without silently correcting them.",
         "The predictions repeat the same species-base-stat ratio hypothesis; do not count each estimate as independent measured evidence.",
         "No new attack damage observations. No numerical production model changes."
+      ]
+    },
+    {
+      "source": "provided-pick-analysis-screens-batch3-13",
+      "images": 13,
+      "uniquePicks": 12,
+      "duplicateImages": [
+        {
+          "image": 9,
+          "of": 8,
+          "internalId": "2-3-008"
+        }
+      ],
+      "rows": [
+        {
+          "id": null,
+          "internalId": "3-1-L03",
+          "sourceImageOrder": 1,
+          "name": "フーパ（レガシーXT）",
+          "printed": {
+            "number": "2-3-003",
+            "pokeEnergy": 336,
+            "hp": 153,
+            "atk": 181,
+            "def": 71,
+            "spatk": 192,
+            "spdef": 148,
+            "speedLevel": 3,
+            "move": "いじげんラッシュ",
+            "moveType": "あく",
+            "gimmick": "N",
+            "boostOrPartnerMove": null,
+            "xtMarked": true
+          },
+          "frontBackNote": "Front shows gold legacy L / XT; rear image shows old BT3 2-3-003. Existing internal legacy entry has the same base stats, not direct verification of the physical legacy back.",
+          "annotations": {
+            "attackClass": "P",
+            "power": 100,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "なし",
+            "xt": 211,
+            "xtEnergyClaim": 365,
+            "xtEnergyQualifier": "365位"
+          },
+          "status": "Printed pick-face transcription with author annotations separated; numerical power, accuracy, effect and predicted values are not established arcade coefficients."
+        },
+        {
+          "id": null,
+          "internalId": "P-darkrai-288",
+          "sourceImageOrder": 2,
+          "name": "ダークライ（スペシャルXT）",
+          "printed": {
+            "number": "P",
+            "pokeEnergy": 288,
+            "hp": 137,
+            "atk": 100,
+            "def": 100,
+            "spatk": 148,
+            "spdef": 100,
+            "speedLevel": 4,
+            "move": "あくのはどう",
+            "moveType": "あく",
+            "gimmick": "M",
+            "boostOrPartnerMove": null,
+            "xtMarked": true
+          },
+          "annotations": {
+            "attackClass": "P",
+            "power": 85,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "なし",
+            "baseStat": [
+              135,
+              165
+            ],
+            "baseStatLabel": "特攻135→165",
+            "xtLabel": "XT予想ATK190",
+            "xtLabeledValue": 190,
+            "xtEnergyClaim": 313,
+            "annotationConflict": "Overlay says 物理 and XT予想ATK190 but names Dark Pulse and explicitly discusses special attack; image 3 describes the identical move as 特殊. Use existing Dark Pulse special class, not the inconsistent overlay's physical classification. The stated power 85 also differs from image 3's 80; neither is used."
+          },
+          "catalogueAttackClass": "S",
+          "catalogueClassReason": "Overlay says 物理 and XT予想ATK190 but names Dark Pulse and explicitly discusses special attack; image 3 describes the identical move as 特殊. Use existing Dark Pulse special class, not the inconsistent overlay's physical classification. The stated power 85 also differs from image 3's 80; neither is used.",
+          "status": "Printed pick-face transcription with author annotations separated; numerical power, accuracy, effect and predicted values are not established arcade coefficients."
+        },
+        {
+          "id": "2-5-005",
+          "internalId": "2-5-005",
+          "sourceImageOrder": 3,
+          "name": "ダークライ",
+          "printed": {
+            "number": "2-5-005",
+            "pokeEnergy": 320,
+            "hp": 151,
+            "atk": 111,
+            "def": 111,
+            "spatk": 164,
+            "spdef": 111,
+            "speedLevel": 5,
+            "move": "あくのはどう",
+            "moveType": "あく",
+            "gimmick": "M",
+            "boostOrPartnerMove": null,
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "S",
+            "power": 80,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "なし",
+            "baseStat": [
+              135,
+              165
+            ],
+            "mega": 200
+          },
+          "status": "Printed pick-face transcription with author annotations separated; numerical power, accuracy, effect and predicted values are not established arcade coefficients."
+        },
+        {
+          "id": "2-5-009",
+          "internalId": "2-5-009",
+          "sourceImageOrder": 4,
+          "name": "サーフゴー",
+          "printed": {
+            "number": "2-5-009",
+            "pokeEnergy": 300,
+            "hp": 174,
+            "atk": 77,
+            "def": 119,
+            "spatk": 164,
+            "spdef": 114,
+            "speedLevel": 4,
+            "move": "ゴールドラッシュ",
+            "moveType": "はがね",
+            "gimmick": "T",
+            "boostOrPartnerMove": "テラバースト",
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "S",
+            "power": 120,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "なし"
+          },
+          "status": "Printed pick-face transcription with author annotations separated; numerical power, accuracy, effect and predicted values are not established arcade coefficients."
+        },
+        {
+          "id": "3-1-009",
+          "internalId": "3-1-009",
+          "sourceImageOrder": 5,
+          "name": "ソルガレオ",
+          "printed": {
+            "number": "3-1-009",
+            "pokeEnergy": 368,
+            "hp": 238,
+            "atk": 172,
+            "def": 135,
+            "spatk": 142,
+            "spdef": 113,
+            "speedLevel": 4,
+            "move": "メテオドライブ",
+            "moveType": "はがね",
+            "gimmick": "Z",
+            "boostOrPartnerMove": "サンシャインスマッシャー",
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "P",
+            "power": 100,
+            "accuracy": 100,
+            "boostOrPartnerPower": 200,
+            "boostOrPartnerAccuracy": 100,
+            "trait": "なし"
+          },
+          "status": "Printed pick-face transcription with author annotations separated; numerical power, accuracy, effect and predicted values are not established arcade coefficients."
+        },
+        {
+          "id": "3-2-005",
+          "internalId": "3-2-005",
+          "sourceImageOrder": 6,
+          "name": "メルメタル",
+          "printed": {
+            "number": "3-2-005",
+            "pokeEnergy": 336,
+            "hp": 239,
+            "atk": 182,
+            "def": 182,
+            "spatk": 104,
+            "spdef": 85,
+            "speedLevel": 1,
+            "move": "ダブルパンツァー",
+            "moveType": "はがね",
+            "gimmick": "D",
+            "boostOrPartnerMove": "キョダイユウゲキ",
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "P",
+            "power": "60×2",
+            "accuracy": 100,
+            "boostOrPartnerPower": 140,
+            "boostOrPartnerAccuracy": 100,
+            "trait": "なし",
+            "normalPowerNote": "Author's two-hit reference 60×2; no observed arcade damage split."
+          },
+          "status": "Printed pick-face transcription with author annotations separated; numerical power, accuracy, effect and predicted values are not established arcade coefficients."
+        },
+        {
+          "id": "2-5-010",
+          "internalId": "2-5-010",
+          "sourceImageOrder": 7,
+          "name": "ミミッキュ",
+          "printed": {
+            "number": "2-5-010",
+            "pokeEnergy": 276,
+            "hp": 140,
+            "atk": 116,
+            "def": 104,
+            "spatk": 67,
+            "spdef": 135,
+            "speedLevel": 4,
+            "move": "じゃれつく",
+            "moveType": "フェアリー",
+            "gimmick": "Z",
+            "boostOrPartnerMove": "ぽかぽかフレンドタイム",
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "P",
+            "power": 90,
+            "accuracy": 90,
+            "boostOrPartnerPower": 190,
+            "boostOrPartnerAccuracy": 100,
+            "trait": "なし"
+          },
+          "status": "Printed pick-face transcription with author annotations separated; numerical power, accuracy, effect and predicted values are not established arcade coefficients."
+        },
+        {
+          "id": "2-3-008",
+          "internalId": "2-3-008",
+          "sourceImageOrder": 8,
+          "duplicateImageOrder": 9,
+          "name": "マホイップ",
+          "printed": {
+            "number": "2-3-008",
+            "pokeEnergy": 284,
+            "hp": 152,
+            "atk": 79,
+            "def": 98,
+            "spatk": 141,
+            "spdef": 155,
+            "speedLevel": 3,
+            "move": "マジカルシャイン",
+            "moveType": "フェアリー",
+            "gimmick": "T",
+            "boostOrPartnerMove": "テラバースト",
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "S",
+            "power": 80,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "なし"
+          },
+          "status": "Printed pick-face transcription with author annotations separated; numerical power, accuracy, effect and predicted values are not established arcade coefficients."
+        },
+        {
+          "id": "3-2-022",
+          "internalId": "3-2-022",
+          "sourceImageOrder": 10,
+          "name": "マホイップ（XTタッグ）",
+          "printed": {
+            "number": "3-2-022",
+            "pokeEnergy": 260,
+            "hp": 141,
+            "atk": 73,
+            "def": 90,
+            "spatk": 130,
+            "spdef": 142,
+            "speedLevel": 3,
+            "move": "マジカルシャイン",
+            "moveType": "フェアリー",
+            "gimmick": "B",
+            "boostOrPartnerMove": "ムーンフォース",
+            "xtMarked": true,
+            "partnerName": "サーナイト",
+            "partnerType": "フェアリー"
+          },
+          "annotations": {
+            "attackClass": "S",
+            "power": 80,
+            "accuracy": 100,
+            "boostOrPartnerPower": 95,
+            "boostOrPartnerAccuracy": 100,
+            "trait": "タッグ技",
+            "xt": 155,
+            "partnerClass": "S"
+          },
+          "status": "Printed pick-face transcription with author annotations separated; numerical power, accuracy, effect and predicted values are not established arcade coefficients."
+        },
+        {
+          "id": "3-3-002",
+          "internalId": "3-3-002",
+          "sourceImageOrder": 11,
+          "name": "カビゴン",
+          "printed": {
+            "number": "3-3-002",
+            "pokeEnergy": 320,
+            "hp": 283,
+            "atk": 148,
+            "def": 89,
+            "spatk": 89,
+            "spdef": 148,
+            "speedLevel": 1,
+            "move": "ギガインパクト",
+            "moveType": "ノーマル",
+            "gimmick": "D",
+            "boostOrPartnerMove": "キョダイサイセイ",
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "P",
+            "power": 150,
+            "accuracy": 90,
+            "boostOrPartnerPower": 150,
+            "boostOrPartnerAccuracy": 100,
+            "trait": "なし"
+          },
+          "status": "Printed pick-face transcription with author annotations separated; numerical power, accuracy, effect and predicted values are not established arcade coefficients."
+        },
+        {
+          "id": "3-2-001",
+          "internalId": "3-2-001",
+          "sourceImageOrder": 12,
+          "name": "アルセウス",
+          "printed": {
+            "number": "3-2-001",
+            "pokeEnergy": 388,
+            "hp": 217,
+            "atk": 151,
+            "def": 151,
+            "spatk": 151,
+            "spdef": 151,
+            "speedLevel": 5,
+            "move": "さばきのつぶて",
+            "moveType": "ノーマル",
+            "gimmick": "N",
+            "boostOrPartnerMove": null,
+            "xtMarked": false
+          },
+          "annotations": {
+            "attackClass": "S",
+            "power": 100,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "マルチタイプ",
+            "effectNote": "Author annotation only. No in-game type-changing behavior observed in these images."
+          },
+          "status": "Printed pick-face transcription with author annotations separated; numerical power, accuracy, effect and predicted values are not established arcade coefficients."
+        },
+        {
+          "id": null,
+          "internalId": "P-terapagos-300",
+          "sourceImageOrder": 13,
+          "name": "テラパゴス（スペシャルXT）",
+          "printed": {
+            "number": "P",
+            "pokeEnergy": 300,
+            "hp": 169,
+            "atk": 109,
+            "def": 126,
+            "spatk": 120,
+            "spdef": 126,
+            "speedLevel": 3,
+            "move": "テラクラスター",
+            "moveType": "ノーマル",
+            "gimmick": "T",
+            "boostOrPartnerMove": "テラクラスター",
+            "xtMarked": true,
+            "boostType": "ステラ"
+          },
+          "annotations": {
+            "attackClass": "S",
+            "power": 120,
+            "accuracy": 100,
+            "boostOrPartnerPower": null,
+            "boostOrPartnerAccuracy": null,
+            "trait": "テラスタルでステラ確定",
+            "xt": 150,
+            "xtEnergyClaim": 327,
+            "effectNote": "Printed move icons show normal then Stellar. No numerical Stellar damage or target-specific effectiveness inferred. Production uses normal move's type and known T activation constraint only."
+          },
+          "status": "Printed pick-face transcription with author annotations separated; numerical power, accuracy, effect and predicted values are not established arcade coefficients."
+        }
+      ],
+      "notes": [
+        "Ten existing entries agree with registered base values; two new complete special entries.",
+        "Hoopa's legacy L/XT front is paired with an older 2-3-003 back illustration. Internal legacy mapping 3-1-L03 was already present; actual printed legacy back ID remains unverified.",
+        "Special Darkrai annotation says physical, but ordinary Darkrai in the same batch uses the identical move and is labeled special. Use the existing special classification for あくのはどう; retain contradictory annotation verbatim. Power 85 vs 80 is not adopted.",
+        "Terapagos normal/Stellar move icons are transcribed. No unknown Stellar effectiveness or Arceus type-change behavior is inferred.",
+        "Predictions are not observations; no additional measured attack data."
       ]
     }
   ]
