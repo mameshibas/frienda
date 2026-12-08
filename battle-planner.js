@@ -178,13 +178,13 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     for(const assigned of assignments(team)){
       const n=assigned.length,gm=assigned.map(p=>p[3]),ep=assigned.map(p=>earlyBase.get(p)),eb=assigned.map(p=>earlyBoost.get(p)),
         lp=enemies.map((_,j)=>assigned.map(p=>lateValues.get(p)[j])),lb=enemies.map((_,j)=>assigned.map(p=>lateBoost.get(p)[j])),
-        tr=assigned.map(p=>Number(trained(p))),hasNonOneShot=gm.some(g=>g!=='Z'&&g!=='B'),
+        tr=assigned.map(p=>Number(trained(p))),hasNonOneShot=gm.filter(g=>g!=='Z'&&g!=='B').length>=2,
         earlySuit=assigned.map(p=>earlyScale.get(p)),lateSuit=enemies.map(e=>assigned.map(p=>matchup(p[2],e)));
       const activeAt=(i,t,first)=>gm[i]==='M'||gm[i]==='T'||gm[i]==='D'&&(first[i]<0||t-first[i]<3)||(gm[i]==='Z'||gm[i]==='B')&&first[i]<0;
       function step(st,t,e,save,record){
         const scores=e<0?ep:lp[e],boosted=e<0?eb:lb[e];
         let top=-1,high=-Infinity;
-        const hold=save&&e<0&&hasNonOneShot;
+        const hold=save&&e<0&&hasNonOneShot; // Reserve only if two other picks can alternate.
         for(let i=0;i<n;i++){
           if(hold&&(gm[i]==='Z'||gm[i]==='B')&&st.first[i]<0)continue;
           const v=activeAt(i,t,st.first)?boosted[i]:scores[i];
