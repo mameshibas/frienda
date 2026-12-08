@@ -855,7 +855,10 @@
           "shownEnergy": 300,
           "printedSpecialAttack": 105,
           "trained": "inferred from energy display",
-          "remainingHpFractionApprox": 0.32
+          "remainingHpFractionApprox": 0.32,
+          "reportedTrainedSpecialAttackEstimate": 150,
+          "reportedTrainedSpecialAttackEstimateQualifier": "approximately; video author's prediction (予想SP.ATK 150位), not directly observed",
+          "estimateDerivedIncreaseFraction": 0.42857142857142855
         },
         {
           "species": "エーフィ",
@@ -867,7 +870,12 @@
           "remainingHpFractionApprox": 0.31
         }
       ],
-      "status": "Matched roulette and move comparison; pre-attack gauge, precise opponent HP and other modifiers unverified. The center's displayed 300 vs printed 276 is consistent with training but not a measurement of trained special attack. No move-power comparison because all use the same move. Do not fit a numerical damage coefficient from this alone."
+      "status": "Matched roulette and move comparison; pre-attack gauge, precise opponent HP and other modifiers unverified. The center's displayed 300 vs printed 276 is consistent with training but not a measurement of trained special attack. No move-power comparison because all use the same move. Do not fit a numerical damage coefficient from this alone.",
+      "additionalScreen": {
+        "description": "User provided enlarged comparison of the same three post-attack gauges, including author labels ワンダーミュウ SP.ATK 119, スペシャルミュウXT 予想SP.ATK 150位, エーフィ SP.ATK 166.",
+        "measurementNote": "Approximate original remaining fractions 40%,32%,31% are consistent with the enlarged screenshot. Bottom gauge partially obscured by arrow. Do not count as an independent trial.",
+        "verifiedActualTrainedAttack": false
+      }
     }
   ]
 }
