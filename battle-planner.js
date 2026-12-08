@@ -178,7 +178,8 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     for(const assigned of assignments(team)){
       const n=assigned.length,gm=assigned.map(p=>p[3]),ep=assigned.map(p=>earlyBase.get(p)),eb=assigned.map(p=>earlyBoost.get(p)),
         lp=enemies.map((_,j)=>assigned.map(p=>lateValues.get(p)[j])),lb=enemies.map((_,j)=>assigned.map(p=>lateBoost.get(p)[j])),
-        tr=assigned.map(p=>Number(trained(p))),hasNonOneShot=gm.some(g=>g!=='Z'&&g!=='B');
+        tr=assigned.map(p=>Number(trained(p))),hasNonOneShot=gm.some(g=>g!=='Z'&&g!=='B'),
+        earlySuit=assigned.map(p=>earlyScale.get(p)),lateSuit=enemies.map(e=>assigned.map(p=>matchup(p[2],e)));
       const activeAt=(i,t,first)=>gm[i]==='M'||gm[i]==='T'||gm[i]==='D'&&(first[i]<0||t-first[i]<3)||(gm[i]==='Z'||gm[i]==='B')&&first[i]<0;
       function step(st,t,e,save,record){
         const scores=e<0?ep:lp[e],boosted=e<0?eb:lb[e];
@@ -188,6 +189,19 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
           if(hold&&(gm[i]==='Z'||gm[i]==='B')&&st.first[i]<0)continue;
           const v=activeAt(i,t,st.first)?boosted[i]:scores[i];
           if(v>high+1e-9||Math.abs(v-high)<=1e-9&&(top===st.prev&&i!==st.prev||top>=0&&tr[i]>tr[top]&&i!==st.prev)){top=i;high=v;}
+        }
+        // Same switching policy as the confirmed model: no invented
+        // consecutive-attack multiplier. An unspent one-shot can remain
+        // reserved by the opening policy, so alternate only among its
+        // allowed picks.
+        if(top===st.prev){
+          const suit=e<0?earlySuit:lateSuit[e];let alt=-1,altValue=-Infinity;
+          for(let i=0;i<n;i++){
+            if(i===st.prev||hold&&(gm[i]==='Z'||gm[i]==='B')&&st.first[i]<0||suit[i]<=0||!(e<0&&!earlyTarget||suit[i]+1e-9>=suit[top]))continue;
+            const v=activeAt(i,t,st.first)?boosted[i]:scores[i];
+            if(v>altValue+1e-9||Math.abs(v-altValue)<=1e-9&&alt>=0&&tr[i]>tr[alt]){alt=i;altValue=v;}
+          }
+          if(alt>=0){top=alt;high=altValue;}
         }
         const g=activeAt(top,t,st.first)?gm[top]:'N';
         if(record)record.push({turn:t+1,pick:originals.get(assigned[top][0]),mode:g,tired:st.prev===top});
