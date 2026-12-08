@@ -204,3 +204,8 @@
 - appDataFolderに通常の設定・所持・育成・サポチケ・プロフィール名・画像を保存。通常データは独自暗号化なし。登録画像はSHA-256で識別し、同じ内容を再アップロードしない。クラウドからの取得も手持ちの同じ画像を再利用する。QR認証URL・裏面写真はクラウドへ送らず、Ver.25の暗号化完全バックアップで移行。Google Driveのプライベート領域はE2E暗号化ではない。
 - immutableなリビジョンファイルに親リビジョンIDを記録。並行更新は分岐として残り、競合時に手動で端末/クラウドを選択する。アップロード直前にクラウド先頭を再確認する。履歴や画像を自動削除しない（クラウド容量・履歴数は増加しうる）。過去版の個別復元UIは未実装。同時編集の自動項目マージは未実装。オフライン時は端末内のみ。接続・表示中の自動同期、変更後・オンライン復帰時の同期、手動同期。同期中のローカル変更を検知し、復元は全データ検証後に画像DB/設定を更新、失敗時に巻き戻す。ブラウザ終了時の全体原子性や別タブの画像変更検出は保証しない。端末につき1タブを推奨。
 - Google公式: https://developers.google.com/workspace/drive/api/guides/appdata https://developers.google.com/identity/oauth2/web/guides/use-token-model https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid https://developers.google.com/workspace/drive/api/guides/manage-uploads 。
+
+
+## Ver.27 Google Drive接続設定済み
+- 提供された公開OAuth WebクライアントIDを既定値として設定。初回はIDの手入力不要。既存の有効なクライアントID・アカウント別同期履歴・自動同期設定は維持。無効な旧IDだけ既定値に戻し、その同期基準をリセット。シークレット・アクセストークンは追加しない。
+- Google側でDrive API、同意画面、テストユーザー、JavaScript生成元の設定が完了している必要がある。PCとスマホで同じGoogleアカウントを認証する。初回は同期方向を明示確認。実Google認証・iPhone実機での動作は未検証。
