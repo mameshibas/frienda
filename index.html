@@ -32,7 +32,7 @@
 <section class="panel"><details id="inventoryDetails"><summary>編成候補の設定 <span class="sub" id="invcount"></span></summary><input class="search" id="search" placeholder="名前・タイプ・弾で検索" aria-label="ピック検索"><div class="inventory" id="inventory"></div><button class="btn full" id="reset" style="margin-top:10px">所持情報・設定を初期化</button></details></section>
 </div>
 <div id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
-<h2 class="manage-title">画像・設定</h2><section class="panel" id="appUpdatePanel" style="margin-top:8px"><div class="bar"><span><b>Ver.25</b> <small id="appUpdateStatus" role="status" aria-live="polite">更新確認の準備中</small></span><button type="button" class="smallbutton" id="appUpdateCheck">更新確認</button></div><div id="appUpdateNotice" hidden><p style="margin:8px 0">新しいバージョンを利用できます。保存済みの所持ピック・育成・設定・画像は維持されます。</p><button type="button" class="smallbutton" id="appUpdateApply">最新版に更新する</button> <button type="button" class="smallbutton" id="appUpdateLater">あとで</button></div></section><section class="panel" id="transferPanel"><div class="bar"><h2>端末間のデータ移行</h2></div><div class="collection-tools"><button type="button" class="btn" id="fullExport">完全バックアップを保存</button><button type="button" class="btn" id="fullImport">完全バックアップを復元</button></div><input type="file" id="fullTransferFile" accept=".frienda,application/octet-stream" hidden><p id="fullTransferStatus" class="note" role="status" aria-live="polite"></p><details><summary>移行方法・安全性</summary><p class="note">所持・持参・設定・育成・サポチケ・ピック画像・トレーナーのログインURLと裏面写真を、パスワードで暗号化した1ファイルに保存します。Google Driveなどで別端末へ渡し、復元してください。自動同期ではありません。復元先のデータを置き換えるため、必要なら先に完全バックアップを保存し、他のタブ・アプリを閉じてください。パスワードは保存されず、忘れると復元できません。</p></details></section><dialog id="fullTransferDialog" style="max-width:min(90vw,440px);max-height:88vh;overflow:auto;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--paper);padding:16px"><h2 id="fullTransferTitle">完全バックアップ</h2><p id="fullTransferInfo" class="note"></p><div class="trainer-form"><label>移行用パスワード<input type="password" id="fullPassword" autocomplete="new-password" maxlength="256" placeholder="12文字以上"></label><label id="fullConfirmRow">パスワード（確認）<input type="password" id="fullPasswordConfirm" autocomplete="new-password" maxlength="256"></label></div><p id="fullDialogStatus" class="note" role="status" aria-live="polite"></p><div class="collection-tools"><button type="button" class="btn main" id="fullTransferRun">実行</button><button type="button" class="btn" id="fullTransferClose">閉じる</button></div></dialog><section class="panel" id="trainerPanel"><div class="bar"><h2>トレーナーピック</h2><span class="sub" id="trainerCount"></span></div><details><summary>保存・取扱いについて</summary><p class="note">ログインURL・裏面画像は端末内に保存し、通常のバックアップには含まれません。端末移行用の暗号化バックアップにのみ含められます。本人・家族のピックのみ登録してください。共用端末では保存しないでください。</p></details><div id="trainerList"></div><details id="trainerEditor"><summary id="trainerEditorTitle">トレーナーを追加</summary><div class="trainer-form"><label>名前（例：パパ）<input id="trainerName" type="text" maxlength="40" autocomplete="off"></label><label>QRのURL（任意）<input id="trainerUrl" type="password" maxlength="4096" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="コピーしたURLを貼り付け"></label><div class="collection-tools"><button type="button" class="btn" id="trainerChoosePhoto">裏面写真を選ぶ</button><button type="button" class="btn" id="trainerCapturePhoto">撮影する</button></div><input type="file" id="trainerPhotoFile" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden><input type="file" id="trainerCameraFile" accept="image/*" capture="environment" hidden><p class="note" id="trainerPhotoInfo">写真からQRのURLを読み取ります。</p><div class="collection-tools"><button type="button" class="btn main" id="trainerSave">登録</button><button type="button" class="btn" id="trainerCancel">キャンセル</button></div></div></details><div class="note" id="trainerMessage" role="status" aria-live="polite"></div><button type="button" id="trainerClearCredentials" class="smallbutton">端末のURL・裏面写真を全削除</button><p class="note"><a href="https://circle.pokemonfrienda.com/app/" target="_blank" rel="noopener noreferrer">公式サークルアプリの案内</a></p></section><section class="panel"><h2>表示設定</h2><div class="controls"><label><input type="checkbox" id="reserve">予備を各2枚表示</label></div></section>
+<h2 class="manage-title">画像・設定</h2><section class="panel" id="appUpdatePanel" style="margin-top:8px"><div class="bar"><span><b>Ver.26</b> <small id="appUpdateStatus" role="status" aria-live="polite">更新確認の準備中</small></span><button type="button" class="smallbutton" id="appUpdateCheck">更新確認</button></div><div id="appUpdateNotice" hidden><p style="margin:8px 0">新しいバージョンを利用できます。保存済みの所持ピック・育成・設定・画像は維持されます。</p><button type="button" class="smallbutton" id="appUpdateApply">最新版に更新する</button> <button type="button" class="smallbutton" id="appUpdateLater">あとで</button></div></section><section class="panel" id="driveSyncPanel"><div class="bar"><h2>Google Drive同期</h2><span class="sub" id="driveStatus" role="status" aria-live="polite">未接続</span></div><div id="driveAccount" class="meta"></div><div class="collection-tools"><button type="button" class="btn main" id="driveConnect">Googleに接続</button><button type="button" class="btn" id="driveNow" disabled>今すぐ同期</button><button type="button" class="btn" id="driveDisconnect" disabled>切断</button></div><label class="note"><input type="checkbox" id="driveAuto" checked> 接続中は自動同期</label><div id="driveConflict" hidden><div id="driveConflictText" class="note"></div><label class="note" id="driveChoiceRow">クラウドの版<select id="driveChoice"></select></label><div class="collection-tools"><button type="button" class="btn" id="driveUseLocal">この端末を採用</button><button type="button" class="btn" id="driveUseCloud">クラウドを採用</button><button type="button" class="btn" id="driveHold">保留</button></div></div><details id="driveSetup"><summary>接続設定・使い方</summary><label class="note">OAuthクライアントID<input type="text" id="driveClientId" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="...apps.googleusercontent.com"></label><p class="note">Google CloudでDrive APIを有効にし、ウェブアプリのOAuthクライアントIDを作成してください。承認済みJavaScript生成元は https://mameshibas.github.io です。同じID・Googleアカウントを両端末で使います。同期対象は所持・設定・育成・トレーナー名・ピック/サポチケ画像。ログインQRのURL・裏面写真は端末内のまま（完全バックアップで移行）。接続中のみ自動同期し、再起動や認証期限切れでは再接続が必要です。競合時は自動上書きしません。複数タブを開いたまま編集しないでください。履歴はDriveのアプリ専用領域に残ります。</p></details></section><section class="panel" id="transferPanel"><div class="bar"><h2>端末間のデータ移行</h2></div><div class="collection-tools"><button type="button" class="btn" id="fullExport">完全バックアップを保存</button><button type="button" class="btn" id="fullImport">完全バックアップを復元</button></div><input type="file" id="fullTransferFile" accept=".frienda,application/octet-stream" hidden><p id="fullTransferStatus" class="note" role="status" aria-live="polite"></p><details><summary>移行方法・安全性</summary><p class="note">所持・持参・設定・育成・サポチケ・ピック画像・トレーナーのログインURLと裏面写真を、パスワードで暗号化した1ファイルに保存します。Google Driveなどで別端末へ渡し、復元してください。自動同期ではありません。復元先のデータを置き換えるため、必要なら先に完全バックアップを保存し、他のタブ・アプリを閉じてください。パスワードは保存されず、忘れると復元できません。</p></details></section><dialog id="fullTransferDialog" style="max-width:min(90vw,440px);max-height:88vh;overflow:auto;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--paper);padding:16px"><h2 id="fullTransferTitle">完全バックアップ</h2><p id="fullTransferInfo" class="note"></p><div class="trainer-form"><label>移行用パスワード<input type="password" id="fullPassword" autocomplete="new-password" maxlength="256" placeholder="12文字以上"></label><label id="fullConfirmRow">パスワード（確認）<input type="password" id="fullPasswordConfirm" autocomplete="new-password" maxlength="256"></label></div><p id="fullDialogStatus" class="note" role="status" aria-live="polite"></p><div class="collection-tools"><button type="button" class="btn main" id="fullTransferRun">実行</button><button type="button" class="btn" id="fullTransferClose">閉じる</button></div></dialog><section class="panel" id="trainerPanel"><div class="bar"><h2>トレーナーピック</h2><span class="sub" id="trainerCount"></span></div><details><summary>保存・取扱いについて</summary><p class="note">ログインURL・裏面画像は端末内に保存し、通常のバックアップには含まれません。端末移行用の暗号化バックアップにのみ含められます。本人・家族のピックのみ登録してください。共用端末では保存しないでください。</p></details><div id="trainerList"></div><details id="trainerEditor"><summary id="trainerEditorTitle">トレーナーを追加</summary><div class="trainer-form"><label>名前（例：パパ）<input id="trainerName" type="text" maxlength="40" autocomplete="off"></label><label>QRのURL（任意）<input id="trainerUrl" type="password" maxlength="4096" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="コピーしたURLを貼り付け"></label><div class="collection-tools"><button type="button" class="btn" id="trainerChoosePhoto">裏面写真を選ぶ</button><button type="button" class="btn" id="trainerCapturePhoto">撮影する</button></div><input type="file" id="trainerPhotoFile" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden><input type="file" id="trainerCameraFile" accept="image/*" capture="environment" hidden><p class="note" id="trainerPhotoInfo">写真からQRのURLを読み取ります。</p><div class="collection-tools"><button type="button" class="btn main" id="trainerSave">登録</button><button type="button" class="btn" id="trainerCancel">キャンセル</button></div></div></details><div class="note" id="trainerMessage" role="status" aria-live="polite"></div><button type="button" id="trainerClearCredentials" class="smallbutton">端末のURL・裏面写真を全削除</button><p class="note"><a href="https://circle.pokemonfrienda.com/app/" target="_blank" rel="noopener noreferrer">公式サークルアプリの案内</a></p></section><section class="panel"><h2>表示設定</h2><div class="controls"><label><input type="checkbox" id="reserve">予備を各2枚表示</label></div></section>
 <footer hidden></footer>
 </div>
 </main>
@@ -48,6 +48,7 @@
 <script src="./vendor/jsQR.js?v=1"></script>
 <script src="./trainer-guide.js?v=2"></script>
 <script src="./full-transfer.js?v=1"></script>
+<script src="./drive-sync.js?v=1"></script>
 <script>
 'use strict';
 const G={M:['メガシンカ','メガ','var(--mega)'],T:['テラスタル','テラ','var(--tera)'],Z:['Zワザ','Z','var(--z)'],D:['ダイマックス系','ダイマ','var(--d)'],B:['タッグわざ','タッグ','#3476a9'],N:['通常わざ','通常','var(--n)']};
@@ -113,7 +114,7 @@ syncMissingAvailability();
 function mergeCollection(rows){const merged=new Map(state.collection.map(r=>[r.id,r]));for(const r of rows){merged.set(r.id,r);syncRecord(r);}state.collection=[...merged.values()];}
 function plannerAvailability(p,map){const r=map.get(p[0]);if(state.scope==='carry')return r&&r.carry>0&&av(p)!==-1?1:-1;if(state.scope==='owned')return (r?r.home+r.carry>0&&av(p)!==-1:av(p)===1)?1:-1;return r?(r.home+r.carry>0&&av(p)!==-1?1:-1):av(p);}
 const wave=p=>p[0].startsWith('3-')?'XT'+p[0][2]:p[0].startsWith('2-')?'BT'+p[0][2]:p[0][2]+'弾';
-const save=()=>{try{localStorage.setItem('frienda-xt3-v31',JSON.stringify(state));}catch(e){}};
+const save=()=>{try{localStorage.setItem('frienda-xt3-v31',JSON.stringify(state));}catch(e){}globalThis.friendaDriveChanged?.();};
 const active=()=>E.filter(e=>A[state.area].includes(e[0]));const focus=()=>E.find(e=>e[0]===state.focus&&A[state.area].includes(e[0]));
 const eff=(p,e)=>{const a=e[2].includes(p[2]),b=(e[3]||e[2]).includes(p[2]);return a&&b?2:a||b?1:0};
 const stable=(t,e)=>t.filter(p=>eff(p,e)===2).length;const count=(t,e)=>t.filter(p=>eff(p,e)>0).length;
@@ -558,6 +559,180 @@ async function runFullTransfer(){
  }
 }
 $('fullTransferRun').onclick=()=>runFullTransfer();
+
+/* Drive synchronization UI. Credentials are intentionally excluded; the
+ * existing encrypted full transfer is the way to copy them between devices. */
+(()=>{
+ const D=friendaDrive,KEY='frienda-drive-config-v1',STATEKEY='frienda-xt3-v31';
+ let config={client:'',auto:true,base:null},token='',expires=0,account=null,api=null,busy=false,authBusy=false,conflict=null,held='',timer=null,poll=null,loading=null,otherTab=false;
+ try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&typeof c==='object')config={...config,...c};}catch(e){}
+ if(!D.validClient(config.client))config.client='';
+ config.auto=config.auto!==false;
+ const status=message=>{$('driveStatus').textContent=message;};
+ const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(config));}catch(e){status('同期設定を端末に保存できません。');}};
+ const connected=()=>!!token&&Date.now()<expires&&!!account;
+ const accountKey=()=>account?config.client+'|'+account.permissionId:'';
+ const base=()=>config.base?.account===accountKey()?config.base:null;
+ const device=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)?'iPhone/iPad':/Android/.test(navigator.userAgent)?'Android':'PC';
+ $('driveClientId').value=config.client;$('driveAuto').checked=config.auto;$('driveSetup').open=!config.client;
+ function controls(){
+  $('driveConnect').disabled=busy||authBusy;$('driveConnect').textContent=connected()?'再接続':'Googleに接続';
+  $('driveNow').disabled=!connected()||busy||authBusy||otherTab;
+  $('driveDisconnect').disabled=busy||authBusy||!token;
+  $('driveClientId').disabled=busy||authBusy||connected();
+  for(const id of ['driveUseLocal','driveUseCloud','driveHold','driveChoice'])$(id).disabled=busy||authBusy;
+ }
+ function hideConflict(){conflict=null;$('driveConflict').hidden=true;held='';}
+ function disconnect(message='未接続'){
+  token='';expires=0;account=null;api=null;clearTimeout(timer);timer=null;hideConflict();$('driveAccount').textContent='';status(message);controls();
+ }
+ function schedule(delay=12000){
+  if(!config.auto||!connected()||otherTab||document.hidden)return;
+  clearTimeout(timer);timer=setTimeout(()=>sync(false),delay);
+ }
+ function markChanged(){if(!busy)schedule();}
+ globalThis.friendaDriveChanged=markChanged;
+ $('driveAuto').onchange=()=>{config.auto=$('driveAuto').checked;persist();if(config.auto)schedule(1000);else{clearTimeout(timer);timer=null;}};
+ $('driveDisconnect').onclick=()=>disconnect();
+ $('driveNow').onclick=()=>sync(true);
+ function loadGIS(){
+  if(globalThis.google?.accounts?.oauth2)return Promise.resolve();
+  if(loading)return loading;
+  loading=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;script.onload=()=>resolve();script.onerror=()=>{script.remove();loading=null;reject(Error('Googleの認証ライブラリを読み込めません。'));};document.head.append(script);});
+  return loading;
+ }
+ $('driveConnect').onclick=()=>{
+  if(busy||authBusy)return;
+  const id=$('driveClientId').value.trim();
+  if(!D.validClient(id)){status('Google Cloudで発行したOAuthクライアントIDを入力してください。');$('driveSetup').open=true;return;}
+  if(config.client!==id){disconnect();config.client=id;config.base=null;persist();}
+  if(!globalThis.google?.accounts?.oauth2){
+   authBusy=true;controls();status('Google認証の準備中…');
+   loadGIS().then(()=>status('準備完了。「Googleに接続」をもう一度押してください。')).catch(e=>status(e.message)).finally(()=>{authBusy=false;controls();});return;
+  }
+  authBusy=true;controls();status('Googleアカウントを選択してください。');
+  const fail=()=>{authBusy=false;status('Googleへの接続を中止、または認証に失敗しました。');controls();};
+  try{
+   const oauth=google.accounts.oauth2.initTokenClient({client_id:id,scope:D.SCOPE,include_granted_scopes:false,
+    callback:async res=>{
+     if(!res?.access_token||res.error||!String(res.scope||'').split(/\s+/).includes(D.SCOPE)){fail();return;}
+     // Keep the access token only in this page's memory.
+     token=res.access_token;expires=Date.now()+Math.max(0,Number(res.expires_in)||0)*1000-30000;
+     api=D.client(()=>Date.now()<expires?token:'');
+     try{
+      account=await api.about();
+      const prev=config.base?.account;
+      if(prev&&prev!==accountKey()&&!confirm('以前と違うGoogleアカウントです。このアカウントで同期を設定しますか？')){disconnect();return;}
+      $('driveAccount').textContent=account.emailAddress||account.displayName||'Googleアカウント接続済み';
+      otherTab=false;status('接続済み');$('driveSetup').open=false;
+     }catch(e){disconnect(e.message);return;}
+     finally{authBusy=false;controls();}
+     if(connected())sync(true);
+    },error_callback:fail});
+   oauth.requestAccessToken({prompt:'select_account'});
+  }catch(e){fail();}
+ };
+ function setConflict(reason,snap,heads,manual){
+  const sig=D.signature(heads)+'|'+snap.hash+'|'+accountKey();
+  if(!manual&&held===sig){status('同期を保留中');return;}
+  conflict={reason,hash:snap.hash,sig:D.signature(heads),account:accountKey(),heads};
+  const text=reason==='initial'?'クラウドにデータがありません。端末のデータを初回登録しますか？':reason==='missing'?'以前のクラウド履歴がありません。端末のデータで再作成する場合のみ採用してください。':reason==='first'?'クラウドに既存データがあります。どちらを使用するか選択してください。':'PCとスマホで別々に変更されたか、複数の同期履歴があります。採用する内容を選択してください。';
+  $('driveConflictText').textContent=text+'（採用しない側の内容は先にバックアップできます。）';
+  const select=$('driveChoice');select.replaceChildren();for(const r of heads){const o=document.createElement('option');o.value=r.rev;o.textContent=(r.created?new Date(r.created).toLocaleString('ja-JP'):'日時不明')+' '+(r.device||'端末');select.append(o);}
+  $('driveChoiceRow').hidden=!heads.length;$('driveUseCloud').hidden=!heads.length;$('driveConflict').hidden=false;status(heads.length>1?'競合あり':'同期の選択が必要');
+ }
+ $('driveHold').onclick=()=>{if(conflict)held=conflict.sig+'|'+conflict.hash+'|'+conflict.account;conflict=null;$('driveConflict').hidden=true;status('同期を保留中');};
+ $('driveUseLocal').onclick=()=>{if(conflict&&confirm('この端末の内容をクラウドに登録します。クラウドの以前の履歴は保持します。よろしいですか？'))sync(true,{type:'local',...conflict});};
+ $('driveUseCloud').onclick=()=>{if(conflict&&confirm('選択したクラウドの設定・画像で、この端末の内容を置き換えます。必要なら先に完全バックアップを保存してください。よろしいですか？'))sync(true,{type:'cloud',rev:$('driveChoice').value,...conflict});};
+ function available(){return !trainerBusy&&!fullTransferBusy&&!carryWorker&&!otherTab&&trainerGuide.isReady();}
+ function capture(){
+  if(!available())throw Error('他の処理が終わってから同期してください。');
+  pickImages.beginTransfer();
+  try{return {state:D.stateForSync(state),raw:JSON.stringify(state),storage:localStorage.getItem(STATEKEY),rows:pickImages.snapshotTransfer()};}
+  finally{pickImages.endTransfer(false);}
+ }
+ function sameRows(a,b){if(a.length!==b.length)return false;const map=new Map(a.map(r=>[r.id,r.blob]));return b.every(r=>map.get(r.id)===r.blob);}
+ function sameCapture(a,b){return a.raw===b.raw&&a.storage===b.storage&&sameRows(a.rows,b.rows);}
+ function record(rev,hash){config.base={account:accountKey(),rev,hash,at:new Date().toISOString()};persist();}
+ async function applyRemote(manifest,local,captured){
+  const next=prepareBackupState({format:'frienda-backup-v1',state:manifest.state},true);
+  if(!next)throw Error('クラウド設定を読み込めません。');completeState(next);
+  const incoming=await D.materialize(api,manifest,local,(n,t)=>status('画像を確認中 '+n+'/'+t));
+  if(!available())throw Error('別の処理中のため復元を中断しました。');
+  pickImages.beginTransfer();trainerBusy=true;
+  const main=document.querySelector('main'),oldInert=main?.inert;if(main)main.inert=true;
+  let refresh=false;
+  try{
+   const current={raw:JSON.stringify(state),storage:localStorage.getItem(STATEKEY),rows:pickImages.snapshotTransfer()};
+   if(!sameCapture(captured,current))throw Error('同期中に端末の内容が変わりました。再同期してください。');
+   const checked=await pickImages.validateTransfer(incoming.downloaded),validated=new Map(checked.map(r=>[r.id,r.blob]));
+   const rows=incoming.rows.map(r=>({id:r.id,blob:validated.get(r.id)||r.blob}));
+   // Credentials are not touched, even on cloud replacement.
+   await fullTransfer.replaceWithRollback([
+    {apply:()=>pickImages.replaceTransfer(rows),rollback:()=>pickImages.replaceTransfer(current.rows)},
+    {apply:()=>{if(otherTab||JSON.stringify(state)!==captured.raw||localStorage.getItem(STATEKEY)!==current.storage)throw Error('別の操作で設定が変わりました。');localStorage.setItem(STATEKEY,JSON.stringify(next));},rollback:()=>current.storage===null?localStorage.removeItem(STATEKEY):localStorage.setItem(STATEKEY,current.storage)}
+   ]);
+   state=next;refresh=true;finishRestoredState();clearCarry();carryStatus('');
+   // Fingerprint the normalized state actually applied to this device.
+   const applied=await D.snapshot(state,rows);return applied.hash;
+  }finally{
+   if(main)main.inert=oldInert;trainerBusy=false;pickImages.endTransfer(refresh);
+  }
+ }
+ async function sync(manual,resolution=null){
+  if(busy||authBusy||otherTab)return;
+  if(!connected()){if(token)disconnect('認証期限切れ。Googleに再接続してください。');return;}
+  if(!navigator.onLine){status('オフライン・端末に保存');return;}
+  if(!manual&&!config.auto)return;
+  if(!available()){if(manual)status('他の処理が終わってから同期してください。');else schedule(15000);return;}
+  busy=true;controls();clearTimeout(timer);timer=null;
+  try{
+   status('更新確認中…');
+   const captured=capture(),local=await D.snapshot(captured.state,captured.rows);
+   const g=D.graph(await api.list(D.REV)),heads=g.heads,sig=D.signature(heads);
+   let action=D.decision(base(),local.hash,heads);
+   if(resolution){
+    if(resolution.account!==accountKey()||resolution.hash!==local.hash||resolution.sig!==sig){setConflict(action,local,heads,true);throw Error('確認後に内容が変わりました。もう一度選択してください。');}
+    action=resolution.type==='local'?'push':'pull';
+   }else if(['initial','missing','first','conflict'].includes(action)){
+    setConflict(action,local,heads,manual);return;
+   }
+   if(action==='match'||action==='same'){
+    if(heads.length===1)record(heads[0].rev,local.hash);hideConflict();status('同期済み');return;
+   }
+   if(action==='push'){
+    const images=await D.uploadImages(api,local,(n,t)=>status('画像を同期中 '+n+'/'+t));
+    const result=await D.publish(api,local,heads.map(r=>r.rev),images,device(),sig);
+    record(result.rev,local.hash);
+    const after=D.graph(await api.list(D.REV));
+    if(after.heads.length!==1||after.heads[0].rev!==result.rev){status('他端末の更新を検出しました。再確認します。');schedule(1000);return;}
+    hideConflict();status('同期済み');return;
+   }
+   if(action==='pull'){
+    const selected=resolution?heads.find(r=>r.rev===resolution.rev):heads[0];
+    if(!selected)throw Error('選択したクラウド履歴が見つかりません。');
+    const m=await D.readRevision(api,selected);
+    const actual=await applyRemote(m,local,captured);
+    if(heads.length>1){
+     // Explicit resolution creates a new head referencing every competing
+     // revision; all older content remains recoverable on Drive.
+     const merged=await D.publish(api,{state:m.state,hash:m.hash},heads.map(r=>r.rev),m.images,device(),sig);
+     record(merged.rev,actual);
+    }else record(selected.rev,actual);
+    hideConflict();status('同期済み');return;
+   }
+  }catch(e){
+   if(e.auth)disconnect('認証期限切れ。Googleに再接続してください。');
+   else status(!navigator.onLine?'オフライン・端末に保存':e.message||'同期に失敗しました。');
+  }finally{busy=false;controls();if(config.auto&&connected()&&!otherTab)schedule(30000);}
+ }
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(token&&!connected())disconnect('認証期限切れ。Googleに再接続してください。');else schedule(1500);}});
+ window.addEventListener('online',()=>schedule(1500));
+ window.addEventListener('offline',()=>{if(token)status('オフライン・端末に保存');});
+ window.addEventListener('storage',e=>{if(e.key===STATEKEY&&e.newValue!==e.oldValue){otherTab=true;clearTimeout(timer);status('別タブで設定が変更されました。この画面を再読み込みしてください。');controls();}});
+ poll=setInterval(()=>{if(token&&!connected()&&!authBusy&&!busy)disconnect('認証期限切れ。Googleに再接続してください。');else if(connected()&&config.auto&&!document.hidden&&!busy&&!timer)schedule(1000);},60000);
+ controls();
+})();
 
 </script><script>
 (() => {

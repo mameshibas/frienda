@@ -197,3 +197,10 @@
 - 画像・設定に完全バックアップの保存/復元を追加。従来のZIP・所持JSON・サポチケJSONは変更なし。完全移行ファイル (.frienda) は所持/持参、優先度、育成、サポチケ、プロフィール、ピック/チケット画像、登録済みプロフィールの認証URLと裏面写真を含む。ファイル作成はユーザー操作と12文字以上のパスワード入力による。通常ZIPには認証URL・裏面写真を含めない。
 - Web Crypto AES-256-GCM、PBKDF2-SHA-256 600,000 iterations、ファイル毎の16-byte乱数saltと8-byte nonce prefix、レコード番号付き96-bit IV、header+番号をAADとして認証。メタデータも暗号化、画像は個別暗号化、全長・件数・ID・重複・サイズ・画像形式を検証。パスワード、認証情報、平文アーカイブを外部へ送信・保存しない。移行ファイルは最大170MB（ピック画像100MB、裏面最大12MB×5、メタデータ4MB）。忘れたパスワードは復旧不可。
 - 復元は全レコードの復号・検証とユーザーの置き換え確認後に実行。画像、認証用IndexedDBの各書き込みは単一transaction、最後にlocalStorageへ設定を保存。通常の失敗時は完了済みストアを巻き戻す。異なる保存領域を跨ぐためブラウザ強制終了・OS停止時の全体原子性は保証できない。先に復元先のバックアップを保存し、他のタブを閉じる。保存キー・DB名は維持。公開リポジトリに個人データを追加しない。端末間の自動同期・クラウドAPI連携は未実装。Google Drive/Files等で暗号化ファイルを手動共有できる。
+
+
+## Ver.26 Google Drive同期（初期設定が必要）
+- Google Identity Servicesのブラウザtoken model。OAuth Web application client IDを端末で入力。Google CloudでDrive APIを有効化、承認済みJavaScript生成元は https://mameshibas.github.io （パス不要）、必要に応じてOAuth同意画面のテストユーザーに本人を登録。両端末で同じクライアントID/Googleアカウントを使用。client IDは公開識別子で、client secret・アクセストークンはリポジトリに保存しない。トークンはページのメモリのみで、再起動/有効期限後はユーザー操作で再接続。外部GISスクリプトは接続操作時だけ読み込む。scopeは drive.appdata のみ。初回の同期方向は明示選択。
+- appDataFolderに通常の設定・所持・育成・サポチケ・プロフィール名・画像を保存。通常データは独自暗号化なし。登録画像はSHA-256で識別し、同じ内容を再アップロードしない。クラウドからの取得も手持ちの同じ画像を再利用する。QR認証URL・裏面写真はクラウドへ送らず、Ver.25の暗号化完全バックアップで移行。Google Driveのプライベート領域はE2E暗号化ではない。
+- immutableなリビジョンファイルに親リビジョンIDを記録。並行更新は分岐として残り、競合時に手動で端末/クラウドを選択する。アップロード直前にクラウド先頭を再確認する。履歴や画像を自動削除しない（クラウド容量・履歴数は増加しうる）。過去版の個別復元UIは未実装。同時編集の自動項目マージは未実装。オフライン時は端末内のみ。接続・表示中の自動同期、変更後・オンライン復帰時の同期、手動同期。同期中のローカル変更を検知し、復元は全データ検証後に画像DB/設定を更新、失敗時に巻き戻す。ブラウザ終了時の全体原子性や別タブの画像変更検出は保証しない。端末につき1タブを推奨。
+- Google公式: https://developers.google.com/workspace/drive/api/guides/appdata https://developers.google.com/identity/oauth2/web/guides/use-token-model https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid https://developers.google.com/workspace/drive/api/guides/manage-uploads 。
