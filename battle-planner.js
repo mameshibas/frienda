@@ -90,7 +90,10 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   // Equal-weight reference opponents, not area-specific encounter odds.
   const treasureRows=includeTreasure?treasureGuide.rows:[];
   const treasureHits=new Map(variants.map(p=>[p,treasureRows.map(t=>treasureGuide.raw(p[2],t[2]))]));
-  const earlyScale=new Map(variants.map(p=>[p,treasureRows.length?.4+.6*treasureHits.get(p).reduce((s,v)=>s+treasureGuide.factor(v),0)/treasureRows.length:1]));
+  const earlyTarget=Array.isArray(trainingOptions.earlyTargetTypes)&&trainingOptions.earlyTargetTypes.length?trainingOptions.earlyTargetTypes:null;
+  // An individual treasure matchup is an early-battle scenario, not a substitute
+  // for the ST that can appear later. Use the existing type proxy, not measured damage.
+  const earlyScale=new Map(variants.map(p=>[p,earlyTarget?.4+.6*treasureGuide.factor(treasureGuide.raw(p[2],earlyTarget)):treasureRows.length?.4+.6*treasureHits.get(p).reduce((s,v)=>s+treasureGuide.factor(v),0)/treasureRows.length:1]));
   const templates=new Map(),memo=new Map();
   function getTemplates(gs){
     const key=gs.join('');if(templates.has(key))return templates.get(key);
@@ -246,6 +249,11 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     if(t.length===slots){handle(t);return;}
     for(let i=start;i<=candidates.length-(slots-t.length);i++)visit(candidates,i+1,[...t,candidates[i]],handle);
   }
+  // The seed only supplies an incumbent; the full eligible search still runs.
+  if(Array.isArray(trainingOptions.seed)&&trainingOptions.seed.length===slots){
+    const seed=trainingOptions.seed.map(id=>eligible.find(p=>p[0]===id));
+    if(seed.every(Boolean)&&new Set(seed).size===slots){const v=evaluate(seed).value;if(Number.isFinite(v)){high=v;primary=seed.slice();}}
+  }
   if(slots)visit(eligible,0,[],t=>{
     if(upperBound(t,high)<high-1e-9)return;
     const v=evaluate(t).value;
@@ -285,7 +293,29 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     for(const out of primary){const team=primary.map(x=>x===out?p:x);if(upperBound(team,best.value)<best.value-1e-9)continue;const v=evaluate(team).value;if(v>best.value)best={value:v,out};}
     return best;
   }
-  if(trainingOptions.primaryOnly)return {primary,turns:plan.turns,assignedModes:plan.assignedModes,value:plan.value};
+  if(trainingOptions.primaryOnly){
+    const result={primary,turns:plan.turns,assignedModes:plan.assignedModes,value:plan.value};
+    if(trainingOptions.nearReserves&&primary.length===3){
+      // One strongest near-equivalent replacement per physical slot. No
+      // minimum quota by gimmick; keep only coverage-preserving alternatives.
+      const floor=plan.value*.95,alternatives=[];
+      for(const out of primary){
+        let best=null,high=floor-1e-9;
+        for(const p of pool){
+          if(primary.includes(p))continue;
+          const team=primary.map(x=>x===out?p:x);
+          if(!coverageSafe(team)||upperBound(team,high)<high-1e-9)continue;
+          const value=evaluate(team).value;
+          if(value+1e-9>=floor&&(!best||value>high+1e-9)){
+            high=value;best={id:p[0],out:out[0],value,ratio:plan.value>0?value/plan.value:1};
+          }
+        }
+        if(best)alternatives.push(best);
+      }
+      result.reserves=alternatives;
+    }
+    return result;
+  }
   const swapScores=new Map(pool.map(p=>[p,bestSwap(p)]));
   const remaining=pool.filter(p=>!primary.includes(p));
   remaining.sort((p,r)=>swapScores.get(r).value-swapScores.get(p).value);
