@@ -26,6 +26,7 @@ const soloBase=battlePlanner([t],[e],'cb',[],()=>1,false,false,pickStats,{},true
 assert.equal(soloTrained.value,soloBase.value);
 const ordinary=[...m];ordinary[3]='N';
 assert.equal(plan([m],[e]).value,plan([ordinary],[e]).value);
+assert.ok(plain.turns.slice(0,3).every(x=>!x.tired));
 assert.equal(pickStats[t[0]].speed,3);assert.equal(pickStats[t[0]].atk,116);assert.equal(pickStats[t[0]].spatk,60);
 const empty=plan([],[e]);assert.equal(empty.primary.length,0);
 // Three picks of one gimmick are valid; exactly one is assigned its effect.

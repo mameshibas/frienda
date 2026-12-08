@@ -159,12 +159,13 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
           return treasureRows.filter(t=>treasureGuide.raw(partner(p),t[2])>1).length;
         };
         // Repeating is a known roulette loss, but its damage is unknown.
-        // Prefer switching if another pick has at least the same matchup
-        // category and a usable move. Otherwise retain the best repeat.
+        // Unknown early opponent: prefer a fresh roulette. Once the matchup
+        // is known, prefer switching if the alternative has at least the
+        // same suitability; otherwise a repeat is still allowed.
         let candidates=assigned.slice().sort((p,z)=>score(z)-score(p)||Number(trained(z))-Number(trained(p))||Number(modeAt(z)!=='N')-Number(modeAt(p)!=='N')||partnerOpportunity(z)-partnerOpportunity(p)||stats[z[0]].attack-stats[p[0]].attack||p[0].localeCompare(z[0]));
         const top=candidates[0];
         if(top[0]===previous){
-          const alternative=candidates.find(p=>p[0]!==previous&&phaseSuitability(p)>0&&phaseSuitability(p)+1e-9>=phaseSuitability(top));
+          const alternative=candidates.find(p=>p[0]!==previous&&phaseSuitability(p)>0&&(early&&!earlyTarget||phaseSuitability(p)+1e-9>=phaseSuitability(top)));
           if(alternative)candidates=[alternative,...candidates.filter(p=>p!==alternative)];
         }
         const p=candidates[0],mode=modeAt(p),tired=p[0]===previous;
