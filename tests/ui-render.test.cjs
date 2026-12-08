@@ -9,15 +9,16 @@ const ids=[...html.slice(0,html.indexOf('<script src=')).matchAll(/\bid="([^"]+)
 const prefix=['xt-training.js','area-guide.js','treasure-guide.js','pick-stats.js','battle-planner.js','support-guide.js','trainer-guide.js'].map(read).join('\n');
 function boot(saved){
  const el=new Map(ids.map(id=>[id,{id,innerHTML:'',textContent:'',value:'',checked:false,hidden:false,open:false,disabled:false,dataset:{},style:{},classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},removeAttribute(){},close(){this.open=false;}}]));
- const document={getElementById:id=>el.get(id)||null,querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},hidden:false};
+ const events={};const document={getElementById:id=>el.get(id)||null,querySelectorAll:()=>[],querySelector:()=>null,addEventListener(type,fn){(events[type]??=[]).push(fn);},hidden:false};
  const storage=new Map(saved?[['frienda-xt3-v31',JSON.stringify(saved)]]:[]);
  const localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
  const app=new Function('document','window','localStorage','pickImages','friendaDrive','navigator','setInterval','setTimeout','clearTimeout',prefix+'\n'+main+'\nreturn {render,state,primary:()=>primary,chosen:()=>chosen,turnPlan:()=>turnPlan,showTab};')(document,{addEventListener(){},scrollTo(){}},localStorage,{thumb:()=>'',syncList(){},init(){}},{validClient:()=>true},{userAgent:'test',onLine:true},()=>0,()=>0,()=>{});
- return {app,el,storage};
+ return {app,el,storage,change(id,value){const target=el.get(id);target.value=value;for(const fn of events.change||[])fn({target});}};
 }
 const sample=[['3-1-013','ネギガナイト'],['3-1-017','ピクシー'],['3-1-018','ハカドッグ'],['3-1-020','ドンファン']].map(([id,name])=>({id,name,home:0,carry:1}));
 const saved={area:'ぬまち',focus:'all',scope:'carry',collection:sample,trainedXT:{'3-1-013':true}};
-const {app,el}=boot(saved);
+const {app,el,storage,change}=boot(saved);
+assert.equal(app.state.damageModel,'confirmed');assert.equal(el.get('damageModel').value,'confirmed');
 assert.equal(app.primary().length,3,'three starters');
 assert.ok(el.get('team').innerHTML.includes('XT未育成'),'untrained label');
 assert.ok(el.get('team').innerHTML.includes('XT育成済')||el.get('groups').innerHTML.includes('XT育成済'),'trained label');
@@ -28,6 +29,10 @@ assert.ok(el.get('matrix').innerHTML.includes('レシラム'),'matrix');
 for(const area of ['全エリア','どうくつ','けいこく']){
  app.state.area=area;app.render();assert.equal(app.primary().length,3);assert.ok(el.get('team').innerHTML.includes('XT'));
 }
+const collectionBefore=JSON.stringify(app.state.collection);
+change('damageModel','research');assert.equal(app.state.damageModel,'research');assert.equal(JSON.parse(storage.get('frienda-xt3-v31')).damageModel,'research');assert.equal(app.primary().length,3);assert.equal(JSON.stringify(app.state.collection),collectionBefore);
+assert.equal(boot({...saved,damageModel:'research'}).app.state.damageModel,'research');
+change('damageModel','confirmed');assert.equal(app.state.damageModel,'confirmed');assert.equal(JSON.stringify(app.state.collection),collectionBefore);
 for(const tab of ['owned','settings','guide']){app.showTab(tab);assert.equal(el.get('view-'+tab).hidden,false);}
 app.state.scope='carry';app.state.collection=[];app.render();assert.equal(app.primary().length,0);assert.ok(el.get('team').innerHTML.includes('候補なし'));
 console.log('UI initial render, XT labels, areas, tabs and empty carry smoke tests passed');

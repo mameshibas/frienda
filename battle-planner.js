@@ -1,9 +1,76 @@
+// Opt-in third-party reference data; not an audited arcade stat master.
+// Each row points to a transcription in research/damage-evidence.json.
+// Missing factors stay missing; no generic gimmick multiplier is inferred.
+const friendaDamageReferences=Object.freeze({
+"3-2-W02":{"source":"provided-pick-analysis-screens-20","image":1,"power":90,"accuracy":100,"megaAttack":226},
+"3-2-L01":{"source":"provided-pick-analysis-screens-20","image":2,"power":110,"accuracy":80,"trainedAttack":190},
+"2-5-008":{"source":"provided-pick-analysis-screens-20","image":3,"power":85,"accuracy":100,"megaAttack":203},
+"3-3-013":{"source":"provided-pick-analysis-screens-20","image":4,"power":80,"accuracy":100,"boostPower":130,"boostAccuracy":100,"trainedAttack":180},
+"3-1-003":{"source":"provided-pick-analysis-screens-20","image":5,"power":100,"accuracy":100,"megaAttack":198},
+"P-zeraora-300":{"source":"provided-pick-analysis-screens-20","image":6,"power":100,"accuracy":100,"megaAttack":179},
+"3-3-009":{"source":"provided-pick-analysis-screens-20","image":7,"power":100,"accuracy":100},
+"P-ogerpon-296":{"source":"provided-pick-analysis-screens-20","image":8,"power":100,"accuracy":100,"trainedAttack":170},
+"2-5-006":{"source":"provided-pick-analysis-screens-20","image":9,"power":120,"accuracy":100,"megaAttack":183},
+"3-3-011":{"source":"provided-pick-analysis-screens-20","image":10,"power":80,"accuracy":100,"boostPower":130,"boostAccuracy":100,"trainedAttack":180},
+"3-2-004":{"source":"provided-pick-analysis-screens-20","image":11,"power":90,"accuracy":100,"boostPower":130,"boostAccuracy":100},
+"3-3-015":{"source":"provided-pick-analysis-screens-20","image":12,"power":110,"accuracy":70,"megaAttack":148},
+"3-3-003":{"source":"provided-pick-analysis-screens-20","image":13,"power":120,"accuracy":100,"boostPower":140,"boostAccuracy":100},
+"2-3-007":{"source":"provided-pick-analysis-screens-20","image":14,"power":120,"accuracy":100,"megaAttack":205},
+"3-1-007":{"source":"provided-pick-analysis-screens-20","image":15,"power":100,"accuracy":100},
+"3-1-001":{"source":"provided-pick-analysis-screens-20","image":16,"power":85,"accuracy":100},
+"2-1-023":{"source":"provided-pick-analysis-screens-20","image":17,"power":95,"accuracy":100},
+"2-3-013":{"source":"provided-pick-analysis-screens-20","image":18,"power":95,"accuracy":100},
+"2-5-015":{"source":"provided-pick-analysis-screens-20","image":19,"power":80,"accuracy":100,"megaAttack":155},
+"3-1-019":{"source":"provided-pick-analysis-screens-20","image":20,"power":80,"accuracy":100,"boostPower":160,"boostAccuracy":100,"trainedAttack":185},
+"3-3-007":{"source":"provided-pick-analysis-screens-batch2-20","image":1,"power":80,"accuracy":100,"megaAttack":202},
+"2-3-006":{"source":"provided-pick-analysis-screens-batch2-20","image":2,"power":80,"accuracy":100,"megaAttack":200},
+"2-4-004":{"source":"provided-pick-analysis-screens-batch2-20","image":3,"power":120,"accuracy":100,"megaAttack":179},
+"2-5-003★":{"source":"provided-pick-analysis-screens-batch2-20","image":5,"power":120,"accuracy":100,"megaAttack":215},
+"3-3-010":{"source":"provided-pick-analysis-screens-batch2-20","image":6,"power":90,"accuracy":100,"boostPower":185,"boostAccuracy":100},
+"3-3-014":{"source":"provided-pick-analysis-screens-batch2-20","image":7,"power":90,"accuracy":100,"megaAttack":212},
+"3-1-002":{"source":"provided-pick-analysis-screens-batch2-20","image":8,"power":100,"accuracy":100,"megaAttack":242},
+"P-scizor-252":{"source":"provided-pick-analysis-screens-batch2-20","image":9,"power":80,"accuracy":100,"megaAttack":167},
+"3-1-016":{"source":"provided-pick-analysis-screens-batch2-20","image":10,"power":90,"accuracy":100},
+"2-2-004":{"source":"provided-pick-analysis-screens-batch2-20","image":11,"power":80,"accuracy":100,"megaAttack":179},
+"P-ogerpon-292":{"source":"provided-pick-analysis-screens-batch2-20","image":12,"power":100,"accuracy":100},
+"3-2-019":{"source":"provided-pick-analysis-screens-batch2-20","image":13,"power":100,"accuracy":80,"boostPower":180,"boostAccuracy":100},
+"3-3-019":{"source":"provided-pick-analysis-screens-batch2-20","image":14,"power":100,"accuracy":80,"trainedAttack":170},
+"3-2-W01":{"source":"provided-pick-analysis-screens-batch2-20","image":15,"power":80,"accuracy":100,"boostPower":130,"boostAccuracy":100},
+"3-2-W03":{"source":"provided-pick-analysis-screens-batch2-20","image":16,"power":90,"accuracy":100,"boostPower":195,"boostAccuracy":100},
+"3-3-004":{"source":"provided-pick-analysis-screens-batch2-20","image":17,"power":120,"accuracy":100,"boostPower":140,"boostAccuracy":100},
+"3-2-007":{"source":"provided-pick-analysis-screens-batch2-20","image":18,"power":120,"accuracy":100},
+"P-charizard-288":{"source":"provided-pick-analysis-screens-batch2-20","image":19,"power":120,"accuracy":100},
+"2-5-004★":{"source":"provided-pick-analysis-screens-batch2-20","image":20,"power":100,"accuracy":100,"boostPower":200,"boostAccuracy":100,"megaAttack":261},
+"3-1-L03":{"source":"provided-pick-analysis-screens-batch3-13","image":1,"power":100,"accuracy":100,"trainedAttack":211},
+"2-5-005":{"source":"provided-pick-analysis-screens-batch3-13","image":3,"power":80,"accuracy":100,"megaAttack":200},
+"2-5-009":{"source":"provided-pick-analysis-screens-batch3-13","image":4,"power":120,"accuracy":100},
+"3-1-009":{"source":"provided-pick-analysis-screens-batch3-13","image":5,"power":100,"accuracy":100,"boostPower":200,"boostAccuracy":100},
+"3-2-005":{"source":"provided-pick-analysis-screens-batch3-13","image":6,"power":120,"accuracy":100,"boostPower":140,"boostAccuracy":100},
+"2-5-010":{"source":"provided-pick-analysis-screens-batch3-13","image":7,"power":90,"accuracy":90,"boostPower":190,"boostAccuracy":100},
+"2-3-008":{"source":"provided-pick-analysis-screens-batch3-13","image":8,"power":80,"accuracy":100},
+"3-2-022":{"source":"provided-pick-analysis-screens-batch3-13","image":10,"power":80,"accuracy":100,"trainedAttack":155},
+"3-3-002":{"source":"provided-pick-analysis-screens-batch3-13","image":11,"power":150,"accuracy":90,"boostPower":150,"boostAccuracy":100},
+"3-2-001":{"source":"provided-pick-analysis-screens-batch3-13","image":12,"power":100,"accuracy":100},
+"P-terapagos-300":{"source":"provided-pick-analysis-screens-batch3-13","image":13,"power":120,"accuracy":100,"trainedAttack":150}
+});
+function friendaDamageModel(v){return v==='research'?'research':'confirmed';}
+function friendaReferenceRating(p,s,trained,active){
+ const r=friendaDamageReferences[p[0]];
+ if(!r)return s.attack;
+ let attack=trained&&r.trainedAttack>0?r.trainedAttack:s.attack;
+ if(active&&p[3]==='M'&&r.megaAttack>0)attack=r.megaAttack;
+ const power=active&&r.boostPower>0?r.boostPower:r.power;
+ const accuracy=trained?100:active&&r.boostPower>0?r.boostAccuracy:r.accuracy;
+ // 100 is only the index scale. Missing factors cause no adjustment.
+ return attack*(power>0?power/100:1)*(accuracy>0?accuracy/100:1);
+}
 /* Frienda stat/type recommendation; no measured damage formula.
  * Rules: https://pokemonfrienda.com/howto/9.html (repeat attack: no roulette, not prohibited)
  * https://pokemonfrienda.com/howto/13.html (Z first attack, once per play)
  * https://pokemonfrienda.com/howto/18.html (tag first attack)
  * Compatibility/coverage and phase weights are recommendation policy only.
- * Never infer move power, accuracy, roulette damage, gimmick or training attack increases.
+ * Confirmed mode never uses external firepower estimates. Research mode
+ * uses the explicitly sourced reference table above.
  */
 function friendaChooseOpening(best3,best4,best5,arrivals){
   let value=-Infinity,opening=-1,third=-1;
@@ -67,6 +134,7 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
     }
     return list;
   }
+  const research=friendaDamageModel(trainingOptions.damageModel)==='research';
   const mode=['balance','training'].includes(trainingOptions.mode)?trainingOptions.mode:'power';
   const priority=mode!=='power',completed=trainingOptions.completed??trainedXT;
   const growing=p=>avail(originals.get(p[0]))===1&&xtTraining.isEligible(p[0])&&completed[p[0]]!==true;
@@ -75,8 +143,10 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   // Use the registered normal-move attack or special attack, normalized
   // solely to keep the existing coverage scoring scale. Availability is a
   // preference, not a change to the pick's printed stats.
-  const q=new Map(variants.map(p=>[p,stats[p[0]].attack/150*({1:1,2:.96,0:.87}[avail(originals.get(p[0]))]??.87)]));
   const trained=p=>xtTraining.isEligible(p[0])&&trainedXT[p[0]]===true;
+  const rating=(p,active)=>(research?friendaReferenceRating(p,stats[p[0]],trained(p),active):stats[p[0]].attack)/150*({1:1,2:.96,0:.87}[avail(originals.get(p[0]))]??.87);
+  const q=new Map(variants.map(p=>[p,rating(p,false)]));
+  const boostQ=research?new Map(variants.map(p=>[p,rating(p,p[3]!=='N')])):q;
   const trainedCount=team=>team.filter(trained).length;
   // With no measured magnitude, an enabled trained status is an equal-score
   // preference only. No inferred +% or perfect hit-rate damage conversion.
@@ -95,6 +165,61 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   // for the ST that can appear later. Use the existing type proxy, not measured damage.
   const earlyScale=new Map(variants.map(p=>[p,earlyTarget?.4+.6*matchFactor(treasureGuide.raw(p[2],earlyTarget)):treasureRows.length?.4+.6*treasureHits.get(p).reduce((s,v)=>s+matchFactor(v),0)/treasureRows.length:1]));
   const earlyBase=new Map(variants.map(p=>[p,q.get(p)*earlyScale.get(p)]));
+  const earlyBoost=research?new Map(variants.map(p=>[p,boostQ.get(p)*earlyScale.get(p)])):earlyBase;
+  const lateBoost=research?new Map(variants.map(p=>[p,enemies.map(e=>boostQ.get(p)*matchup(p[2],e))])):lateValues;
+  // Feasible five-turn reference policy, not exact damage or exhaustive
+  // turn-order optimization. Early actions are shared until the ST appears.
+  function researchPlan(team,detail){
+    if(!team.length)return {value:0,turns:[],target:null,assignedModes:{}};
+    let target=enemies.findIndex(e=>e[0]===targetId);
+    if(target<0)target=weights.indexOf(Math.max(...weights));
+    const bonus=teamExtras(team).bonus;
+    let best=null;
+    for(const assigned of assignments(team)){
+      const n=assigned.length,gm=assigned.map(p=>p[3]),ep=assigned.map(p=>earlyBase.get(p)),eb=assigned.map(p=>earlyBoost.get(p)),
+        lp=enemies.map((_,j)=>assigned.map(p=>lateValues.get(p)[j])),lb=enemies.map((_,j)=>assigned.map(p=>lateBoost.get(p)[j])),
+        tr=assigned.map(p=>Number(trained(p))),hasNonOneShot=gm.some(g=>g!=='Z'&&g!=='B');
+      const activeAt=(i,t,first)=>gm[i]==='M'||gm[i]==='T'||gm[i]==='D'&&(first[i]<0||t-first[i]<3)||(gm[i]==='Z'||gm[i]==='B')&&first[i]<0;
+      function step(st,t,e,save,record){
+        const scores=e<0?ep:lp[e],boosted=e<0?eb:lb[e];
+        let top=-1,high=-Infinity;
+        const hold=save&&e<0&&hasNonOneShot;
+        for(let i=0;i<n;i++){
+          if(hold&&(gm[i]==='Z'||gm[i]==='B')&&st.first[i]<0)continue;
+          const v=activeAt(i,t,st.first)?boosted[i]:scores[i];
+          if(v>high+1e-9||Math.abs(v-high)<=1e-9&&(top===st.prev&&i!==st.prev||top>=0&&tr[i]>tr[top]&&i!==st.prev)){top=i;high=v;}
+        }
+        const g=activeAt(top,t,st.first)?gm[top]:'N';
+        if(record)record.push({turn:t+1,pick:originals.get(assigned[top][0]),mode:g,tired:st.prev===top});
+        if(st.first[top]<0)st.first[top]=t;
+        st.prev=top;return high;
+      }
+      for(const save of [false,true]){
+        if(save&&(!hasNonOneShot||!gm.some(g=>g==='Z'||g==='B')))continue;
+        const st={first:Array(n).fill(-1),prev:-1},prefix=[{first:st.first.slice(),prev:-1,value:0}],opening=detail?[]:null;
+        let value=0,early=0;
+        for(let t=0;t<4;t++){early+=step(st,t,-1,save,opening);prefix.push({first:st.first.slice(),prev:st.prev,value:early});}
+        for(const a of arrivals){
+          const len=a.turn-1,pr=prefix[len];value+=a.w*pr.value;
+          for(let e=0;e<enemies.length;e++){
+            const branch={first:pr.first.slice(),prev:pr.prev};let late=0;
+            for(let t=len;t<5;t++)late+=step(branch,t,e,false,null);
+            value+=a.w*weights[e]*1.45*late;
+          }
+        }
+        value+=bonus;
+        if(!best||value>best.value+1e-9){
+          if(!detail)best={value};
+          else{
+            const pr=prefix[3],branch={first:pr.first.slice(),prev:pr.prev},turns=opening.slice(0,3);
+            for(let t=3;t<5;t++)step(branch,t,target,false,turns);
+            best={value,turns,target:enemies[target]||null,assignedModes:Object.fromEntries(assigned.map(p=>[p[0],p[3]]))};
+          }
+        }
+      }
+    }
+    return best;
+  }
   function teamExtras(team){
     let coverage=0;
     for(let i=0;i<enemies.length;i++){let c=0,b=0;for(const p of team){const v=hits.get(p)[i];if(v)c++;if(v===2)b++;}
@@ -125,13 +250,14 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   const bestOf=(team,get)=>team.reduce((v,p)=>Math.max(v,get(p)),0);
   function upperBound(team,cut=-Infinity){
     if(!team.length)return 0;
-    const early=earlyTurns*bestOf(team,p=>earlyBase.get(p));
+    const early=earlyTurns*bestOf(team,p=>Math.max(earlyBase.get(p),earlyBoost.get(p)));
     let late=0;
-    for(let i=0;i<enemies.length;i++)late+=weights[i]*lateTurns*bestOf(team,p=>lateValues.get(p)[i]);
+    for(let i=0;i<enemies.length;i++)late+=weights[i]*lateTurns*bestOf(team,p=>Math.max(lateValues.get(p)[i],lateBoost.get(p)[i]));
     if(early+late+6.05<cut-1e-9)return -Infinity;
     return early+late+teamExtras(team).bonus;
   }
   function evaluate(team,detail=false){
+    if(research)return researchPlan(team,detail);
     const value=upperBound(team);
     if(!detail)return {value};
     if(!team.length)return {value,turns:[],target:null,assignedModes:{}};
@@ -193,7 +319,7 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   for(const p of pool){
     const k=p[3]+'|'+p[2]+'|'+partner(p);if(!frontier.has(k))frontier.set(k,[]);frontier.get(k).push(p);
   }
-  const keep=ps=>ps.filter((p,i)=>ps.filter((r,j)=>r!==p&&(q.get(r)>q.get(p)||q.get(r)===q.get(p)&&(Number(trained(r))>Number(trained(p))||trained(r)===trained(p)&&j<i))).length<3);
+  const keep=ps=>ps.filter((p,i)=>ps.filter((r,j)=>r!==p&&q.get(r)>=q.get(p)&&boostQ.get(r)>=boostQ.get(p)&&(q.get(r)>q.get(p)||boostQ.get(r)>boostQ.get(p)||Number(trained(r))>Number(trained(p))||trained(r)===trained(p)&&j<i)).length<3);
   const eligible=[...frontier.values()].flatMap(keep);
   const slots=Math.min(3,eligible.length);
   let primary=[],high=-Infinity;

@@ -3,7 +3,7 @@
  * The score model is heuristic, not measured cabinet damage.
  */
 function friendaCarryPlan(input,progress=()=>{},planner=battlePlanner){
- const {picks,enemies,areas,records,excluded=[],owned=[],prefs={},areaMode='balance',includeTreasure=true,useTraining=true,trainingMode='power',profiles=[{}],pair=false,expanded=true}=input;
+ const {picks,enemies,areas,records,excluded=[],owned=[],prefs={},areaMode='balance',includeTreasure=true,useTraining=true,trainingMode='power',damageModel='confirmed',profiles=[{}],pair=false,expanded=true}=input;
  const cap=96,rows=records.filter(r=>r.home+r.carry>0),byId=new Map(rows.map(r=>[r.id,r])),blocked=new Set(excluded);
  const supported=picks.filter(p=>Number.isFinite(pickStats[p[0]]?.attack)&&pickStats[p[0]].attack>0);
  const available=supported.filter(p=>byId.has(p[0])&&!blocked.has(p[0]));
@@ -63,7 +63,7 @@ function friendaCarryPlan(input,progress=()=>{},planner=battlePlanner){
  function run(pool,c,completed,mode,seed,nearReserves=false){
   const key=JSON.stringify([pool===available?'all':pool.map(p=>p[0]),c.es.map(e=>e[0]),c.focus,mode,profileKey(completed),nearReserves,c.earlyTypes||null]);
   if(caseCache.has(key))return caseCache.get(key);
-  const value=planner(pool,c.es,c.focus,owned,()=>1,false,false,pickStats,areaGuide.battleWeights(c.es.map(e=>e[0]),prefs,owned,areaMode),includeTreasure,useTraining?completed:{},{mode,completed,primaryOnly:true,nearReserves,earlyTargetTypes:c.earlyTypes,seed});
+  const value=planner(pool,c.es,c.focus,owned,()=>1,false,false,pickStats,areaGuide.battleWeights(c.es.map(e=>e[0]),prefs,owned,areaMode),includeTreasure,useTraining?completed:{},{mode,completed,damageModel:friendaDamageModel(damageModel),primaryOnly:true,nearReserves,earlyTargetTypes:c.earlyTypes,seed});
   caseCache.set(key,value);return value;
  }
  function teamIds(result){
@@ -114,5 +114,5 @@ function friendaCarryPlan(input,progress=()=>{},planner=battlePlanner){
  for(const [id] of ordered)if(next[id]&&required.get(id)>1&&total<cap){next[id]++;total++;}
  const missingScenarios=scenarios.filter(s=>Object.entries(s.required).some(([id,n])=>(next[id]||0)<n)||s.kind==='pair'&&s.paired.length<Math.min(3,available.length)).length;
  const legacyCount=legacy.size+preserved.reduce((n,r)=>n+r.carry,0);
- return {next,reasons:Object.fromEntries(freq),preserved:preserved.map(r=>r.id),unsupported:unsupported.map(r=>r.id),scenarios:scenarios.length,scenarioDetails:scenarios,legacyCount,legacyIds:[...legacy],missingScenarios,omitted:ordered.filter(([id])=>(next[id]||0)<(required.get(id)||1)).map(([id])=>id),available:available.length,profiles:states.length,pair,expanded};
+ return {next,reasons:Object.fromEntries(freq),preserved:preserved.map(r=>r.id),unsupported:unsupported.map(r=>r.id),scenarios:scenarios.length,scenarioDetails:scenarios,legacyCount,legacyIds:[...legacy],missingScenarios,omitted:ordered.filter(([id])=>(next[id]||0)<(required.get(id)||1)).map(([id])=>id),available:available.length,profiles:states.length,pair,expanded,damageModel:friendaDamageModel(damageModel)};
 }
