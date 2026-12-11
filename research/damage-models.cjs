@@ -13,7 +13,8 @@ function compare(read,d,model,targets='all'){
  if(d.format!=='frienda-carry-diagnostic-v1'||!Array.isArray(d.records)||!d.settings)throw Error('Expected a carry diagnostic JSON');
  const {P,E,areaGuide,battlePlanner,pickStats,xtTraining}=load(read,model);
  const s=d.settings,ids=new Set(d.records.filter(r=>r.home+r.carry>0&&!(s.excluded||[]).includes(r.id)).map(r=>r.id)),pool=P.filter(p=>ids.has(p[0]));
- const filter=targets==='all'?E:targets.split(',').map(id=>{const e=E.find(e=>e[0]===id);if(!e)throw Error('Unknown ST '+id);return e;});
+ const encounters=areaGuide.encounterEnemies(E,s.includeUB===true);
+ const filter=targets==='all'?encounters:targets.split(',').map(id=>{const e=encounters.find(e=>e[0]===id);if(!e)throw Error('Unknown ST '+id);return e;});
  const completed=xtTraining.normalize(s.profiles?.[0]?.trainedXT||{}),trained=s.useTraining?completed:{};
  const teams=[];
  for(const e of filter){

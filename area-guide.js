@@ -4,7 +4,23 @@
  * Beach/black Calyrex excluded due to conflicting reports.
  */
 const areaGuide=(()=>{
-  const main={et:'いせき',sc:'ジャングル',bl:'サバンナ',me:'けいこく'};
+  // Official XT3 announcement, 2026-12-11: 4 Wonder ST from 12/17.
+  // https://pokemonfrienda.com/event/e261211w/
+  // Enemy row [id,name,weaknesses,changedWeaknesses,defensiveTypes].
+  // Defensive types are original species types, pending cabinet verification.
+  const ubArea='しゅうらい！ウルトラビースト！';
+  const ubEnemies=[
+    ['ub-ni','ウツロイド',['じめん','みず','エスパー','はがね'],null,['いわ','どく']],
+    ['ub-bu','マッシブーン',['ひこう','ほのお','エスパー','フェアリー'],null,['むし','かくとう']],
+    ['ub-ph','フェローチェ',['ひこう','ほのお','エスパー','フェアリー'],null,['むし','かくとう']],
+    ['ub-xu','デンジュモク',['じめん'],null,['でんき']]
+  ];
+  const ubIds=ubEnemies.map(e=>e[0]);
+  const encounterEnemies=(base,enabled)=>enabled===true?[...base,...ubEnemies]:base;
+  // The official notice also permits other-area encounters, but publishes
+  // no area-specific pools or rates. Do not inflate each normal area's rank.
+  const encounterAreas=(base,enabled)=>enabled===true?{...base,[ubArea]:ubIds,'全エリア':[...base['全エリア'],...ubIds]}:base;
+  const main={et:'いせき',sc:'ジャングル',bl:'サバンナ',me:'けいこく',...Object.fromEntries(ubIds.map(id=>[id,ubArea]))};
   const uncertain=()=>false;
   const options=[
     ['auto','自動（所持状況）'],
@@ -60,5 +76,5 @@ const areaGuide=(()=>{
   function battleWeights(ids,prefs,owned,selectedMode){
     return Object.fromEntries(ids.map(id=>[id,selectedMode==='completion'?(owned.includes(id)?.85:1.25):interest[preference(id,prefs,owned)]]));
   }
-  return {main,uncertain,options,labels,modes,normalizePrefs,mode,preference,rank,battleWeights};
+  return {main,uncertain,options,labels,modes,normalizePrefs,mode,preference,rank,battleWeights,ubArea,ubEnemies,encounterEnemies,encounterAreas};
 })();

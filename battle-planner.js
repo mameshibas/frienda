@@ -332,6 +332,8 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   };
   const phases={et:[['どく','ドラゴン']],sn:[['ノーマル']],cw:[['エスパー','こおり']],cb:[['エスパー','ゴースト']],sc:[['くさ'],['くさ','ドラゴン']],bl:[['ほのお','かくとう']],sw:[['みず','じめん']],re:[['ほのお','ドラゴン'],['ほのお']],ze:[['でんき','ドラゴン'],['でんき']],me:[['エスパー']]};
   function matchup(move,e){
+    // UB rows carry the actual defensive typing, including double weaknesses.
+    if(Array.isArray(e[4]))return matchFactor(treasureGuide.raw(move,e[4]));
     const ph=phases[e[0]];
     if(!ph)return e[2].includes(move)?matchFactor(2):1;
     const raw=ts=>ts.reduce((m,t)=>{const [w,r,z]=types[t];return m*(z.includes(move)?0:w.includes(move)?2:r.includes(move)?.5:1)},1);

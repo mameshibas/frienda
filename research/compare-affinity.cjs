@@ -11,11 +11,12 @@ const {P,E,areaGuide,battlePlanner,pickStats,xtTraining}=new Function(['xt-train
 const d=JSON.parse(fs.readFileSync(process.argv[2],'utf8')),model=process.argv[3]||'current',target=process.argv[4]||'all';
 if(d.format!=='frienda-carry-diagnostic-v1'||!Array.isArray(d.records)||!d.settings)throw Error('Expected a carry diagnostic JSON');
 if(!['current','step-1.3','step-2'].includes(model))throw Error('Unknown research model');
-if(target!=='all'&&!E.some(e=>e[0]===target))throw Error('Unknown ST');
+const encounters=areaGuide.encounterEnemies(E,d.settings.includeUB===true);
+if(target!=='all'&&!encounters.some(e=>e[0]===target))throw Error('Unknown ST');
 const s=d.settings,ids=new Set(d.records.filter(r=>r.home+r.carry>0&&!s.excluded.includes(r.id)).map(r=>r.id)),pool=P.filter(p=>ids.has(p[0]));
 const completed=xtTraining.normalize(s.profiles?.[0]?.trainedXT||{}),trained=s.useTraining?completed:{};
 const teams=[];
-for(const e of E.filter(e=>target==='all'||e[0]===target)){
+for(const e of encounters.filter(e=>target==='all'||e[0]===target)){
  const result=battlePlanner(pool,[e],e[0],s.owned,()=>1,false,false,pickStats,areaGuide.battleWeights([e[0]],s.stPrefs,s.owned,s.areaMode),s.includeTreasure,trained,{mode:'power',completed,primaryOnly:true,researchAffinity:model});
  teams.push({target:e[0],name:e[1],team:result.primary.map(p=>({id:p[0],name:p[1],mode:result.assignedModes[p[0]]})),score:result.value});
 }

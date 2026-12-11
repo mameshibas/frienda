@@ -15,7 +15,7 @@ const validFile=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,200}$/.test(x);
 const validImageId=x=>typeof x==='string'&&/^([123]-[1-5]-(?:[WLF]?[0-9]{2,3})[★A]?|[PS]-[a-z0-9-]{1,70})$/.test(x);
 const validClient=x=>typeof x==='string'&&/^[0-9]+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(x);
 const enc=new TextEncoder();
-const stateKeys=['area','focus','unknown','normal','reserve','owned','avail','collection','scope','includeTreasure','useTraining','trainingMode','damageModel','trainedXT','supports','useSupport','trainers','trainerActive','areaMode','areaTarget','stPrefs'];
+const stateKeys=['area','focus','unknown','normal','reserve','owned','avail','collection','scope','includeTreasure','includeUB','useTraining','trainingMode','damageModel','trainedXT','supports','useSupport','trainers','trainerActive','areaMode','areaTarget','stPrefs'];
 function stateForSync(s){
  const o=Object.fromEntries(stateKeys.filter(k=>Object.hasOwn(s,k)).map(k=>[k,s[k]]));
  // Only normalized, non-credential trainer metadata. Never include a URL/photo

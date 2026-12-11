@@ -19,3 +19,6 @@ for(const m of models){
  }
 }
 console.log('Offline damage model tests passed');
+
+assert.equal(compare(read,{...d,settings:{...d.settings,includeUB:true}},'current','ub-ni,ub-bu').teams.length,2);
+assert.throws(()=>compare(read,d,'current','ub-ni'));
