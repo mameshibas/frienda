@@ -7,13 +7,14 @@ const read=n=>fs.readFileSync(path.resolve(__dirname,'..',n),'utf8');
 const html=read('index.html'),main=[...html.matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g)][0][1];
 const ids=[...html.slice(0,html.indexOf('<script src=')).matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 const prefix=['xt-training.js','area-guide.js','treasure-guide.js','pick-stats.js','battle-planner.js','support-guide.js','trainer-guide.js'].map(read).join('\n');
-function boot(saved){
+function boot(saved,imageIds=[]){
+ const images=new Set(imageIds);
  const el=new Map(ids.map(id=>[id,{id,innerHTML:'',textContent:'',value:'',checked:false,hidden:false,open:false,disabled:false,dataset:{},style:{},classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},removeAttribute(){},close(){this.open=false;}}]));
  const events={};const document={getElementById:id=>el.get(id)||null,querySelectorAll:()=>[],querySelector:()=>null,addEventListener(type,fn){(events[type]??=[]).push(fn);},hidden:false};
  const storage=new Map(saved?[['frienda-xt3-v31',JSON.stringify(saved)]]:[]);
  const localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
- const app=new Function('document','window','localStorage','pickImages','friendaDrive','navigator','setInterval','setTimeout','clearTimeout',prefix+'\n'+main+'\nreturn {render,state,primary:()=>primary,chosen:()=>chosen,turnPlan:()=>turnPlan,showTab,carryInput,carrySnapshot,prepareBackupState,renderCarryTest:d=>{carryDraft=d;renderCarryPreview();carryDraft=null;}};')(document,{addEventListener(){},scrollTo(){}},localStorage,{thumb:()=>'',syncList(){},init(){}},{validClient:()=>true},{userAgent:'test',onLine:true},()=>0,()=>0,()=>{});
- return {app,el,storage,change(id,value){const target=el.get(id);target.value=value;if(typeof value==='boolean')target.checked=value;for(const fn of events.change||[])fn({target});}};
+ const app=new Function('document','window','localStorage','pickImages','friendaDrive','navigator','setInterval','setTimeout','clearTimeout',prefix+'\n'+main+'\nreturn {render,state,primary:()=>primary,chosen:()=>chosen,turnPlan:()=>turnPlan,showTab,carryInput,carrySnapshot,prepareBackupState,renderCarryTest:d=>{carryDraft=d;carryKey=carrySnapshot();renderCarryPreview();},getDraft:()=>carryDraft,clearCarry};')(document,{addEventListener(){},scrollTo(){}},localStorage,{thumb:p=>images.has(p[0])?'<button type="button" class="pi-thumb" data-image-id="'+p[0]+'"><img src="blob:test" alt="test"></button>':'',syncList(){},init(){}},{validClient:()=>true},{userAgent:'test',onLine:true},()=>0,()=>0,()=>{});
+ return {app,el,storage,images,changeTarget(target){for(const fn of events.change||[])fn({target});},change(id,value){const target=el.get(id);target.value=value;if(typeof value==='boolean')target.checked=value;for(const fn of events.change||[])fn({target});}};
 }
 const sample=[['3-1-013','ネギガナイト'],['3-1-017','ピクシー'],['3-1-018','ハカドッグ'],['3-1-020','ドンファン']].map(([id,name])=>({id,name,home:0,carry:1}));
 const saved={area:'ぬまち',focus:'all',scope:'carry',collection:sample,trainedXT:{'3-1-013':true}};
@@ -41,7 +42,7 @@ console.log('UI initial render, XT labels, areas, tabs and empty carry smoke tes
 app.state.collection=[{id:'3-1-001',name:'ミュウツーX',home:0,carry:1},{id:'3-1-002',name:'ミュウツーY',home:1,carry:0}];
 const draft={damageModel:'research',next:{'3-1-001':0,'3-1-002':1},reasons:{'3-1-002':{power:0,focused:0,training:0,paired:0,treasure:0,future:0,reserve:2,reserveBestRatio:.985}},unsupported:[],preserved:[],excluded:[],omitted:[],scenarios:2,profiles:1,available:2,legacyCount:1,missingScenarios:0};
 app.renderCarryTest(draft);
-assert.ok(el.get('carryPreviewRows').innerHTML.includes('持参推薦対象外（現在持参中）'));
+assert.ok(el.get('carryPreviewRows').innerHTML.includes('倉庫入り（自宅保管へ） 1種・1枚'));
 assert.ok(el.get('carryPreviewRows').innerHTML.includes('自動選出なし'));
 assert.ok(el.get('carryPreviewRows').innerHTML.includes('98.5%'));
 assert.ok(!el.get('carryPreviewRows').innerHTML.includes('強化性能未評価'));
@@ -71,3 +72,50 @@ assert.ok(ub.app.state.owned.includes('ub-ni'));assert.equal(ub.app.state.stPref
 ub.change('includeUB',true);assert.ok(ub.app.state.owned.includes('ub-ni'));assert.equal(ub.app.state.stPrefs['ub-ni'],'high');
 assert.equal(JSON.stringify(ub.app.state.collection),oldCollection);assert.equal(JSON.parse(ub.storage.get('frienda-xt3-v31')).includeUB,true);
 console.log('UB toggle, area/target, persistence, carry input and restore tests passed');
+
+const reviewRows=[
+ {id:'3-1-001',name:'ミュウツーX',home:2,carry:0},
+ {id:'3-1-002',name:'ミュウツーY',home:1,carry:3},
+ {id:'3-1-009',name:'ソルガレオ',home:0,carry:1},
+ {id:'3-1-010',name:'ルナアーラ',home:2,carry:0},
+ {id:'P-custom-review',name:'手動登録',home:0,carry:1}
+];
+const review=boot({...saved,collection:reviewRows},['3-1-001','3-1-002','P-custom-review']);
+const beforeReview=JSON.stringify(review.app.state.collection);
+const plan={...draft,next:{'3-1-001':2,'3-1-002':1,'3-1-009':1,'3-1-010':0,'P-custom-review':1},unsupported:['P-custom-review'],preserved:['P-custom-review']};
+review.app.renderCarryTest(plan);
+const markup=()=>review.el.get('carryPreviewRows').innerHTML;
+const row=id=>markup().split('data-review-pick="'+id+'"')[1]?.split('data-review-pick=')[0]||'';
+assert.ok(markup().includes('追加で持参 1種・2枚'));
+assert.ok(markup().includes('倉庫入り（自宅保管へ） 1種・2枚'));
+assert.ok(markup().includes('持参維持（変更なし） 2種・2枚'));
+assert.ok(markup().includes('倉庫維持（変更なし） 1種・2枚'));
+assert.ok(markup().includes('data-carry-section="add" open'));
+assert.ok(markup().includes('data-carry-section="store" open'));
+assert.ok(!markup().includes('data-carry-section="keep-carry" open'));
+assert.ok(!markup().includes('data-carry-section="keep-home" open'));
+assert.ok(row('3-1-001').includes('＋2枚を持参')&&row('3-1-001').includes('0 → 2枚')&&row('3-1-001').includes('data-image-id="3-1-001"'));
+assert.ok(row('3-1-002').includes('2枚を倉庫へ')&&row('3-1-002').includes('3 → 1枚')&&row('3-1-002').includes('1 → 3枚'));
+assert.ok(row('3-1-009').includes('画像未登録'));
+assert.ok(row('P-custom-review').includes('data-image-id="P-custom-review"'));
+assert.ok(review.el.get('carryPreviewSummary').textContent.includes('追加 2・保管 2'));
+assert.equal(JSON.stringify(review.app.state.collection),beforeReview);
+review.changeTarget({id:'',dataset:{carryQuantity:'3-1-002'},value:'3'});
+assert.ok(!markup().includes('data-carry-section="store"'));
+assert.ok(markup().includes('持参維持（変更なし） 3種・5枚'));
+assert.ok(review.el.get('carryPreviewSummary').textContent.includes('追加 2・保管 0'));
+review.changeTarget({id:'',dataset:{carryChoice:'3-1-001'},checked:false});
+assert.ok(markup().includes('追加・倉庫入りはありません。'));
+assert.ok(!markup().includes('data-carry-section="add"'));
+assert.ok(markup().includes('倉庫維持（変更なし） 2種・4枚'));
+review.changeTarget({id:'',dataset:{carryChoice:'3-1-010'},checked:true});
+assert.ok(markup().includes('追加で持参 1種・1枚'));
+assert.ok(row('3-1-010').includes('画像未登録'));
+review.images.add('3-1-010');review.app.render();
+assert.ok(row('3-1-010').includes('data-image-id="3-1-010"'));
+assert.equal(JSON.stringify(review.app.state.collection),beforeReview);
+const invalid={id:'',dataset:{carryQuantity:'3-1-010'},value:'9'};review.changeTarget(invalid);
+assert.equal(invalid.value,1);assert.equal(review.app.getDraft().next['3-1-010'],1);
+review.app.state.collection[0].home=3;review.app.render();
+assert.equal(review.app.getDraft(),null);assert.equal(review.el.get('carryPreview').hidden,true);
+console.log('carry movement groups, quantities, thumbnails, edits and stale review tests passed');
