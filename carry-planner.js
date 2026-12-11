@@ -95,7 +95,7 @@ function friendaCarryPlan(input,progress=()=>{},planner=battlePlanner){
    for(const id of team){reason(id)[category]++;need(id);combined[id]=1;}
    for(const x of result.reserves||[]){
     if(!ids.has(x.id)||team.includes(x.id)||!Number.isFinite(x.ratio)||x.ratio<.95-1e-9)continue;
-    reason(x.id).reserve++;need(x.id);reserves.push(x);
+    const info=reason(x.id);info.reserve++;info.reserveBestRatio=Math.max(info.reserveBestRatio||0,x.ratio);need(x.id);reserves.push(x);
    }
   }
   if(!team.length)throw Error('所持ピックの評価に失敗しました。');
@@ -108,11 +108,13 @@ function friendaCarryPlan(input,progress=()=>{},planner=battlePlanner){
  for(const r of preserved)next[r.id]=r.carry;
  let total=preserved.reduce((sum,r)=>sum+r.carry,0);
  const tier=x=>x.power+x.training+x.focused>0?0:x.paired>0?1:x.treasure+x.future>0?2:3;
- const ordered=[...freq].sort(([a,x],[b,y])=>tier(x)-tier(y)||y.power-x.power||y.focused-x.focused||y.training-x.training||y.paired-x.paired||y.treasure-x.treasure||y.future-x.future||y.reserve-x.reserve||Number(byId.get(b).carry>0)-Number(byId.get(a).carry>0)||a.localeCompare(b));
- for(const [id] of ordered)if(total<cap){next[id]=1;total++;}
- // Only carry a second copy when an actual simultaneous-use scenario needs it.
+ const ordered=[...freq].sort(([a,x],[b,y])=>tier(x)-tier(y)||y.power-x.power||y.focused-x.focused||y.training-x.training||y.paired-x.paired||y.treasure-x.treasure||y.future-x.future||y.reserve-x.reserve||(y.reserveBestRatio||0)-(x.reserveBestRatio||0)||Number(byId.get(b).carry>0)-Number(byId.get(a).carry>0)||a.localeCompare(b));
+ // Reserve-only alternatives must not consume capacity needed by the
+ // actual primary/paired/early scenario picks (including a second copy).
+ for(const [id,info] of ordered)if(tier(info)<3&&total<cap){next[id]=1;total++;}
  for(const [id] of ordered)if(next[id]&&required.get(id)>1&&total<cap){next[id]++;total++;}
+ for(const [id,info] of ordered)if(tier(info)===3&&total<cap){next[id]=1;total++;}
  const missingScenarios=scenarios.filter(s=>Object.entries(s.required).some(([id,n])=>(next[id]||0)<n)||s.kind==='pair'&&s.paired.length<Math.min(3,available.length)).length;
  const legacyCount=legacy.size+preserved.reduce((n,r)=>n+r.carry,0);
- return {next,reasons:Object.fromEntries(freq),preserved:preserved.map(r=>r.id),unsupported:unsupported.map(r=>r.id),scenarios:scenarios.length,scenarioDetails:scenarios,legacyCount,legacyIds:[...legacy],missingScenarios,omitted:ordered.filter(([id])=>(next[id]||0)<(required.get(id)||1)).map(([id])=>id),available:available.length,profiles:states.length,pair,expanded,damageModel:friendaDamageModel(damageModel)};
+ return {next,reasons:Object.fromEntries(freq),preserved:preserved.map(r=>r.id),unsupported:unsupported.map(r=>r.id),excluded:rows.filter(r=>blocked.has(r.id)).map(r=>r.id),scenarios:scenarios.length,scenarioDetails:scenarios,legacyCount,legacyIds:[...legacy],missingScenarios,omitted:ordered.filter(([id])=>(next[id]||0)<(required.get(id)||1)).map(([id])=>id),available:available.length,profiles:states.length,pair,expanded,damageModel:friendaDamageModel(damageModel)};
 }

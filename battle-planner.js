@@ -613,22 +613,22 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   if(trainingOptions.primaryOnly){
     const result={primary,turns:plan.turns,assignedModes:plan.assignedModes,value:plan.value};
     if(trainingOptions.nearReserves&&primary.length===3){
-      // One strongest near-equivalent replacement per physical slot. No
-      // minimum quota by gimmick; keep only coverage-preserving alternatives.
-      const floor=plan.value*.95,alternatives=[];
+      // Keep each distinct coverage-preserving near-equivalent replacement.
+      // Multiple picks may be valid alternatives for the same physical slot.
+      // Retain only its best swap, not several appearances of the same pick.
+      const floor=plan.value*.95,byId=new Map();
       for(const out of primary){
-        let best=null,high=floor-1e-9;
         for(const p of pool){
           if(primary.includes(p))continue;
           const team=primary.map(x=>x===out?p:x);
-          if(!coverageSafe(team)||upperBound(team,high)<high-1e-9)continue;
+          if(!coverageSafe(team)||upperBound(team,floor)<floor-1e-9)continue;
           const value=evaluate(team).value;
-          if(value+1e-9>=floor&&(!best||value>high+1e-9)){
-            high=value;best={id:p[0],out:out[0],value,ratio:plan.value>0?value/plan.value:1};
-          }
+          if(value+1e-9<floor)continue;
+          const old=byId.get(p[0]);
+          if(!old||value>old.value+1e-9)byId.set(p[0],{id:p[0],out:out[0],value,ratio:plan.value>0?value/plan.value:1});
         }
-        if(best)alternatives.push(best);
       }
+      const alternatives=[...byId.values()].sort((a,b)=>b.value-a.value||a.id.localeCompare(b.id));
       result.reserves=alternatives;
     }
     return result;

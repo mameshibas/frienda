@@ -56,3 +56,17 @@ assert.equal(benefit.value,sameType.value); // unknown partner damage is not ass
 assert.equal(benefit.turns.filter(t=>t.mode==='B').length,1);
 assert.equal(vsGhost(normalTag,'ゴースト').value,vsGhost(normalTag,'でんき').value);
 console.log('battle planner regression tests passed');
+
+// More than one near-equivalent pick may replace a single slot.
+for(const damageModel of ['confirmed','research']){
+ const equalPicks=Array.from({length:6},(_,i)=>['fixture-'+i,'fixture '+i,'ゴースト','N',300,1]);
+ const equalStats=Object.fromEntries(equalPicks.map(p=>[p[0],{kind:'S',attack:150,hp:100,def:100,spdef:100}]));
+ const opts={mode:'power',primaryOnly:true,damageModel};
+ const args=[equalPicks,[e],e[0],[],()=>1,false,false,equalStats,{},false,{}];
+ const base=battlePlanner(...args,opts),expanded=battlePlanner(...args,{...opts,nearReserves:true});
+ assert.equal(JSON.stringify(base.primary),JSON.stringify(expanded.primary));
+ assert.equal(base.value,expanded.value);assert.equal(expanded.reserves.length,3);
+ assert.equal(new Set(expanded.reserves.map(x=>x.id)).size,3);
+ assert.ok(expanded.reserves.every(x=>x.ratio>=.95-1e-9&&!expanded.primary.some(p=>p[0]===x.id)));
+}
+console.log('multiple near-equivalent reserves tests passed');

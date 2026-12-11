@@ -19,3 +19,18 @@ assert.ok(Object.entries(b.next).every(([id,n])=>records.some(r=>r.id===id&&n>=0
 assert.equal(JSON.stringify(records),before);
 assert.ok(b.scenarioDetails.every(s=>s.reserves.every(x=>x.ratio>=.95-1e-9)));
 console.log('carry planner regression tests passed');
+
+assert.ok(b.scenarioDetails.every(s=>new Set(s.reserves.map(x=>x.id)).size===s.reserves.length));
+assert.ok(Object.values(b.reasons).filter(x=>x.reserve>0).every(x=>x.reserveBestRatio>=.95-1e-9));
+assert.ok(b.excluded.includes(picks[1][0]));
+// Simulate a full trunk with many qualifying alternates. Actual pair-use
+// copies must survive even when reserves would otherwise fill all slots.
+const {pickStats:master}=new Function(source('pick-stats.js')+'\nreturn {pickStats}')();
+const all=Object.keys(master).slice(0,110).map(id=>[id,id,'ゴースト','N',300,1]);
+const inventory=all.map((p,i)=>({id:p[0],home:i===0?2:1,carry:0}));
+const mocked=(pool,es,target,owned,avail,unknown,showReserve,stats,interest,treasure,trained,opts)=>({primary:pool.slice(0,3),turns:[],assignedModes:{},value:100,reserves:opts.nearReserves?pool.slice(3).map(p=>({id:p[0],ratio:.99,value:99,out:pool[2][0]})):[]});
+const crowded=friendaCarryPlan({picks:all,enemies:[['cb','黒バド',['ゴースト','あく'],null]],areas:{all:['cb']},records:inventory,pair:true,includeTreasure:false},()=>{},mocked);
+assert.equal(Object.values(crowded.next).reduce((a,b)=>a+b,0),96);
+assert.equal(crowded.next[all[0][0]],2);assert.equal(crowded.missingScenarios,0);
+assert.ok(crowded.omitted.length>0);assert.ok(crowded.scenarioDetails.every(s=>new Set(s.reserves.map(x=>x.id)).size===s.reserves.length));
+console.log('carry cap and pair-copy priority tests passed');

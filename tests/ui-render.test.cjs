@@ -12,7 +12,7 @@ function boot(saved){
  const events={};const document={getElementById:id=>el.get(id)||null,querySelectorAll:()=>[],querySelector:()=>null,addEventListener(type,fn){(events[type]??=[]).push(fn);},hidden:false};
  const storage=new Map(saved?[['frienda-xt3-v31',JSON.stringify(saved)]]:[]);
  const localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
- const app=new Function('document','window','localStorage','pickImages','friendaDrive','navigator','setInterval','setTimeout','clearTimeout',prefix+'\n'+main+'\nreturn {render,state,primary:()=>primary,chosen:()=>chosen,turnPlan:()=>turnPlan,showTab};')(document,{addEventListener(){},scrollTo(){}},localStorage,{thumb:()=>'',syncList(){},init(){}},{validClient:()=>true},{userAgent:'test',onLine:true},()=>0,()=>0,()=>{});
+ const app=new Function('document','window','localStorage','pickImages','friendaDrive','navigator','setInterval','setTimeout','clearTimeout',prefix+'\n'+main+'\nreturn {render,state,primary:()=>primary,chosen:()=>chosen,turnPlan:()=>turnPlan,showTab,renderCarryTest:d=>{carryDraft=d;renderCarryPreview();carryDraft=null;}};')(document,{addEventListener(){},scrollTo(){}},localStorage,{thumb:()=>'',syncList(){},init(){}},{validClient:()=>true},{userAgent:'test',onLine:true},()=>0,()=>0,()=>{});
  return {app,el,storage,change(id,value){const target=el.get(id);target.value=value;for(const fn of events.change||[])fn({target});}};
 }
 const sample=[['3-1-013','ネギガナイト'],['3-1-017','ピクシー'],['3-1-018','ハカドッグ'],['3-1-020','ドンファン']].map(([id,name])=>({id,name,home:0,carry:1}));
@@ -36,3 +36,14 @@ change('damageModel','confirmed');assert.equal(app.state.damageModel,'confirmed'
 for(const tab of ['owned','settings','guide']){app.showTab(tab);assert.equal(el.get('view-'+tab).hidden,false);}
 app.state.scope='carry';app.state.collection=[];app.render();assert.equal(app.primary().length,0);assert.ok(el.get('team').innerHTML.includes('候補なし'));
 console.log('UI initial render, XT labels, areas, tabs and empty carry smoke tests passed');
+
+// A supported but unselected gimmick pick must not be described as unevaluated.
+app.state.collection=[{id:'3-1-001',name:'ミュウツーX',home:0,carry:1},{id:'3-1-002',name:'ミュウツーY',home:1,carry:0}];
+const draft={damageModel:'research',next:{'3-1-001':0,'3-1-002':1},reasons:{'3-1-002':{power:0,focused:0,training:0,paired:0,treasure:0,future:0,reserve:2,reserveBestRatio:.985}},unsupported:[],preserved:[],excluded:[],omitted:[],scenarios:2,profiles:1,available:2,legacyCount:1,missingScenarios:0};
+app.renderCarryTest(draft);
+assert.ok(el.get('carryPreviewRows').innerHTML.includes('持参推薦対象外（現在持参中）'));
+assert.ok(el.get('carryPreviewRows').innerHTML.includes('自動選出なし'));
+assert.ok(el.get('carryPreviewRows').innerHTML.includes('98.5%'));
+assert.ok(!el.get('carryPreviewRows').innerHTML.includes('強化性能未評価'));
+assert.ok(!el.get('carryProgress').textContent.includes('強化性能未評価'));
+console.log('carry preview label and reserve ratio tests passed');
