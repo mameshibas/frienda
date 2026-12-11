@@ -113,8 +113,39 @@ function friendaCarryPlan(input,progress=()=>{},planner=battlePlanner){
  // actual primary/paired/early scenario picks (including a second copy).
  for(const [id,info] of ordered)if(tier(info)<3&&total<cap){next[id]=1;total++;}
  for(const [id] of ordered)if(next[id]&&required.get(id)>1&&total<cap){next[id]++;total++;}
- for(const [id,info] of ordered)if(tier(info)===3&&total<cap){next[id]=1;total++;}
+ // Cover distinct attack roles, not every similar-scoring pick.
+ const roles=new Map();
+ for(const [i,s] of scenarios.entries()){
+  for(const candidate of s.reserves){
+   for(const swap of candidate.swaps??[candidate]){
+    if(!s.team.includes(swap.out)||!Number.isFinite(swap.ratio)||swap.ratio<.95-1e-9)continue;
+    for(const role of swap.roles??[]){
+     if(!Number.isFinite(role.powerRatio)||role.powerRatio<.95-1e-9)continue;
+     const key=i+'|'+swap.out+'|'+role.phase;
+     if(!roles.has(key))roles.set(key,new Map());
+     roles.get(key).set(candidate.id,{ratio:swap.ratio,powerRatio:role.powerRatio});
+    }
+   }
+  }
+ }
+ // A carried substitute is adequate only if near the best for this role.
+ for(const options of roles.values()){
+  const bestPower=Math.max(...Array.from(options.values(),x=>x.powerRatio));
+  for(const [id,quality] of options)if(quality.powerRatio<bestPower*.95-1e-9)options.delete(id);
+ }
+ const outstanding=new Map([...roles].filter(([key,options])=>!Array.from(options.keys()).some(id=>next[id]>0)));
+ while(outstanding.size&&total<cap){
+  const benefits=new Map();
+  for(const options of outstanding.values())for(const [id,quality] of options){
+   if(next[id]||!ids.has(id))continue;
+   const x=benefits.get(id)||{count:0,power:0,team:0};x.count++;x.power+=quality.powerRatio;x.team+=quality.ratio;benefits.set(id,x);
+  }
+  const best=[...benefits].sort(([a,x],[b,y])=>y.count-x.count||y.power/y.count-x.power/x.count||y.team/y.count-x.team/x.count||Number(byId.get(b).carry>0)-Number(byId.get(a).carry>0)||a.localeCompare(b))[0];
+  if(!best)break;
+  const [id]=best;next[id]=1;total++;
+  for(const [key,options] of outstanding)if(options.has(id))outstanding.delete(key);
+ }
  const missingScenarios=scenarios.filter(s=>Object.entries(s.required).some(([id,n])=>(next[id]||0)<n)||s.kind==='pair'&&s.paired.length<Math.min(3,available.length)).length;
  const legacyCount=legacy.size+preserved.reduce((n,r)=>n+r.carry,0);
- return {next,reasons:Object.fromEntries(freq),preserved:preserved.map(r=>r.id),unsupported:unsupported.map(r=>r.id),excluded:rows.filter(r=>blocked.has(r.id)).map(r=>r.id),scenarios:scenarios.length,scenarioDetails:scenarios,legacyCount,legacyIds:[...legacy],missingScenarios,omitted:ordered.filter(([id])=>(next[id]||0)<(required.get(id)||1)).map(([id])=>id),available:available.length,profiles:states.length,pair,expanded,damageModel:friendaDamageModel(damageModel)};
+ return {next,reasons:Object.fromEntries(freq),preserved:preserved.map(r=>r.id),unsupported:unsupported.map(r=>r.id),excluded:rows.filter(r=>blocked.has(r.id)).map(r=>r.id),scenarios:scenarios.length,scenarioDetails:scenarios,legacyCount,legacyIds:[...legacy],missingScenarios,omitted:ordered.filter(([id,info])=>tier(info)<3&&(next[id]||0)<(required.get(id)||1)).map(([id])=>id),redundantReserves:ordered.filter(([id,info])=>tier(info)===3&&!next[id]).map(([id])=>id),reserveRoles:roles.size,uncoveredReserveRoles:outstanding.size,available:available.length,profiles:states.length,pair,expanded,damageModel:friendaDamageModel(damageModel)};
 }

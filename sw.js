@@ -1,5 +1,5 @@
-const CACHE = 'frienda-guide-v38-carry-reserves';
-const FILES = ['./', './index.html', './pick-images.js?v=4', './pick-stats.js?v=11', './xt-training.js?v=6', './area-guide.js?v=2', './treasure-guide.js?v=2', './battle-planner.js?v=16', './carry-planner.js?v=6', './carry-worker.js?v=10', './support-guide.js?v=4', './vendor/jsQR.js?v=1', './trainer-guide.js?v=2', './full-transfer.js?v=1', './drive-sync.js?v=2', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'frienda-guide-v39-effective-reserves';
+const FILES = ['./', './index.html', './pick-images.js?v=4', './pick-stats.js?v=11', './xt-training.js?v=6', './area-guide.js?v=2', './treasure-guide.js?v=2', './battle-planner.js?v=17', './carry-planner.js?v=7', './carry-worker.js?v=11', './support-guide.js?v=4', './vendor/jsQR.js?v=1', './trainer-guide.js?v=2', './full-transfer.js?v=1', './drive-sync.js?v=2', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache =>
     cache.addAll(FILES.map(url => new Request(url, {cache:'reload'})))

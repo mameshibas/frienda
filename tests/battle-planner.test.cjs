@@ -57,7 +57,7 @@ assert.equal(benefit.turns.filter(t=>t.mode==='B').length,1);
 assert.equal(vsGhost(normalTag,'ゴースト').value,vsGhost(normalTag,'でんき').value);
 console.log('battle planner regression tests passed');
 
-// More than one near-equivalent pick may replace a single slot.
+// Equivalent team scores alone must not force unused reserves.
 for(const damageModel of ['confirmed','research']){
  const equalPicks=Array.from({length:6},(_,i)=>['fixture-'+i,'fixture '+i,'ゴースト','N',300,1]);
  const equalStats=Object.fromEntries(equalPicks.map(p=>[p[0],{kind:'S',attack:150,hp:100,def:100,spdef:100}]));
@@ -65,8 +65,12 @@ for(const damageModel of ['confirmed','research']){
  const args=[equalPicks,[e],e[0],[],()=>1,false,false,equalStats,{},false,{}];
  const base=battlePlanner(...args,opts),expanded=battlePlanner(...args,{...opts,nearReserves:true});
  assert.equal(JSON.stringify(base.primary),JSON.stringify(expanded.primary));
- assert.equal(base.value,expanded.value);assert.equal(expanded.reserves.length,3);
- assert.equal(new Set(expanded.reserves.map(x=>x.id)).size,3);
- assert.ok(expanded.reserves.every(x=>x.ratio>=.95-1e-9&&!expanded.primary.some(p=>p[0]===x.id)));
+ assert.equal(base.value,expanded.value);assert.ok(expanded.reserves.length<=3);
+ assert.equal(new Set(expanded.reserves.map(x=>x.id)).size,expanded.reserves.length);
+ assert.ok(expanded.reserves.every(x=>x.ratio>=.95-1e-9&&!expanded.primary.some(p=>p[0]===x.id)&&x.swaps.every(s=>s.roles.length&&s.roles.every(r=>r.powerRatio>=.95-1e-9))));
+ const weakPick=['fixture-weak','Weak','ゴースト','N',300,1];
+ const weakStats={...equalStats,[weakPick[0]]:{kind:'S',attack:1,hp:100,def:100,spdef:100}};
+ const withWeak=battlePlanner([...equalPicks,weakPick],[e],e[0],[],()=>1,false,false,weakStats,{},false,{}, {...opts,nearReserves:true});
+ assert.ok(!withWeak.reserves.some(x=>x.id===weakPick[0]));
 }
-console.log('multiple near-equivalent reserves tests passed');
+console.log('active-role reserve tests passed');

@@ -401,7 +401,7 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
         tr=assigned.map(p=>Number(trained(p))),hasNonOneShot=gm.filter(g=>g!=='Z'&&g!=='B').length>=2,
         earlySuit=assigned.map(p=>earlyScale.get(p)),lateSuit=enemies.map(e=>assigned.map(p=>matchup(p[2],e)));
       const activeAt=(i,t,first)=>gm[i]==='M'||gm[i]==='T'||gm[i]==='D'&&(first[i]<0||t-first[i]<3)||(gm[i]==='Z'||gm[i]==='B')&&first[i]<0;
-      function step(st,t,e,save,record){
+      function step(st,t,e,save,record,used){
         const scores=e<0?ep:lp[e],boosted=e<0?eb:lb[e];
         let top=-1,high=-Infinity;
         const hold=save&&e<0&&hasNonOneShot; // Reserve only if two other picks can alternate.
@@ -425,19 +425,21 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
         }
         const g=activeAt(top,t,st.first)?gm[top]:'N';
         if(record)record.push({turn:t+1,pick:originals.get(assigned[top][0]),mode:g,tired:st.prev===top});
+        if(used&&high>0){const byPhase=used[assigned[top][0]]??={};byPhase[e]=Math.max(byPhase[e]||0,high);}
         if(st.first[top]<0)st.first[top]=t;
         st.prev=top;return high;
       }
       for(const save of [false,true]){
         if(save&&(!hasNonOneShot||!gm.some(g=>g==='Z'||g==='B')))continue;
         const st={first:Array(n).fill(-1),prev:-1},prefix=[{first:st.first.slice(),prev:-1,value:0}],opening=detail?[]:null;
+        const used=detail?Object.create(null):null;
         let value=0,early=0;
-        for(let t=0;t<4;t++){early+=step(st,t,-1,save,opening);prefix.push({first:st.first.slice(),prev:st.prev,value:early});}
+        for(let t=0;t<4;t++){early+=step(st,t,-1,save,opening,used);prefix.push({first:st.first.slice(),prev:st.prev,value:early});}
         for(const a of arrivals){
           const len=a.turn-1,pr=prefix[len];value+=a.w*pr.value;
           for(let e=0;e<enemies.length;e++){
             const branch={first:pr.first.slice(),prev:pr.prev};let late=0;
-            for(let t=len;t<5;t++)late+=step(branch,t,e,false,null);
+            for(let t=len;t<5;t++)late+=step(branch,t,e,false,null,weights[e]>0?used:null);
             value+=a.w*weights[e]*1.45*late;
           }
         }
@@ -447,7 +449,7 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
           else{
             const pr=prefix[3],branch={first:pr.first.slice(),prev:pr.prev},turns=opening.slice(0,3);
             for(let t=3;t<5;t++)step(branch,t,target,false,turns);
-            best={value,turns,target:enemies[target]||null,assignedModes:Object.fromEntries(assigned.map(p=>[p[0],p[3]]))};
+            best={value,turns,attackRoles:used,target:enemies[target]||null,assignedModes:Object.fromEntries(assigned.map(p=>[p[0],p[3]]))};
           }
         }
       }
@@ -613,19 +615,35 @@ const battlePlanner = function battlePlanner(picks,enemies,targetId,owned,avail,
   if(trainingOptions.primaryOnly){
     const result={primary,turns:plan.turns,assignedModes:plan.assignedModes,value:plan.value};
     if(trainingOptions.nearReserves&&primary.length===3){
-      // Keep each distinct coverage-preserving near-equivalent replacement.
-      // Multiple picks may be valid alternatives for the same physical slot.
-      // Retain only its best swap, not several appearances of the same pick.
-      const floor=plan.value*.95,byId=new Map();
+      // Require actual attack roles, not just an almost unchanged team score.
+      const roleScores=detail=>{
+        if(detail.attackRoles)return detail.attackRoles;
+        const target=enemies.findIndex(e=>e[0]===detail.target?.[0]),scores=Object.create(null);
+        for(const t of detail.turns){
+          const phase=t.turn<=3||target<0?-1:target;
+          const v=phase<0?earlyBase.get(t.pick):lateValues.get(t.pick)[phase];
+          if(v>0){const byPhase=scores[t.pick[0]]??={};byPhase[phase]=Math.max(byPhase[phase]||0,v);}
+        }
+        return scores;
+      };
+      const active=roleScores(plan),floor=plan.value*.95,byId=new Map();
       for(const out of primary){
+        const originalRoles=active[out[0]];
+        if(!originalRoles)continue;
         for(const p of pool){
           if(primary.includes(p))continue;
           const team=primary.map(x=>x===out?p:x);
           if(!coverageSafe(team)||upperBound(team,floor)<floor-1e-9)continue;
-          const value=evaluate(team).value;
+          const alternative=evaluate(team,true),value=alternative.value;
           if(value+1e-9<floor)continue;
-          const old=byId.get(p[0]);
-          if(!old||value>old.value+1e-9)byId.set(p[0],{id:p[0],out:out[0],value,ratio:plan.value>0?value/plan.value:1});
+          const replacementRoles=roleScores(alternative)[p[0]];
+          if(!replacementRoles)continue;
+          const roles=Object.entries(originalRoles).filter(([phase,v])=>replacementRoles[phase]>=v*.95-1e-9).map(([phase,v])=>({phase:Number(phase),powerRatio:replacementRoles[phase]/v}));
+          if(!roles.length)continue;
+          const ratio=plan.value>0?value/plan.value:1;
+          const old=byId.get(p[0]),swap={out:out[0],value,ratio,roles};
+          if(!old)byId.set(p[0],{id:p[0],...swap,swaps:[swap]});
+          else{old.swaps.push(swap);if(value>old.value+1e-9)Object.assign(old,swap);}
         }
       }
       const alternatives=[...byId.values()].sort((a,b)=>b.value-a.value||a.id.localeCompare(b.id));
