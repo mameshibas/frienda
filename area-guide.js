@@ -49,6 +49,8 @@ const areaGuide=(()=>{
       const entries=ids.map(id=>({id,pref:preference(id,prefs,owned),uncertain:uncertain(name,id),main:main[id]===name,missing:!owned.includes(id)}));
       const sum=fn=>entries.reduce((a,x)=>a+fn(x),0);
       const desired=entries.filter(x=>x.pref==='high'||x.pref==='want');
+      const high=entries.filter(x=>x.pref==='high');
+      const highMain=high.filter(x=>x.main&&!x.uncertain).length;
       const welcome=entries.filter(x=>x.pref==='welcome');
       const avoided=entries.filter(x=>x.pref==='avoid');
       const weight=x=>x.uncertain?.5:1;
@@ -58,18 +60,23 @@ const areaGuide=(()=>{
       const missingScore=sum(x=>x.missing?weight(x):0);
       const targetEntry=entries.find(x=>x.id===target);
       const targetLevel=targetEntry?(targetEntry.uncertain?1:targetEntry.main?3:2):0;
-      return {name,index,entries,desired,welcome,avoided,balance,missingScore,targetLevel,mainEntries:entries.filter(x=>x.main),confirmed:entries.filter(x=>!x.uncertain).length,possible:entries.filter(x=>x.uncertain).length};
+      return {name,index,entries,desired,high,highMain,welcome,avoided,balance,missingScore,targetLevel,mainEntries:entries.filter(x=>x.main),confirmed:entries.filter(x=>!x.uncertain).length,possible:entries.filter(x=>x.uncertain).length};
     });
     const secondary=(a,b)=>b.balance-a.balance||a.avoided.length-b.avoided.length||b.missingScore-a.missingScore||b.confirmed-a.confirmed||a.index-b.index;
     rows.sort((a,b)=>{
-      if(selectedMode==='avoid')return Number(a.avoided.length>0)-Number(b.avoided.length>0)||a.avoided.length-b.avoided.length||secondary(a,b);
-      if(selectedMode==='completion')return b.missingScore-a.missingScore||a.avoided.length-b.avoided.length||secondary(a,b);
+      // Explicit single-target mode always wins; completion remains a separate goal.
       if(selectedMode==='target')return b.targetLevel-a.targetLevel||a.avoided.filter(x=>x.id!==target).length-b.avoided.filter(x=>x.id!==target).length||secondary(a,b);
+      if(selectedMode==='completion')return b.missingScore-a.missingScore||a.avoided.length-b.avoided.length||secondary(a,b);
+      // "Most wanted" is a deliberate exception to duplicate avoidance, not a
+      // guessed encounter rate. Automatic/want preferences do not override it.
+      const highOrder=b.high.length-a.high.length||b.highMain-a.highMain;
+      if(highOrder)return highOrder;
+      if(selectedMode==='avoid')return Number(a.avoided.length>0)-Number(b.avoided.length>0)||a.avoided.length-b.avoided.length||secondary(a,b);
       return secondary(a,b);
     });
     let n=0;
     return rows.map(row=>{
-      const eligible=selectedMode==='avoid'?row.avoided.length===0:selectedMode==='target'?row.targetLevel>0:true;
+      const eligible=selectedMode==='avoid'?(row.high.length>0||row.avoided.length===0):selectedMode==='target'?row.targetLevel>0:true;
       return {...row,rank:eligible?++n:null};
     });
   }

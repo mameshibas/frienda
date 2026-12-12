@@ -13,7 +13,7 @@ function boot(saved,imageIds=[]){
  const events={};const document={getElementById:id=>el.get(id)||null,querySelectorAll:()=>[],querySelector:()=>null,addEventListener(type,fn){(events[type]??=[]).push(fn);},hidden:false};
  const storage=new Map(saved?[['frienda-xt3-v31',JSON.stringify(saved)]]:[]);
  const localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
- const app=new Function('document','window','localStorage','pickImages','friendaDrive','navigator','setInterval','setTimeout','clearTimeout',prefix+'\n'+main+'\nreturn {render,state,primary:()=>primary,chosen:()=>chosen,turnPlan:()=>turnPlan,showTab,carryInput,carrySnapshot,prepareBackupState,renderPickAddCatalog,renderCarryTest:d=>{carryDraft=d;carryKey=carrySnapshot();renderCarryPreview();},getDraft:()=>carryDraft,clearCarry};')(document,{addEventListener(){},scrollTo(){}},localStorage,{thumb:p=>images.has(p[0])?'<button type="button" class="pi-thumb" data-image-id="'+p[0]+'"><img src="blob:test" alt="test"></button>':'',syncList(){},init(){}},{validClient:()=>true},{userAgent:'test',onLine:true},()=>0,()=>0,()=>{});
+ const app=new Function('document','window','localStorage','pickImages','friendaDrive','navigator','setInterval','setTimeout','clearTimeout',prefix+'\n'+main+'\nreturn {render,state,primary:()=>primary,chosen:()=>chosen,turnPlan:()=>turnPlan,showTab,carryInput,carrySnapshot,prepareBackupState,areaRanks:()=>areaGuide.rank(enabledAreas(),state.stPrefs,state.owned,state.areaMode,state.areaTarget),renderPickAddCatalog,renderCarryTest:d=>{carryDraft=d;carryKey=carrySnapshot();renderCarryPreview();},getDraft:()=>carryDraft,clearCarry};')(document,{addEventListener(){},scrollTo(){}},localStorage,{thumb:p=>images.has(p[0])?'<button type="button" class="pi-thumb" data-image-id="'+p[0]+'"><img src="blob:test" alt="test"></button>':'',syncList(){},init(){}},{validClient:()=>true},{userAgent:'test',onLine:true},()=>0,()=>0,()=>{});
  return {app,el,storage,images,click(dataset,id=''){const target={id,dataset,closest:()=>target};for(const fn of events.click||[])fn({target});},changeTarget(target){for(const fn of events.change||[])fn({target});},change(id,value){const target=el.get(id);target.value=value;if(typeof value==='boolean')target.checked=value;for(const fn of events.change||[])fn({target});}};
 }
 const sample=[['3-1-013','ネギガナイト'],['3-1-017','ピクシー'],['3-1-018','ハカドッグ'],['3-1-020','ドンファン']].map(([id,name])=>({id,name,home:0,carry:1}));
@@ -190,3 +190,25 @@ catEl('newPickId').value='P-custom-123';catEl('newPickName').value='未登録ピ
 catalog.click({},'collectionAdd');assert.equal(catRow('P-custom-123').home,1);
 assert.equal(JSON.parse(catalog.storage.get('frienda-xt3-v31')).collection.length,2);
 console.log('catalog search, wave filter, pick preview, registration, duplicates and manual fallback tests passed');
+
+const preferred=boot({...saved,area:'ぬまち',areaMode:'avoid',owned:['ze'],stPrefs:{ze:'avoid',cb:'auto',cw:'auto'}});
+const ranks=()=>preferred.app.areaRanks(),areaRow=n=>ranks().find(x=>x.name===n);
+assert.equal(areaRow('ぬまち').rank,null);
+preferred.changeTarget({id:'',dataset:{prefId:'cw'},value:'high'});
+assert.ok(areaRow('ぬまち').rank!==null&&areaRow('ぬまち').avoided.some(x=>x.id==='ze'));
+assert.ok(ranks()[0].entries.some(x=>x.id==='cw'));assert.equal(ranks()[0].name,'どうくつ');
+assert.ok(preferred.el.get('areaPriorityNote').textContent.includes('白バドレックス'));
+assert.ok(preferred.el.get('areas').innerHTML.includes('最優先 1'));
+preferred.changeTarget({id:'',dataset:{prefId:'cw'},value:'auto'});
+assert.equal(areaRow('ぬまち').rank,null);
+preferred.click({focus:'cw'});
+assert.ok(preferred.el.get('stQuickAcquire').innerHTML.includes('このSTをエリア優先'));
+preferred.click({stTarget:'cw'});
+assert.equal(preferred.app.state.areaMode,'target');assert.equal(preferred.app.state.areaTarget,'cw');
+assert.equal(preferred.app.state.area,'ぬまち');assert.equal(preferred.app.state.focus,'cw');
+assert.equal(ranks()[0].name,'どうくつ');assert.ok(areaRow('ぬまち').rank!==null);assert.equal(areaRow('かざん').rank,null);
+preferred.change('areaMode','avoid');assert.equal(areaRow('ぬまち').rank,null);
+preferred.click({focus:'cb'});preferred.change('areaMode','target');assert.equal(preferred.app.state.areaTarget,'cb');
+preferred.change('areaTarget','cw');assert.equal(preferred.app.state.focus,'cw');
+const loaded=JSON.parse(preferred.storage.get('frienda-xt3-v31'));assert.equal(loaded.areaTarget,'cw');assert.equal(loaded.areaMode,'target');
+console.log('area priority override, direct target mode, restore and ranking tests passed');

@@ -33,3 +33,14 @@ const assigned=Object.values(alternating.assignedModes);assert.equal(assigned.fi
 const records=pool.map(p=>({id:p[0],home:1,carry:0})),input={picks:pool,enemies:E.slice(0,2),areas:{all:E.slice(0,2).map(e=>e[0])},records,expanded:false,damageModel:'research',profiles:[{}]};
 const result=friendaCarryPlan(input);assert.equal(result.damageModel,'research');assert.ok(result.scenarioDetails.every(x=>Number.isFinite(x.value)));assert.equal(result.missingScenarios,0);
 console.log('Damage model reference, assignment and carry regression tests passed; changed ST teams: '+changed);
+
+assert.equal(p('2-4-007')[3],'Z');
+close(rating('2-4-007',false,false),121*1.8*.95);
+close(rating('2-4-007',false,true),121*2);
+for(const damageModel of ['confirmed','research']){
+ const r=battlePlanner([p('2-4-007'),p('3-1-010'),p('2-5-004★')],[E[0]],E[0][0],[],()=>1,false,false,pickStats,{},true,{},{mode:'power',primaryOnly:true,damageModel});
+ assert.equal(Object.values(r.assignedModes).filter(x=>x==='Z').length,1);
+ assert.ok(r.turns.filter(t=>t.mode==='Z').length<=1);
+ assert.ok(r.turns.every(t=>t.pick[0]!=='2-4-007'||t.mode==='Z'||t.mode==='N'));
+}
+console.log('Victini Z-move and shared activation tests passed');
