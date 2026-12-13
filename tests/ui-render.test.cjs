@@ -13,7 +13,7 @@ function boot(saved,imageIds=[]){
  const events={};const document={getElementById:id=>el.get(id)||null,querySelectorAll:()=>[],querySelector:()=>null,addEventListener(type,fn){(events[type]??=[]).push(fn);},hidden:false};
  const storage=new Map(saved?[['frienda-xt3-v31',JSON.stringify(saved)]]:[]);
  const localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
- const app=new Function('document','window','localStorage','pickImages','friendaDrive','navigator','setInterval','setTimeout','clearTimeout',prefix+'\n'+main+'\nreturn {render,state,primary:()=>primary,chosen:()=>chosen,turnPlan:()=>turnPlan,showTab,carryInput,carrySnapshot,prepareBackupState,areaRanks:()=>areaGuide.rank(enabledAreas(),state.stPrefs,state.owned,state.areaMode,state.areaTarget),renderPickAddCatalog,renderCarryTest:d=>{carryDraft=d;carryKey=carrySnapshot();renderCarryPreview();},getDraft:()=>carryDraft,clearCarry};')(document,{addEventListener(){},scrollTo(){}},localStorage,{thumb:p=>images.has(p[0])?'<button type="button" class="pi-thumb" data-image-id="'+p[0]+'"><img src="blob:test" alt="test"></button>':'',syncList(){},init(){}},{validClient:()=>true},{userAgent:'test',onLine:true},()=>0,()=>0,()=>{});
+ const app=new Function('document','window','localStorage','pickImages','friendaDrive','navigator','setInterval','setTimeout','clearTimeout',prefix+'\n'+main+'\nreturn {render,state,primary:()=>primary,chosen:()=>chosen,turnPlan:()=>turnPlan,showTab,carryInput,carrySnapshot,prepareBackupState,normalizePickNumber,ownershipCatalog,areaRanks:()=>areaGuide.rank(enabledAreas(),state.stPrefs,state.owned,state.areaMode,state.areaTarget),renderPickAddCatalog,renderCarryTest:d=>{carryDraft=d;carryKey=carrySnapshot();renderCarryPreview();},getDraft:()=>carryDraft,clearCarry};')(document,{addEventListener(){},scrollTo(){}},localStorage,{thumb:p=>images.has(p[0])?'<button type="button" class="pi-thumb" data-image-id="'+p[0]+'"><img src="blob:test" alt="test"></button>':'',syncList(){},init(){}},{validClient:()=>true},{userAgent:'test',onLine:true},()=>0,()=>0,()=>{});
  return {app,el,storage,images,click(dataset,id=''){const target={id,dataset,closest:()=>target};for(const fn of events.click||[])fn({target});},changeTarget(target){for(const fn of events.change||[])fn({target});},change(id,value){const target=el.get(id);target.value=value;if(typeof value==='boolean')target.checked=value;for(const fn of events.change||[])fn({target});}};
 }
 const sample=[['3-1-013','ネギガナイト'],['3-1-017','ピクシー'],['3-1-018','ハカドッグ'],['3-1-020','ドンファン']].map(([id,name])=>({id,name,home:0,carry:1}));
@@ -212,3 +212,33 @@ preferred.click({focus:'cb'});preferred.change('areaMode','target');assert.equal
 preferred.change('areaTarget','cw');assert.equal(preferred.app.state.focus,'cw');
 const loaded=JSON.parse(preferred.storage.get('frienda-xt3-v31'));assert.equal(loaded.areaTarget,'cw');assert.equal(loaded.areaMode,'target');
 console.log('area priority override, direct target mode, restore and ranking tests passed');
+
+const number=boot({...saved,owned:[],collection:[]},['3-3-004']);
+const ne=id=>number.el.get(id),num=id=>number.app.state.collection.find(r=>r.id===id);
+assert.equal(number.app.ownershipCatalog().size,245);
+for(const [raw,id] of [['３－３－００４','3-3-004'],['33004','3-3-004'],['3-3-4','3-3-004'],['32l02','3-2-L02'],['3−2−Ｌ０３','3-2-L03'],['3-3-071*','3-3-071★'],['33038a','3-3-038A']])assert.equal(number.app.normalizePickNumber(raw),id);
+number.change('pickAddWave','XT1');
+ne('pickAddSearch').value='33004';number.app.renderPickAddCatalog();
+assert.equal(ne('pickAddSelect').value,'3-3-004');
+assert.equal(ne('pickAddWave').value,'XT3');
+assert.ok(ne('pickAddPreview').innerHTML.includes('黒バドレックス'));
+assert.ok(ne('pickAddPreview').innerHTML.includes('data-image-id="3-3-004"'));
+ne('pickAddLocation').value='carry';ne('pickAddCount').value='1';
+number.click({},'pickAddRegister');assert.equal(num('3-3-004').carry,1);assert.ok(number.app.state.owned.includes('cb'));
+assert.equal(ne('pickAddSearch').value,'');assert.equal(ne('pickAddRegister').disabled,true);
+ne('pickAddSearch').value='32L02';number.app.renderPickAddCatalog();
+assert.equal(ne('pickAddSelect').value,'3-2-L02');assert.ok(ne('pickAddPreview').innerHTML.includes('グラードン'));assert.ok(ne('pickAddPreview').innerHTML.includes('編成評価未対応'));
+ne('pickAddCount').value='2';number.click({},'pickAddRegister');assert.equal(num('3-2-L02').carry,2);assert.equal(num('3-2-L02').kind,'レガシー');
+ne('pickAddSearch').value='3-3-026';number.app.renderPickAddCatalog();assert.equal(ne('pickAddSelect').value,'3-3-026');
+number.click({},'pickAddRegister');assert.equal(num('3-3-026').name,'キモリ');assert.equal(num('3-3-026').kind,'★2');
+ne('pickAddSearch').value='3-3-071';number.app.renderPickAddCatalog();assert.equal(ne('pickAddSelect').value,'');assert.ok(ne('pickAddSelect').innerHTML.includes('3-3-071★'));assert.equal(ne('pickAddRegister').disabled,true);
+ne('pickAddSearch').value='3-3-071★';number.app.renderPickAddCatalog();assert.equal(ne('pickAddSelect').value,'3-3-071★');
+number.click({},'pickAddRegister');assert.equal(num('3-3-071★').kind,'★4 色違い');
+ne('pickAddSearch').value='3-3-999';number.app.renderPickAddCatalog();assert.equal(ne('pickAddSelect').value,'');assert.ok(ne('pickAddLookupHint').innerHTML.includes('未登録番号'));
+number.click({},'pickAddUseNumber');assert.equal(ne('pickAddManual').open,true);assert.equal(ne('newPickId').value,'3-3-999');
+ne('newPickName').value='手動登録テスト';ne('newPickLocation').value='home';ne('newPickCount').value='1';
+number.click({},'collectionAdd');assert.equal(num('3-3-999').home,1);
+ne('pickAddSearch').value='33999';number.app.renderPickAddCatalog();assert.equal(ne('pickAddSelect').value,'3-3-999');
+ne('pickAddLocation').value='home';number.click({},'pickAddRegister');assert.equal(num('3-3-999').home,2);
+assert.equal(JSON.parse(number.storage.get('frienda-xt3-v31')).collection.length,5);
+console.log('printed pick number normalization, exact lookup, XT3 and legacy additions, variant safety, repeat registration tests passed');
